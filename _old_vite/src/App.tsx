@@ -8,7 +8,12 @@ import {
   Sparkles,
   Wand2,
   Home,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { ThemeProvider } from "styled-components";
+import GlobalStyle from "./styles/GlobalStyle";
+import { lightTheme, darkTheme } from "./styles/Theme";
 
 // Import Styled Components
 import {
@@ -33,6 +38,19 @@ import Feedback from "./components/Feedback";
 function App() {
   const [view, setView] = useState("dashboard");
   const [persona, setPersona] = useState("");
+  const [themeMode, setThemeMode] = useState<"light" | "dark">(() => {
+    const saved = localStorage.getItem("theme");
+    return (saved as "light" | "dark") || "dark";
+  });
+
+  const toggleTheme = () => {
+    const nextTheme = themeMode === "light" ? "dark" : "light";
+    setThemeMode(nextTheme);
+    localStorage.setItem("theme", nextTheme);
+  };
+
+  const theme = themeMode === "light" ? lightTheme : darkTheme;
+
   const [selectedTopic, setSelectedTopic] = useState<any>(null);
   const [draft, setDraft] = useState<any>(null);
   const [initialContent, setInitialContent] = useState("");
@@ -213,26 +231,33 @@ function App() {
   };
 
   return (
-    <DashboardContainer>
-      <DashboardHeader>
-        <Brand onClick={() => setView("dashboard")}>Antigravity</Brand>
-        <div style={{ display: "flex", gap: "15px" }}>
-          {view !== "dashboard" && (
-            <ButtonOutline
-              onClick={() => setView("dashboard")}
-              style={{ padding: "8px 16px" }}
-            >
-              <Home size={18} style={{ marginRight: "8px" }} /> 대시보드
-            </ButtonOutline>
-          )}
-          <ButtonOutline style={{ padding: "12px" }}>
-            <Settings size={18} />
-          </ButtonOutline>
-        </div>
-      </DashboardHeader>
+    <ThemeProvider theme={theme}>
+      <GlobalStyle />
 
-      {renderContent()}
-    </DashboardContainer>
+      <DashboardContainer>
+        <DashboardHeader>
+          <Brand onClick={() => setView("dashboard")}>Antigravity</Brand>
+          <div style={{ display: "flex", gap: "10px" }}>
+            {view !== "dashboard" && (
+              <ButtonOutline
+                onClick={() => setView("dashboard")}
+                style={{ padding: "8px 16px" }}
+              >
+                <Home size={18} style={{ marginRight: "8px" }} /> 대시보드
+              </ButtonOutline>
+            )}
+            <ButtonOutline onClick={toggleTheme} style={{ padding: "12px" }}>
+              {themeMode === "light" ? <Moon size={18} /> : <Sun size={18} />}
+            </ButtonOutline>
+            <ButtonOutline style={{ padding: "12px" }}>
+              <Settings size={18} />
+            </ButtonOutline>
+          </div>
+        </DashboardHeader>
+
+        {renderContent()}
+      </DashboardContainer>
+    </ThemeProvider>
   );
 }
 

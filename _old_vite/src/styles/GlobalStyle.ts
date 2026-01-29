@@ -2,22 +2,22 @@ import { createGlobalStyle } from "styled-components";
 
 const GlobalStyle = createGlobalStyle`
   :root {
-    --bg-color: #050508;
-    --surface-color: rgba(255, 255, 255, 0.05);
-    --surface-border: rgba(255, 255, 255, 0.1);
-    --primary-color: #00d2ff;
-    --secondary-color: #9d50bb;
-    --accent-color: #00f2fe;
-    --text-primary: #ffffff;
-    --text-secondary: rgba(255, 255, 255, 0.6);
+    --bg-color: ${(props) => props.theme.colors.bg};
+    --surface-color: ${(props) => props.theme.colors.surface};
+    --surface-border: ${(props) => props.theme.colors.surfaceBorder};
+    --primary-color: ${(props) => props.theme.colors.primary};
+    --secondary-color: ${(props) => props.theme.colors.secondary};
+    --accent-color: ${(props) => props.theme.colors.accent};
+    --text-primary: ${(props) => props.theme.colors.textPrimary};
+    --text-secondary: ${(props) => props.theme.colors.textSecondary};
     --glass-blur: blur(12px);
-    --box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --box-shadow: ${(props) => props.theme.colors.shadow};
 
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
     line-height: 1.5;
     font-weight: 400;
 
-    color-scheme: dark;
+    color-scheme: ${(props) => (props.theme.colors.textPrimary === "#ffffff" ? "dark" : "light")};
     color: var(--text-primary);
     background-color: var(--bg-color);
 
@@ -35,9 +35,11 @@ const GlobalStyle = createGlobalStyle`
 
   body {
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #050508 100%);
+    background: ${(props) => props.theme.colors.bgGradient};
     background-attachment: fixed;
     overflow-x: hidden;
+    color: var(--text-primary);
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   #root {
@@ -54,6 +56,7 @@ const GlobalStyle = createGlobalStyle`
   h2,
   h3 {
     letter-spacing: -0.02em;
+    color: var(--text-primary);
   }
 
   ::-webkit-scrollbar {
@@ -65,12 +68,12 @@ const GlobalStyle = createGlobalStyle`
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: ${(props) => props.theme.colors.surfaceBorder};
     border-radius: 10px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: ${(props) => props.theme.colors.primary}44;
   }
 
   @keyframes spin {
