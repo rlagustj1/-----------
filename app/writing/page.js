@@ -15,7 +15,11 @@ import { useAppContent } from "@/components/AppContext";
 import { generateDraft } from "@/lib/gemini";
 
 import styled from "styled-components";
-import { ButtonPrimary, ButtonOutline, GlassCard } from "@/styles/SharedStyles";
+import {
+  ButtonPrimary,
+  ButtonOutline,
+  GlassCard,
+} from "@/components/styles/SharedStyles";
 
 const WritingWorkspace = styled.div`
   display: grid;

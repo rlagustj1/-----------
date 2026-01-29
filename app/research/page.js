@@ -14,7 +14,11 @@ import { useAppContent } from "@/components/AppContext";
 import { getTopicRecommendations, generateDraft } from "@/lib/gemini";
 
 import styled from "styled-components";
-import { ButtonPrimary, ButtonOutline, GlassCard } from "@/styles/SharedStyles";
+import {
+  ButtonPrimary,
+  ButtonOutline,
+  GlassCard,
+} from "@/components/styles/SharedStyles";
 
 const SearchSection = styled.div`
   text-align: center;

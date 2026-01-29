@@ -5,7 +5,7 @@ import { Plus, Search, FileText, Sparkles, Wand2, History } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/AppContext";
 import styled from "styled-components";
-import { GlassCard, ButtonPrimary } from "@/styles/SharedStyles";
+import { GlassCard, ButtonPrimary } from "@/components/styles/SharedStyles";
 
 const ActionGrid = styled.div`
   display: grid;

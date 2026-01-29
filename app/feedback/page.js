@@ -12,7 +12,7 @@ import { useAppContent } from "@/components/AppContext";
 import { getFeedback } from "@/lib/gemini";
 
 import styled from "styled-components";
-import { ButtonPrimary, GlassCard } from "@/styles/SharedStyles";
+import { ButtonPrimary, GlassCard } from "@/components/styles/SharedStyles";
 
 const FeedbackPage = styled.div`
   /* Standard page layout */

@@ -1,4 +1,3 @@
-import "./globals.css";
 import StyledComponentsRegistry from "@/lib/registry";
 import ThemeClientProvider from "@/components/ThemeClientProvider";
 

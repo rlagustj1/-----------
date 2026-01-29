@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { ThemeProvider } from "styled-components";
-import { lightTheme, darkTheme } from "@/styles/Theme";
-import GlobalStyle from "@/styles/GlobalStyle";
+import { lightTheme, darkTheme } from "@/components/styles/Theme";
+import GlobalStyle from "@/components/styles/GlobalStyle";
 import styled from "styled-components";
 
 const DashboardContainer = styled.div`
@@ -31,7 +31,7 @@ const Brand = styled.h1`
   user-select: none;
 `;
 
-import { ButtonOutline } from "@/styles/SharedStyles";
+import { ButtonOutline } from "@/components/styles/SharedStyles";
 import { Settings, Home, Sun, Moon } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 
