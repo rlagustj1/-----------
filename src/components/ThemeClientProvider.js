@@ -7,14 +7,10 @@ import GlobalStyle from "@/components/styles/GlobalStyle";
 import styled from "styled-components";
 
 import { ButtonOutline } from "@/components/styles/SharedStyles";
-import { Settings, Home } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 
 export default function ThemeClientProvider({ children }) {
-  const router = useRouter();
-  const pathname = usePathname();
-
   const theme = darkTheme;
 
   return (
@@ -33,17 +29,9 @@ export default function ThemeClientProvider({ children }) {
             </Brand>
           </Link>
 
-          <div style={{ display: "flex", gap: "10px" }}>
-            {pathname !== "/" && (
-              <Link href="/">
-                <ButtonOutline style={{ padding: "8px 16px" }}>
-                  <Home size={18} style={{ marginRight: "8px" }} /> 대시보드
-                </ButtonOutline>
-              </Link>
-            )}
-
+          <div style={{ display: "flex", gap: 8 }}>
             <ButtonOutline style={{ padding: 12 }}>
-              <Settings size={18} />
+              <Settings size={16} />
             </ButtonOutline>
           </div>
         </DashboardHeader>

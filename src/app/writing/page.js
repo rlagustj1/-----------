@@ -98,75 +98,23 @@ const EditorContainer = styled(Card)`
   display: flex;
   flex-direction: column;
 
-  /* React Quill Custom Styles */
-  .quill {
-    height: 100%;
+  /* Lexical Editor Styles */
+  .editor-shell {
+    flex: 1;
     display: flex;
     flex-direction: column;
-  }
-
-  .ql-container {
-    font-family: inherit;
-    font-size: 1.1rem;
-    border: none !important;
-    overflow-y: auto;
-  }
-
-  .ql-toolbar {
-    border: none !important;
-    border-bottom: 1px solid var(--surface-border) !important;
-    padding: 10px 0 !important;
-  }
-
-  .ql-editor {
-    color: white;
-    line-height: 1.8;
-    padding: 20px 0;
-
-    &.ql-blank::before {
-      color: var(--text-secondary);
-      left: 0;
-    }
-  }
-
-  .ql-snow.ql-toolbar button,
-  .ql-snow .ql-toolbar button {
-    color: var(--text-secondary);
-  }
-
-  .ql-snow.ql-toolbar button:hover,
-  .ql-snow .ql-toolbar button:hover,
-  .ql-snow.ql-toolbar button.ql-active,
-  .ql-snow .ql-toolbar button.ql-active {
-    color: var(--primary-color);
-  }
-
-  .ql-snow .ql-stroke {
-    stroke: var(--text-secondary);
-  }
-
-  .ql-snow .ql-fill {
-    fill: var(--text-secondary);
-  }
-
-  .ql-snow.ql-toolbar button:hover .ql-stroke,
-  .ql-snow.ql-toolbar button.ql-active .ql-stroke {
-    stroke: var(--primary-color);
-  }
-
-  .ql-snow .ql-picker {
-    color: var(--text-secondary);
+    overflow: hidden;
   }
 `;
 
-import "react-quill-new/dist/quill.snow.css";
-import "katex/dist/katex.min.css";
-
-// Dynamic Import for Quill
-const ReactQuill = dynamic(() => import("react-quill-new"), {
-  ssr: false,
-  loading: () => <div style={{ padding: "40px" }}>에디터 로딩 중...</div>,
-});
+// Lexical Editor Dynamic Import
+const LexicalEditor = dynamic(
+  () => import("@/components/editor/LexicalEditor"),
+  {
+    ssr: false,
+    loading: () => <div style={{ padding: "40px" }}>에디터 로딩 중...</div>,
+  },
+);
 
 export default function WritingPage() {
   const router = useRouter();
@@ -207,28 +155,6 @@ export default function WritingPage() {
     alert("문서가 저장되었습니다!");
     router.push("/");
   };
-
-  const quillModules = useMemo(
-    () => ({
-      toolbar: [
-        [{ header: [1, 2, 3, false] }],
-        ["bold", "italic", "underline", "strike"],
-        [{ list: "ordered" }, { list: "bullet" }],
-        ["formula", "link", "image"],
-        ["clean"],
-      ],
-    }),
-    [],
-  );
-
-  useEffect(() => {
-    // KaTeX window global for Quill formula
-    if (typeof window !== "undefined") {
-      import("katex").then((katex) => {
-        window.katex = katex.default;
-      });
-    }
-  }, []);
 
   return (
     <WritingWorkspace>
@@ -299,12 +225,10 @@ export default function WritingPage() {
         </EditorHeader>
 
         <EditorContainer>
-          <ReactQuill
-            theme="snow"
+          <LexicalEditor
             value={content}
             onChange={setContent}
-            modules={quillModules}
-            placeholder="여기에 내용을 작성하세요. 상단 툴바에서 수식(Formula) 버튼을 눌러 LaTeX 수식을 입력할 수 있습니다."
+            placeholder="여기에 내용을 작성하세요."
           />
         </EditorContainer>
 
