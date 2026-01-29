@@ -3,11 +3,24 @@ import {
   Wand2,
   AlertCircle,
   CheckCircle,
-  RefreshCcw,
   MessageSquareQuote,
   Loader2,
 } from "lucide-react";
 import { getFeedback } from "../services/gemini";
+
+// Import Styled Components
+import {
+  FeedbackPage,
+  FeedbackLayout,
+  DocumentPreview,
+  AnalyzingOverlay,
+  InvisibleEditor,
+  HighlightedContent,
+  FeedbackSidebar,
+  FeedbackItem,
+} from "../styles/FeedbackStyles";
+import { DashboardHeader, Brand, SectionTitle } from "../styles/AppStyles";
+import { ButtonPrimary } from "../styles/SharedStyles";
 
 interface FeedbackProps {
   persona: string;
@@ -57,69 +70,32 @@ export default function Feedback({ persona }: FeedbackProps) {
   };
 
   return (
-    <div className="feedback-page">
-      <header className="dashboard-header">
-        <h1 className="brand" style={{ fontSize: "1.8rem" }}>
-          AI Feedback Loop
-        </h1>
-        <button
-          className="btn-primary"
-          onClick={handleStartAnalysis}
-          disabled={analyzing}
-        >
+    <FeedbackPage>
+      <DashboardHeader>
+        <Brand style={{ fontSize: "1.8rem" }}>AI Feedback Loop</Brand>
+        <ButtonPrimary onClick={handleStartAnalysis} disabled={analyzing}>
           {analyzing ? (
             <Loader2 className="animate-spin" size={18} />
           ) : (
             <Wand2 size={18} />
           )}
           {analyzing ? "분석 중..." : "첨삭 시작"}
-        </button>
-      </header>
+        </ButtonPrimary>
+      </DashboardHeader>
 
-      <div
-        className="feedback-layout"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 350px",
-          gap: "30px",
-        }}
-      >
-        <div
-          className="document-preview glass-card"
-          style={{
-            padding: "0",
-            minHeight: "600px",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <div
-            style={{
-              padding: "40px",
-              borderBottom: "1px solid var(--surface-border)",
-            }}
-          >
+      <FeedbackLayout>
+        <DocumentPreview>
+          <div className="header">
             <h2 style={{ marginBottom: "10px" }}>문서 편집 및 분석</h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
               아래 영역에 분석할 글을 붙여넣으세요.
             </p>
           </div>
 
-          <div style={{ flex: 1, position: "relative", padding: "40px" }}>
+          <div className="editor-area">
             {analyzing ? (
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  background: "rgba(0,0,0,0.5)",
-                  zIndex: 10,
-                  borderRadius: "20px",
-                }}
-              >
-                <div style={{ textAlign: "center" }}>
+              <AnalyzingOverlay>
+                <div>
                   <Loader2
                     className="animate-spin"
                     size={48}
@@ -130,41 +106,18 @@ export default function Feedback({ persona }: FeedbackProps) {
                   />
                   <p>AI가 글을 꼼꼼히 읽고 있습니다...</p>
                 </div>
-              </div>
+              </AnalyzingOverlay>
             ) : null}
 
-            <textarea
-              className="invisible-editor"
-              style={{
-                width: "100%",
-                height: "100%",
-                background: "transparent",
-                border: "none",
-                color: "white",
-                fontSize: "1.1rem",
-                lineHeight: "2",
-                fontFamily: "inherit",
-                resize: "none",
-                outline: "none",
-                position: feedbacks.length > 0 ? "absolute" : "relative",
-                zIndex: feedbacks.length > 0 ? 1 : 2,
-                opacity: feedbacks.length > 0 ? 0 : 1,
-              }}
+            <InvisibleEditor
+              isHidden={feedbacks.length > 0}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="여기에 분석할 내용을 입력하세요..."
             />
 
             {feedbacks.length > 0 && !analyzing && (
-              <div
-                style={{
-                  fontSize: "1.1rem",
-                  lineHeight: "2",
-                  whiteSpace: "pre-wrap",
-                  position: "relative",
-                  zIndex: 2,
-                  cursor: "text",
-                }}
+              <HighlightedContent
                 dangerouslySetInnerHTML={{ __html: highlightContent(content) }}
                 onClick={() => setFeedbacks([])} // Click to re-edit
               />
@@ -182,92 +135,51 @@ export default function Feedback({ persona }: FeedbackProps) {
               </p>
             )}
           </div>
-        </div>
+        </DocumentPreview>
 
-        <aside className="feedback-sidebar">
-          <div
-            className="glass-card"
-            style={{ padding: "25px", height: "100%", overflowY: "auto" }}
-          >
-            <h2 className="section-title" style={{ fontSize: "1.1rem" }}>
-              <MessageSquareQuote
-                size={20}
-                style={{ color: "var(--primary-color)" }}
+        <FeedbackSidebar>
+          <SectionTitle style={{ fontSize: "1.1rem" }}>
+            <MessageSquareQuote
+              size={20}
+              style={{ color: "var(--primary-color)" }}
+            />
+            AI 검토 결과
+          </SectionTitle>
+
+          {feedbacks.length === 0 && !analyzing && (
+            <div className="empty">
+              <AlertCircle
+                size={40}
+                style={{ margin: "0 auto 15px", opacity: 0.5 }}
               />
-              AI 검토 결과
-            </h2>
-
-            {feedbacks.length === 0 && !analyzing && (
-              <div
-                style={{
-                  textAlign: "center",
-                  marginTop: "100px",
-                  color: "var(--text-secondary)",
-                }}
-              >
-                <AlertCircle
-                  size={40}
-                  style={{ margin: "0 auto 15px", opacity: 0.5 }}
-                />
-                <p>
-                  상단의 [첨삭 시작] 버튼을 눌러
-                  <br />
-                  AI의 피드백을 받아보세요.
-                </p>
-              </div>
-            )}
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "15px",
-                marginTop: "20px",
-              }}
-            >
-              {feedbacks.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="glass-card"
-                  style={{
-                    padding: "15px",
-                    fontSize: "0.85rem",
-                    borderLeft: `4px solid ${item.type === "improve" ? "var(--primary-color)" : item.type === "logic" ? "var(--secondary-color)" : "#ff6464"}`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "5px",
-                      marginBottom: "8px",
-                      fontWeight: "600",
-                    }}
-                  >
-                    <CheckCircle size={14} />
-                    {item.type === "improve"
-                      ? "표현 개선"
-                      : item.type === "logic"
-                        ? "논리 보완"
-                        : "맞춤법"}
-                  </div>
-                  <p
-                    style={{
-                      color: "var(--text-secondary)",
-                      marginBottom: "8px",
-                    }}
-                  >
-                    원문: "{item.text}"
-                  </p>
-                  <p style={{ color: "white" }}>
-                    <strong>AI 제안:</strong> {item.suggestion}
-                  </p>
-                </div>
-              ))}
+              <p>
+                상단의 [첨삭 시작] 버튼을 눌러
+                <br />
+                AI의 피드백을 받아보세요.
+              </p>
             </div>
+          )}
+
+          <div className="items">
+            {feedbacks.map((item, idx) => (
+              <FeedbackItem key={idx} type={item.type}>
+                <div className="type-header">
+                  <CheckCircle size={14} />
+                  {item.type === "improve"
+                    ? "표현 개선"
+                    : item.type === "logic"
+                      ? "논리 보완"
+                      : "맞춤법"}
+                </div>
+                <p className="original-text">원문: "{item.text}"</p>
+                <p className="suggestion">
+                  <strong>AI 제안:</strong> {item.suggestion}
+                </p>
+              </FeedbackItem>
+            ))}
           </div>
-        </aside>
-      </div>
-    </div>
+        </FeedbackSidebar>
+      </FeedbackLayout>
+    </FeedbackPage>
   );
 }

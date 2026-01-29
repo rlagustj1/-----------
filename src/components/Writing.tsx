@@ -16,8 +16,20 @@ import "katex/dist/katex.min.css";
 // Direct import for reliability
 import ReactQuill from "react-quill-new";
 
+// Import Styled Components
+import {
+  WritingWorkspace,
+  AiGuideSidebar,
+  GuideItem,
+  EditorArea,
+  EditorHeader,
+  EditorContainer,
+} from "../styles/WritingStyles";
+import { SectionTitle } from "../styles/AppStyles";
+import { ButtonPrimary, ButtonOutline } from "../styles/SharedStyles";
+
 // Expose katex to window for ReactQuill
-// @ts-ignore
+// @ts-expect-error - Global katex for Quill
 window.katex = katex;
 
 class ErrorBoundary extends Component<
@@ -132,50 +144,16 @@ export default function Writing({
   ];
 
   return (
-    <div
-      className="writing-workspace"
-      style={{
-        display: "flex",
-        height: "calc(100vh - 180px)",
-        margin: "-20px",
-      }}
-    >
+    <WritingWorkspace>
       {/* Left Sidebar: AI Guide */}
-      <aside
-        className={`ai-guide-sidebar ${showSidebar ? "open" : "closed"}`}
-        style={{
-          width: showSidebar ? "350px" : "0",
-          overflow: "hidden",
-          transition: "0.3s",
-          borderRight: showSidebar ? "1px solid var(--surface-border)" : "none",
-          background: "rgba(255, 255, 255, 0.02)",
-          backdropFilter: "blur(10px)",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            padding: "25px",
-            width: "350px",
-            flex: 1,
-            overflowY: "auto",
-          }}
-        >
-          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>
+      <AiGuideSidebar isOpen={showSidebar}>
+        <div className="inner">
+          <SectionTitle style={{ fontSize: "1.1rem" }}>
             <Layout size={20} style={{ color: "var(--primary-color)" }} />
             AI 전개 가이드
-          </h2>
+          </SectionTitle>
 
-          <div
-            className="guide-content"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "20px",
-              marginTop: "20px",
-            }}
-          >
+          <div className="guide-content">
             {!draft && !loading && (
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
                 자료 찾기 페이지에서 주제를 선정하고 가이드를 생성하세요.
@@ -193,72 +171,29 @@ export default function Writing({
               </div>
             ) : (
               draft?.outline?.map((item: any, idx: number) => (
-                <div
-                  key={idx}
-                  className="glass-card"
-                  style={{ padding: "15px", fontSize: "0.9rem" }}
-                >
-                  <strong
-                    style={{
-                      display: "block",
-                      marginBottom: "8px",
-                      color: "var(--primary-color)",
-                    }}
-                  >
-                    {item.h}
-                  </strong>
-                  <p
-                    style={{
-                      color: "var(--text-secondary)",
-                      fontSize: "0.8rem",
-                      lineHeight: "1.4",
-                    }}
-                  >
-                    {item.p}
-                  </p>
-                </div>
+                <GuideItem key={idx}>
+                  <strong>{item.h}</strong>
+                  <p>{item.p}</p>
+                </GuideItem>
               ))
             )}
           </div>
 
-          <button
-            className="btn-outline"
+          <ButtonOutline
             style={{ marginTop: "20px", width: "100%", fontSize: "0.9rem" }}
             onClick={handleRegenerateDraft}
             disabled={loading || !title}
           >
             <FileJson size={16} /> 가이드 다시 생성하기
-          </button>
+          </ButtonOutline>
         </div>
-      </aside>
+      </AiGuideSidebar>
 
       {/* Main Editor Area */}
-      <main
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          padding: "0 40px",
-        }}
-      >
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "20px 0",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "15px",
-              flex: 1,
-            }}
-          >
-            <button
-              className="btn-outline"
+      <EditorArea>
+        <EditorHeader>
+          <div className="left">
+            <ButtonOutline
               style={{ padding: "8px", borderRadius: "8px" }}
               onClick={() => setShowSidebar(!showSidebar)}
             >
@@ -267,50 +202,22 @@ export default function Writing({
               ) : (
                 <ChevronRight size={20} />
               )}
-            </button>
+            </ButtonOutline>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="제목을 입력하세요"
-              style={{
-                fontSize: "1.4rem",
-                background: "transparent",
-                border: "none",
-                color: "white",
-                fontWeight: "bold",
-                width: "100%",
-                outline: "none",
-              }}
             />
           </div>
           <div style={{ display: "flex", gap: "12px" }}>
-            <button className="btn-primary" onClick={handleSave}>
+            <ButtonPrimary onClick={handleSave}>
               <Save size={18} /> History로 저장
-            </button>
+            </ButtonPrimary>
           </div>
-        </header>
+        </EditorHeader>
 
-        <div
-          className="editor-container glass-card"
-          style={{
-            flex: 1,
-            marginBottom: "40px",
-            padding: "20px",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <style>{`
-                        .ql-container { font-family: 'Outfit', sans-serif; font-size: 1.1rem; border: none !important; }
-                        .ql-toolbar { border: none !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important; }
-                        .ql-editor { color: white; min-height: 200px; }
-                        .ql-toolbar button { color: rgba(255,255,255,0.7) !important; }
-                        .ql-toolbar button:hover { color: var(--primary-color) !important; }
-                        .ql-toolbar button.ql-active { color: var(--primary-color) !important; }
-                        .ql-picker { color: rgba(255,255,255,0.7) !important; }
-                     `}</style>
+        <EditorContainer>
           <ErrorBoundary>
             <ReactQuill
               ref={quillRef}
@@ -327,8 +234,8 @@ export default function Writing({
               }}
             />
           </ErrorBoundary>
-        </div>
-      </main>
-    </div>
+        </EditorContainer>
+      </EditorArea>
+    </WritingWorkspace>
   );
 }

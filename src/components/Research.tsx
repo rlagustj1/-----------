@@ -9,6 +9,21 @@ import {
 } from "lucide-react";
 import { getTopicRecommendations, generateDraft } from "../services/gemini";
 
+// Import Styled Components
+import {
+  ResearchPage,
+  SearchSection,
+  SearchContainer,
+  SearchInput,
+  ResultsLayout,
+  TopicRecommendation,
+  KeepWidget,
+  KeepItem,
+  DraftTriggerModal,
+} from "../styles/ResearchStyles";
+import { SectionTitle } from "../styles/AppStyles";
+import { ButtonPrimary, ButtonOutline } from "../styles/SharedStyles";
+
 interface Topic {
   id: number;
   title: string;
@@ -62,35 +77,18 @@ export default function Research({
   };
 
   return (
-    <div className="research-page">
-      <div
-        className="search-section"
-        style={{ textAlign: "center", marginBottom: "60px" }}
-      >
-        <h1 style={{ marginBottom: "20px", fontSize: "2.5rem" }}>
-          어떤 보고서를 써볼까요?
-        </h1>
-        <div
-          className="search-container"
-          style={{ position: "relative", maxWidth: "700px", margin: "0 auto" }}
-        >
-          <input
+    <ResearchPage>
+      <SearchSection>
+        <h1>어떤 보고서를 써볼까요?</h1>
+        <SearchContainer>
+          <SearchInput
             type="text"
             placeholder="주제나 키워드를 입력하면 Gemini가 추천해드려요..."
-            className="config-input"
-            style={{
-              fontSize: "1.2rem",
-              paddingLeft: "50px",
-              borderRadius: "20px",
-              height: "60px",
-              boxShadow: "0 0 20px rgba(0, 210, 255, 0.2)",
-            }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           />
           <Search
-            className="search-icon"
             style={{
               position: "absolute",
               left: "20px",
@@ -98,35 +96,29 @@ export default function Research({
               color: "var(--primary-color)",
             }}
           />
-          <button
-            className="btn-primary"
+          <ButtonPrimary
             style={{
               position: "absolute",
               right: "10px",
               top: "10px",
               borderRadius: "12px",
+              height: "40px",
+              padding: "0 20px",
             }}
             onClick={handleSearch}
             disabled={loading}
           >
             {loading ? <Loader2 className="animate-spin" size={20} /> : "검색"}
-          </button>
-        </div>
-      </div>
+          </ButtonPrimary>
+        </SearchContainer>
+      </SearchSection>
 
-      <div
-        className="results-layout"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 300px",
-          gap: "30px",
-        }}
-      >
+      <ResultsLayout>
         <div className="topic-recommendations">
-          <h2 className="section-title">
+          <SectionTitle>
             <Lightbulb size={24} style={{ color: "#ffbd39" }} />
             추천 주제 (Topic Recommender)
-          </h2>
+          </SectionTitle>
 
           {recommendations.length === 0 && !loading && (
             <div
@@ -144,182 +136,104 @@ export default function Research({
             style={{ display: "flex", flexDirection: "column", gap: "20px" }}
           >
             {recommendations.map((topic) => (
-              <div
+              <TopicRecommendation
                 key={topic.id}
-                className="glass-card"
-                style={{
-                  padding: "25px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  border:
-                    activeTopic?.id === topic.id
-                      ? "2px solid var(--primary-color)"
-                      : "1px solid var(--surface-border)",
-                }}
+                active={activeTopic?.id === topic.id}
               >
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "8px",
-                      marginBottom: "10px",
-                    }}
-                  >
+                <div className="content">
+                  <div className="tags">
                     {topic.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          fontSize: "0.7rem",
-                          padding: "2px 8px",
-                          borderRadius: "4px",
-                          background: "rgba(0, 210, 255, 0.1)",
-                          color: "var(--primary-color)",
-                        }}
-                      >
+                      <span key={tag} className="tag">
                         #{tag}
                       </span>
                     ))}
                   </div>
-                  <h3 style={{ marginBottom: "8px" }}>{topic.title}</h3>
-                  <p
-                    style={{
-                      color: "var(--text-secondary)",
-                      fontSize: "0.9rem",
-                    }}
-                  >
-                    {topic.description}
-                  </p>
+                  <h3>{topic.title}</h3>
+                  <p>{topic.description}</p>
                 </div>
-                <div
-                  style={{ display: "flex", gap: "10px", marginLeft: "20px" }}
-                >
-                  <button
-                    className="btn-outline"
+                <div className="actions">
+                  <ButtonOutline
                     style={{ padding: "8px 12px" }}
                     onClick={() => onKeep(topic.title)}
                   >
                     <Bookmark size={18} />
-                  </button>
-                  <button
-                    className={
-                      activeTopic?.id === topic.id
-                        ? "btn-primary"
-                        : "btn-outline"
-                    }
-                    style={{ padding: "8px 16px" }}
+                  </ButtonOutline>
+                  <ButtonOutline
+                    className={activeTopic?.id === topic.id ? "active" : ""}
+                    style={{
+                      padding: "8px 16px",
+                      background:
+                        activeTopic?.id === topic.id
+                          ? "var(--primary-color)"
+                          : "transparent",
+                    }}
                     onClick={() => handleSelectTopic(topic)}
                   >
                     {activeTopic?.id === topic.id ? "선택됨" : "주제 선정"}{" "}
                     <ArrowRight size={16} />
-                  </button>
+                  </ButtonOutline>
                 </div>
-              </div>
+              </TopicRecommendation>
             ))}
           </div>
         </div>
 
-        <aside className="keep-widget">
-          <div
-            className="glass-card"
-            style={{
-              padding: "20px",
-              height: "100%",
-              position: "sticky",
-              top: "20px",
-            }}
-          >
-            <h2 className="section-title" style={{ fontSize: "1.1rem" }}>
-              <Bookmark size={20} style={{ color: "var(--secondary-color)" }} />
-              Keep Widget
-            </h2>
+        <KeepWidget>
+          <SectionTitle style={{ fontSize: "1.1rem" }}>
+            <Bookmark size={20} style={{ color: "var(--secondary-color)" }} />
+            Keep Widget
+          </SectionTitle>
 
-            {keepItems.length === 0 && (
-              <div
-                style={{
-                  fontSize: "0.85rem",
-                  color: "var(--text-secondary)",
-                  textAlign: "center",
-                  marginTop: "40px",
-                  padding: "20px",
-                  border: "1px dashed var(--surface-border)",
-                  borderRadius: "12px",
-                }}
-              >
-                <p>
-                  마음에 드는 주제나 자료를
-                  <br />
-                  여기에 보관하세요.
-                </p>
-              </div>
-            )}
-
-            <div
-              style={{
-                marginTop: "20px",
-                display: "flex",
-                flexDirection: "column",
-                gap: "10px",
-              }}
-            >
-              {keepItems.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="glass-card"
-                  style={{
-                    padding: "12px",
-                    fontSize: "0.85rem",
-                    borderLeft: "3px solid var(--primary-color)",
-                  }}
-                >
-                  <strong>{item.subject}</strong>
-                  <p>{item.title}</p>
-                </div>
-              ))}
+          {keepItems.length === 0 && (
+            <div className="empty">
+              <p>
+                마음에 드는 주제나 자료를
+                <br />
+                여기에 보관하세요.
+              </p>
             </div>
+          )}
+
+          <div className="items">
+            {keepItems.map((item, idx) => (
+              <KeepItem key={idx}>
+                <strong>{item.subject}</strong>
+                <p>{item.title}</p>
+              </KeepItem>
+            ))}
           </div>
-        </aside>
-      </div>
+        </KeepWidget>
+      </ResultsLayout>
 
       {activeTopic && (
-        <div className="draft-trigger-modal" style={{ marginTop: "60px" }}>
-          <div
-            className="glass-card"
+        <DraftTriggerModal>
+          <Sparkles
+            size={40}
+            style={{ color: "#ffbd39", marginBottom: "20px" }}
+          />
+          <h2>[{activeTopic.title}] 주제를 선정하셨나요?</h2>
+          <p>
+            선정된 주제를 바탕으로 AI가 최적의 목차와 초안 가이드를 생성합니다.
+          </p>
+          <ButtonPrimary
             style={{
-              padding: "40px",
-              background:
-                "linear-gradient(135deg, rgba(0, 210, 255, 0.1), rgba(157, 80, 187, 0.1))",
-              textAlign: "center",
+              fontSize: "1.1rem",
+              padding: "15px 40px",
+              margin: "0 auto",
             }}
+            onClick={handleGenerateDraft}
+            disabled={draftLoading}
           >
-            <Sparkles
-              size={40}
-              style={{ color: "#ffbd39", marginBottom: "20px" }}
-            />
-            <h2 style={{ marginBottom: "15px" }}>
-              [{activeTopic.title}] 주제를 선정하셨나요?
-            </h2>
-            <p style={{ color: "var(--text-secondary)", marginBottom: "25px" }}>
-              선정된 주제를 바탕으로 AI가 최적의 목차와 초안 가이드를
-              생성합니다.
-            </p>
-            <button
-              className="btn-primary"
-              style={{ fontSize: "1.1rem", padding: "15px 40px" }}
-              onClick={handleGenerateDraft}
-              disabled={draftLoading}
-            >
-              {draftLoading ? (
-                <Loader2
-                  className="animate-spin"
-                  style={{ marginRight: "10px" }}
-                />
-              ) : null}
-              전개 방식 및 초안 생성하기
-            </button>
-          </div>
-        </div>
+            {draftLoading ? (
+              <Loader2
+                className="animate-spin"
+                style={{ marginRight: "10px" }}
+              />
+            ) : null}
+            전개 방식 및 초안 생성하기
+          </ButtonPrimary>
+        </DraftTriggerModal>
       )}
-    </div>
+    </ResearchPage>
   );
 }

@@ -9,7 +9,21 @@ import {
   Wand2,
   Home,
 } from "lucide-react";
-import "./App.css";
+
+// Import Styled Components
+import {
+  DashboardContainer,
+  DashboardHeader,
+  Brand,
+  ActionGrid,
+  ActionCard,
+  SectionTitle,
+  HistoryGrid,
+  HistoryCard,
+  PersonaConfig,
+  ConfigInput,
+} from "./styles/AppStyles";
+import { ButtonPrimary, ButtonOutline } from "./styles/SharedStyles";
 
 // Import Components
 import Research from "./components/Research";
@@ -87,53 +101,42 @@ function App() {
       case "dashboard":
         return (
           <>
-            <section className="action-grid">
-              <div
-                className="glass-card action-card"
-                onClick={() => handleStartWriting()}
-              >
+            <ActionGrid>
+              <ActionCard onClick={() => handleStartWriting()}>
                 <div className="icon" style={{ color: "#00d2ff" }}>
                   <Plus size={32} />
                 </div>
                 <h3>새 노트 작성</h3>
                 <p>빈 문서에서 바로 집필을 시작하세요.</p>
-              </div>
+              </ActionCard>
 
-              <div
-                className="glass-card action-card"
-                onClick={() => setView("search")}
-              >
+              <ActionCard onClick={() => setView("search")}>
                 <div className="icon" style={{ color: "#9d50bb" }}>
                   <Search size={32} />
                 </div>
                 <h3>자료 찾기</h3>
                 <p>Gemini AI로 보고서 주제를 추천받고 자료를 수집하세요.</p>
-              </div>
+              </ActionCard>
 
-              <div
-                className="glass-card action-card"
-                onClick={() => setView("feedback")}
-              >
+              <ActionCard onClick={() => setView("feedback")}>
                 <div className="icon" style={{ color: "#00f2fe" }}>
                   <Wand2 size={32} />
                 </div>
                 <h3>AI 첨삭하기</h3>
                 <p>작성된 글의 논리와 문장을 AI가 검토합니다.</p>
-              </div>
-            </section>
+              </ActionCard>
+            </ActionGrid>
 
             <section style={{ marginBottom: "40px" }}>
-              <h2 className="section-title">
+              <SectionTitle>
                 <History size={20} />
                 최근 작업 문서
-              </h2>
-              <div className="history-grid">
+              </SectionTitle>
+              <HistoryGrid>
                 {recentHistory.map((item, idx) => (
-                  <div
+                  <HistoryCard
                     key={idx}
-                    className="glass-card history-card"
                     onClick={() => handleOpenDocument(item)}
-                    style={{ cursor: "pointer" }}
                   >
                     <FileText
                       size={24}
@@ -144,35 +147,26 @@ function App() {
                     />
                     <h4>{item.title}</h4>
                     <span className="date">{item.date}</span>
-                  </div>
+                  </HistoryCard>
                 ))}
-                <div
-                  className="glass-card history-card"
-                  style={{
-                    justifyContent: "center",
-                    alignItems: "center",
-                    borderStyle: "dashed",
-                    cursor: "pointer",
-                  }}
-                >
+                <HistoryCard dashed>
                   <span style={{ color: "var(--text-secondary)" }}>
                     모두 보기
                   </span>
-                </div>
-              </div>
+                </HistoryCard>
+              </HistoryGrid>
             </section>
 
-            <section className="glass-card persona-config">
-              <h2 className="section-title">
+            <PersonaConfig>
+              <SectionTitle>
                 <Sparkles size={20} style={{ color: "#ffbd39" }} />
                 AI Persona Customizing
-              </h2>
+              </SectionTitle>
               <p style={{ color: "var(--text-secondary)" }}>
                 AI에게 당신의 글쓰기 스타일이나 특정 과목의 요구사항을
                 학습시키세요.
               </p>
-              <textarea
-                className="config-input"
+              <ConfigInput
                 placeholder='예: "저는 팩트 위주의 간결한 문장을 선호합니다.", "생명과학 보고서 양식에 맞춰줘."'
                 value={persona}
                 onChange={(e) => setPersona(e.target.value)}
@@ -184,9 +178,9 @@ function App() {
                   justifyContent: "flex-end",
                 }}
               >
-                <button className="btn-primary">설정 저장</button>
+                <ButtonPrimary>설정 저장</ButtonPrimary>
               </div>
-            </section>
+            </PersonaConfig>
           </>
         );
       case "search":
@@ -219,33 +213,26 @@ function App() {
   };
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <div
-          className="brand"
-          onClick={() => setView("dashboard")}
-          style={{ cursor: "pointer" }}
-        >
-          Antigravity
-        </div>
+    <DashboardContainer>
+      <DashboardHeader>
+        <Brand onClick={() => setView("dashboard")}>Antigravity</Brand>
         <div style={{ display: "flex", gap: "15px" }}>
           {view !== "dashboard" && (
-            <button
-              className="btn-outline"
+            <ButtonOutline
               onClick={() => setView("dashboard")}
               style={{ padding: "8px 16px" }}
             >
               <Home size={18} style={{ marginRight: "8px" }} /> 대시보드
-            </button>
+            </ButtonOutline>
           )}
-          <button className="btn-outline">
+          <ButtonOutline style={{ padding: "12px" }}>
             <Settings size={18} />
-          </button>
+          </ButtonOutline>
         </div>
-      </header>
+      </DashboardHeader>
 
       {renderContent()}
-    </div>
+    </DashboardContainer>
   );
 }
 
