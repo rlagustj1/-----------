@@ -5,6 +5,7 @@ const nextConfig = {
     styledComponents: true,
   },
   reactCompiler: true,
+  output: "standalone",
 };
 
 export default nextConfig;
