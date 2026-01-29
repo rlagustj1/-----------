@@ -12,7 +12,9 @@ import { useAppContent } from "@/components/AppContext";
 import { getFeedback } from "@/lib/gemini";
 
 import styled from "styled-components";
-import { ButtonPrimary, GlassCard } from "@/components/styles/SharedStyles";
+import { ButtonPrimary } from "@/components/styles/SharedStyles";
+
+import { Card, ClickableCard } from "@/components/common/Card";
 
 const FeedbackPage = styled.div`
   /* Standard page layout */
@@ -28,7 +30,7 @@ const FeedbackLayout = styled.div`
   }
 `;
 
-const DocumentPreview = styled(GlassCard)`
+const DocumentPreview = styled(Card)`
   padding: 0;
   min-height: 600px;
   display: flex;
@@ -83,7 +85,7 @@ const HighlightedContent = styled.div`
   cursor: text;
 `;
 
-const FeedbackSidebar = styled(GlassCard).attrs({ as: "aside" })`
+const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
   padding: 25px;
   height: 100%;
   overflow-y: auto;
@@ -102,7 +104,7 @@ const FeedbackSidebar = styled(GlassCard).attrs({ as: "aside" })`
   }
 `;
 
-const FeedbackItem = styled(GlassCard)`
+const FeedbackItem = styled(Card)`
   padding: 15px;
   font-size: 0.85rem;
   border-left: 4px solid

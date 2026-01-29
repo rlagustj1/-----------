@@ -14,11 +14,9 @@ import { useAppContent } from "@/components/AppContext";
 import { getTopicRecommendations, generateDraft } from "@/lib/gemini";
 
 import styled from "styled-components";
-import {
-  ButtonPrimary,
-  ButtonOutline,
-  GlassCard,
-} from "@/components/styles/SharedStyles";
+import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
+
+import { Card, ClickableCard } from "@/components/common/Card";
 
 const SearchSection = styled.div`
   text-align: center;
@@ -26,7 +24,7 @@ const SearchSection = styled.div`
   margin: 0 auto 60px;
 `;
 
-const SearchContainer = styled(GlassCard)`
+const SearchContainer = styled(Card)`
   display: flex;
   padding: 8px;
   margin-top: 30px;
@@ -68,7 +66,7 @@ const TopicRecommendation = styled.div`
   gap: 20px;
 `;
 
-const KeepWidget = styled(GlassCard)`
+const KeepWidget = styled(Card)`
   padding: 25px;
   height: fit-content;
 
@@ -133,7 +131,7 @@ const DraftTriggerModal = styled.div`
   }
 `;
 
-const ActionCard = styled(GlassCard)`
+const ActionCard = styled(Card)`
   padding: 40px;
   text-align: center;
   cursor: pointer;
@@ -343,7 +341,7 @@ export default function ResearchPage() {
 
       {selectedForDraft && (
         <DraftTriggerModal>
-          <GlassCard className="content" style={{ padding: "50px" }}>
+          <Card className="content" style={{ padding: "50px" }}>
             <Sparkles
               size={48}
               style={{ color: "#ffbd39", marginBottom: "20px" }}
@@ -374,7 +372,7 @@ export default function ResearchPage() {
                 {drafting ? "생성 중..." : "집필 시작하기"}
               </ButtonPrimary>
             </div>
-          </GlassCard>
+          </Card>
         </DraftTriggerModal>
       )}
     </div>

@@ -3,6 +3,8 @@
 import { createGlobalStyle } from "styled-components";
 
 const GlobalStyle = createGlobalStyle`
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@dist/web/static/pretendard.css');
+
   :root {
     --bg-color: ${(props) => props.theme.colors.bg};
     --surface-color: ${(props) => props.theme.colors.surface};
@@ -15,7 +17,8 @@ const GlobalStyle = createGlobalStyle`
     --glass-blur: blur(12px);
     --box-shadow: ${(props) => props.theme.colors.shadow};
 
-    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 
+    "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
     line-height: 1.5;
     font-weight: 400;
 
@@ -33,6 +36,7 @@ const GlobalStyle = createGlobalStyle`
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    letter-spacing: -0.02em;
   }
 
   body {
@@ -52,9 +56,10 @@ const GlobalStyle = createGlobalStyle`
 
   h1,
   h2,
-  h3 {
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
+  h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
   }
 
   ::-webkit-scrollbar {
@@ -85,6 +90,10 @@ const GlobalStyle = createGlobalStyle`
 
   .animate-spin {
     animation: spin 1s linear infinite;
+  }
+
+  a {
+    color: currentColor;
   }
 `;
 

@@ -15,11 +15,9 @@ import { useAppContent } from "@/components/AppContext";
 import { generateDraft } from "@/lib/gemini";
 
 import styled from "styled-components";
-import {
-  ButtonPrimary,
-  ButtonOutline,
-  GlassCard,
-} from "@/components/styles/SharedStyles";
+import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
+
+import { Card, ClickableCard } from "@/components/common/Card";
 
 const WritingWorkspace = styled.div`
   display: grid;
@@ -33,7 +31,7 @@ const WritingWorkspace = styled.div`
   }
 `;
 
-const AiGuideSidebar = styled(GlassCard)`
+const AiGuideSidebar = styled(Card)`
   padding: 25px;
   overflow-y: auto;
   display: flex;
@@ -92,7 +90,7 @@ const EditorHeader = styled.div`
   }
 `;
 
-const EditorContainer = styled(GlassCard)`
+const EditorContainer = styled(Card)`
   flex: 1;
   margin-bottom: 40px;
   padding: 20px;
