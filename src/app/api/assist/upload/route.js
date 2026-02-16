@@ -1,5 +1,64 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+
+// Polyfill for DOMMatrix which is missing in Node.js environment but required by pdf-parse dependencies
+if (typeof Promise.withResolvers === "undefined") {
+    if (typeof window === "undefined") {
+        global.Promise.withResolvers = function () {
+            let resolve, reject;
+            const promise = new Promise((res, rej) => {
+                resolve = res;
+                reject = rej;
+            });
+            return { promise, resolve, reject };
+        };
+    }
+}
+
+// Polyfill DOMMatrix
+if (typeof DOMMatrix === "undefined") {
+    global.DOMMatrix = class DOMMatrix {
+        constructor(init) {
+            this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.e = 0; this.f = 0;
+            if (init && init.length === 6) {
+                [this.a, this.b, this.c, this.d, this.e, this.f] = init;
+            }
+        }
+    };
+}
+
+// Polyfill AbortException if missing or if it's not a class
+if (typeof AbortSignal === "undefined") {
+    // ... basic shim if needed, but usually AbortSignal exists in Node 18+
+}
+
+// FIX: pdfjs-dist sometimes throws "Class constructor AbortException cannot be invoked without 'new'"
+// This happens when it tries to call AbortException as a function.
+// We can try to patch globals or just catch it deep inside... but patching global might work.
+// Actually, pdfjs uses specific internal utils.
+// The best fix is often to mock Standard globals if they are behaving strictly.
+// However, the error suggests something called `AbortException()` without `new`.
+// This is often a transpilation issue in the library.
+// Let's try to polyfill/override standard globals related to Abort.
+
+// Force overwrite to ensure compatibility
+global.AbortException = function AbortException(message) {
+    // Allow calling without 'new'
+    if (!(this instanceof AbortException)) {
+        return new AbortException(message);
+    }
+    const error = new Error(message);
+    error.name = 'AbortException';
+    Object.assign(this, error); // Copy properties
+    this.message = message;
+    this.stack = error.stack;
+}
+// Set prototype to inherit from Error
+global.AbortException.prototype = Object.create(Error.prototype);
+global.AbortException.prototype.constructor = global.AbortException;
 
 export async function POST(req) {
     try {
@@ -40,13 +99,13 @@ export async function POST(req) {
         } else if (isPdf) {
             // PDF: pdf-parse로 텍스트 추출
             try {
-                // Dynamic import to avoid build issues with CommonJS library
-                const pdfParse = (await import("pdf-parse")).default;
+                // Parsing PDF using pdf-parse v1.1.1 (CommonJS)
+                const pdfParse = require("pdf-parse/lib/pdf-parse.js");
                 const pdfData = await pdfParse(buffer);
                 fileContent = pdfData.text;
             } catch (err) {
-                console.error("PDF Parse Error:", err);
-                return NextResponse.json({ error: "PDF 파일 분석 중 오류가 발생했습니다." }, { status: 500 });
+                console.error("PDF Parse Error Details:", err);
+                return NextResponse.json({ error: `PDF 파일 분석 중 오류가 발생했습니다: ${err.message}` }, { status: 500 });
             }
         } else {
             // 텍스트 기반 파일: UTF-8 텍스트로 변환
@@ -63,18 +122,81 @@ export async function POST(req) {
 
         let userPrompt = "";
 
+        let response_format_option = undefined;
+
         if (mode === "summary") {
             systemPrompt = `당신은 학술 논문 및 보고서 요약 전문가입니다.
-사용자가 업로드한 PDF 문서의 내용을 심층적으로 분석하여 구조화된 요약본을 작성해야 합니다.
-다음 형식을 사용하여 Markdown으로 출력하세요:
+사용자가 업로드한 PDF 문서의 내용을 심층적으로 분석하여 구조화된 요약본을 제공해야 합니다.
+모든 내용은 한국어로 작성하고, 필요하다면 수식을 LaTeX 포맷($...$)으로 사용하세요.`;
 
-# [논문 제목]
-## 1. 핵심 요약 (3줄 이내)
-## 2. 주요 내용 (연구 목적, 방법, 결과, 결론 순으로)
-## 3. 핵심 키워드 (5개)
-## 4. 수행평가 활용 포인트 (이 논문을 과제에 어떻게 활용할 수 있을지 제안)
+            // Define JSON Schema for Structured Outputs
+            const summarySchema = {
+                type: "object",
+                properties: {
+                    title: { type: "string", description: "논문의 제목" },
+                    summary: { type: "string", description: "핵심 요약 (3줄 이내)" },
+                    key_contents: {
+                        type: "object",
+                        properties: {
+                            purpose: {
+                                type: "object",
+                                properties: {
+                                    summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
+                                    detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구 배경과 필요성을 포함하여 구체적으로 서술" }
+                                },
+                                required: ["summary", "detail"],
+                                additionalProperties: false
+                            },
+                            method: {
+                                type: "object",
+                                properties: {
+                                    summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
+                                    detail: { type: "string", description: "팝업에 표시할 상세 설명. 구체적인 연구 대상, 절차, 분석 방법 등을 포함" }
+                                },
+                                required: ["summary", "detail"],
+                                additionalProperties: false
+                            },
+                            result: {
+                                type: "object",
+                                properties: {
+                                    summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
+                                    detail: { type: "string", description: "팝업에 표시할 상세 설명. 주요 수치와 통계적 유의성을 포함하여 구체적 서술" }
+                                },
+                                required: ["summary", "detail"],
+                                additionalProperties: false
+                            },
+                            conclusion: {
+                                type: "object",
+                                properties: {
+                                    summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
+                                    detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구의 시사점, 한계, 제언 등을 포함" }
+                                },
+                                required: ["summary", "detail"],
+                                additionalProperties: false
+                            }
+                        },
+                        required: ["purpose", "method", "result", "conclusion"],
+                        additionalProperties: false
+                    },
+                    keywords: {
+                        type: "array",
+                        items: { type: "string" },
+                        description: "핵심 키워드 5개"
+                    },
+                    application_point: { type: "string", description: "수행평가 활용 포인트 (과제 활용 방안)" }
+                },
+                required: ["title", "summary", "key_contents", "keywords", "application_point"],
+                additionalProperties: false
+            };
 
-모든 내용은 한국어로 작성하세요. 수식은 LaTeX 포맷($...$)을 사용하세요.`;
+            response_format_option = {
+                type: "json_schema",
+                json_schema: {
+                    name: "paper_summary",
+                    schema: summarySchema,
+                    strict: true
+                }
+            };
 
             // Truncate if too long (approx token limit check)
             const truncated = fileContent.length > 50000 ? fileContent.substring(0, 50000) + "\n...(이하 생략)" : fileContent;
@@ -113,8 +235,9 @@ export async function POST(req) {
         }
 
         const response = await openai.chat.completions.create({
-            model: "gpt-4o", // Use GPT-4o for better analysis
+            model: "gpt-4o-2024-08-06", // Use latest model for Structured Outputs reliability
             messages,
+            response_format: response_format_option
         });
 
         const analysis = response.choices[0].message.content;

@@ -8,6 +8,7 @@ const AppContext = createContext();
 export function AppWrapper({ children }) {
   const { data: session, status } = useSession();
   const [user, setUser] = useState(null);
+  const [plan, setPlan] = useState("free"); // 'free' or 'premium'
   const [persona, setPersona] = useState("");
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -141,6 +142,8 @@ export function AppWrapper({ children }) {
     user,
     status, // useful for checking if session is loading
     logout,
+    plan,
+    setPlan,
     persona,
     setPersona,
     selectedTopic,

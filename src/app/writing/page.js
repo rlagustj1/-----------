@@ -13,22 +13,28 @@ import {
   AlertCircle,
   Download,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useAppContent } from "@/components/AppContext";
 import { generateDraft, getRealtimeSuggestions } from "@/lib/gemini";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
+
+const fadeInUp = keyframes`
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
 
 const WritingWorkspace = styled.div`
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 30px;
   height: calc(100vh - 180px);
+  animation: ${fadeInUp} 0.8s ease-out;
 
   @media (max-width: 1000px) {
     grid-template-columns: 1fr;
@@ -187,6 +193,7 @@ const LexicalEditor = dynamic(
 
 export default function WritingPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const {
     user,
     status,
@@ -363,7 +370,7 @@ export default function WritingPage() {
   if (status === "loading" || !user) return null;
 
   return (
-    <WritingWorkspace>
+    <WritingWorkspace key={pathname}>
       <AiGuideSidebar>
         <h3>
           <Sparkles size={18} style={{ color: "#ffbd39" }} />
