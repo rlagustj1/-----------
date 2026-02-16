@@ -28,11 +28,36 @@ export function AppWrapper({ children }) {
       setKeepItems([
         { subject: "생명과학", title: "CRISPR 유전자 가위의 윤리" },
       ]);
+
+    // Load recentHistory
+    const savedHistory = localStorage.getItem("recentHistory");
+    if (savedHistory) {
+      setRecentHistory(JSON.parse(savedHistory));
+    }
+
+    // Load active session state
+    const savedDraft = localStorage.getItem("currentDraft");
+    if (savedDraft) setDraft(JSON.parse(savedDraft));
+
+    const savedTopic = localStorage.getItem("currentTopic");
+    if (savedTopic) setSelectedTopic(JSON.parse(savedTopic));
   }, []);
 
   useEffect(() => {
     localStorage.setItem("keepItems", JSON.stringify(keepItems));
   }, [keepItems]);
+
+  useEffect(() => {
+    localStorage.setItem("recentHistory", JSON.stringify(recentHistory));
+  }, [recentHistory]);
+
+  useEffect(() => {
+    if (draft) localStorage.setItem("currentDraft", JSON.stringify(draft));
+  }, [draft]);
+
+  useEffect(() => {
+    if (selectedTopic) localStorage.setItem("currentTopic", JSON.stringify(selectedTopic));
+  }, [selectedTopic]);
 
   const value = {
     persona,

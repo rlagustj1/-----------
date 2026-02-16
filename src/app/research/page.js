@@ -87,6 +87,7 @@ const KeepItem = styled.div`
   font-size: 0.9rem;
   border: 1px solid transparent;
   transition: 0.2s;
+  cursor: pointer;
 
   &:hover {
     background: rgba(255, 255, 255, 0.05);
@@ -101,6 +102,8 @@ const KeepItem = styled.div`
     display: block;
   }
 `;
+
+
 
 const DraftTriggerModal = styled.div`
   position: fixed;
@@ -158,7 +161,7 @@ const SectionTitle = styled.h2`
 
 export default function ResearchPage() {
   const router = useRouter();
-  const { persona, setSelectedTopic, setDraft, keepItems, setKeepItems } =
+  const { persona, setSelectedTopic, setDraft, keepItems, setKeepItems, setInitialContent } =
     useAppContent();
 
   const [query, setQuery] = useState("");
@@ -184,6 +187,7 @@ export default function ResearchPage() {
     const draftResults = await generateDraft(selectedForDraft.title, persona);
     setDraft(draftResults);
     setSelectedTopic(selectedForDraft);
+    setInitialContent(""); // Clear any previous content
     setDrafting(false);
     router.push("/writing");
   };
@@ -244,72 +248,72 @@ export default function ResearchPage() {
           <TopicRecommendation>
             {topics.length > 0
               ? topics.map((topic) => (
-                  <ActionCard
-                    key={topic.id}
-                    onClick={() => handleTopicAction(topic)}
-                    style={{ textAlign: "left", padding: "30px" }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        marginBottom: "15px",
-                      }}
-                    >
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        {topic.tags.map((tag, i) => (
-                          <span
-                            key={i}
-                            style={{
-                              fontSize: "0.7rem",
-                              background: "rgba(0, 210, 255, 0.1)",
-                              color: "var(--primary-color)",
-                              padding: "4px 8px",
-                              borderRadius: "4px",
-                            }}
-                          >
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                      <ButtonOutline
-                        style={{ padding: "6px" }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onKeep(topic.title);
-                        }}
-                      >
-                        <BookMarked size={16} />
-                      </ButtonOutline>
-                    </div>
-                    <h3 style={{ margin: "0 0 10px 0" }}>{topic.title}</h3>
-                    <p>{topic.description}</p>
-                    <div
-                      style={{
-                        marginTop: "20px",
-                        display: "flex",
-                        alignItems: "center",
-                        color: "var(--primary-color)",
-                        fontSize: "0.9rem",
-                        fontWeight: "600",
-                      }}
-                    >
-                      이 주제로 초안 생성하기 <ChevronRight size={16} />
-                    </div>
-                  </ActionCard>
-                ))
-              : !loading && (
+                <ActionCard
+                  key={topic.id}
+                  onClick={() => handleTopicAction(topic)}
+                  style={{ textAlign: "left", padding: "30px" }}
+                >
                   <div
                     style={{
-                      padding: "100px 0",
-                      textAlign: "center",
-                      color: "var(--text-secondary)",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      marginBottom: "15px",
                     }}
                   >
-                    키워드를 입력해 보고서 아이디어를 얻어보세요.
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      {topic.tags.map((tag, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            fontSize: "0.7rem",
+                            background: "rgba(0, 210, 255, 0.1)",
+                            color: "var(--primary-color)",
+                            padding: "4px 8px",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                    <ButtonOutline
+                      style={{ padding: "6px" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onKeep(topic.title);
+                      }}
+                    >
+                      <BookMarked size={16} />
+                    </ButtonOutline>
                   </div>
-                )}
+                  <h3 style={{ margin: "0 0 10px 0" }}>{topic.title}</h3>
+                  <p>{topic.description}</p>
+                  <div
+                    style={{
+                      marginTop: "20px",
+                      display: "flex",
+                      alignItems: "center",
+                      color: "var(--primary-color)",
+                      fontSize: "0.9rem",
+                      fontWeight: "600",
+                    }}
+                  >
+                    이 주제로 초안 생성하기 <ChevronRight size={16} />
+                  </div>
+                </ActionCard>
+              ))
+              : !loading && (
+                <div
+                  style={{
+                    padding: "100px 0",
+                    textAlign: "center",
+                    color: "var(--text-secondary)",
+                  }}
+                >
+                  키워드를 입력해 보고서 아이디어를 얻어보세요.
+                </div>
+              )}
           </TopicRecommendation>
         </section>
 
@@ -320,7 +324,10 @@ export default function ResearchPage() {
               아이디어 보관함
             </h3>
             {keepItems.map((item, idx) => (
-              <KeepItem key={idx}>
+              <KeepItem
+                key={idx}
+                onClick={() => handleTopicAction({ title: item.title, id: Date.now() })}
+              >
                 <span className="subject">{item.subject}</span>
                 {item.title}
               </KeepItem>

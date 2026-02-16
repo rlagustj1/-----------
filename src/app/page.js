@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus, Search, FileText, Sparkles, Wand2, History } from "lucide-react";
+import { Plus, Search, FileText, Sparkles, Wand2, History, Trash2, UserCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/AppContext";
 import styled from "styled-components";
@@ -26,20 +26,33 @@ export default function Dashboard() {
     persona,
     setPersona,
     recentHistory,
+    setRecentHistory,
     setSelectedTopic,
     setInitialContent,
+    setDraft,
   } = useAppContent();
 
   const handleStartWriting = () => {
     setSelectedTopic({ title: "" });
     setInitialContent("");
+    setDraft(null); // Clear previous draft
     router.push("/writing");
   };
 
   const handleOpenDocument = (doc) => {
     setSelectedTopic({ title: doc.title });
     setInitialContent(doc.content || "");
+    setDraft(doc.draft || null); // Restore saved draft
     router.push("/writing");
+  };
+
+  const handleDelete = (e, index) => {
+    e.stopPropagation();
+    if (confirm("정말 삭제하시겠습니까?")) {
+      const newHistory = [...recentHistory];
+      newHistory.splice(index, 1);
+      setRecentHistory(newHistory);
+    }
   };
 
   return (
@@ -65,7 +78,10 @@ export default function Dashboard() {
             icon={<Search size={32} color="#9d50bb" />}
             title="자료 찾기"
             description="Gemini AI로 보고서 주제를 추천받고 자료를 수집하세요."
-            onClick={() => router.push("/research")}
+            onClick={() => {
+              setInitialContent("");
+              router.push("/research");
+            }}
           />
 
           <ActionCard
@@ -74,7 +90,15 @@ export default function Dashboard() {
             description="작성된 글의 논리와 문장을 AI가 검토합니다."
             onClick={() => router.push("/feedback")}
           />
+
+          <ActionCard
+            icon={<UserCog size={32} color="#ffbd39" />}
+            title="AI 페르소나"
+            description="AI의 말투와 역할을 설정하여 맞춤형 도움을 받으세요."
+            onClick={() => router.push("/persona")}
+          />
         </ActionGrid>
+// ... (rest of the component)
 
         <section
           style={{
@@ -91,8 +115,13 @@ export default function Dashboard() {
 
           {recentHistory.map((item, idx) => (
             <HistoryCard key={idx} onClick={() => handleOpenDocument(item)}>
-              <HistoryTitle>{item.title}</HistoryTitle>
-              <HistoryDate>{item.date}</HistoryDate>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flex: 1 }}>
+                <HistoryTitle>{item.title}</HistoryTitle>
+                <HistoryDate>{item.date}</HistoryDate>
+              </div>
+              <DeleteButton onClick={(e) => handleDelete(e, idx)}>
+                <Trash2 size={14} />
+              </DeleteButton>
             </HistoryCard>
           ))}
 
@@ -181,6 +210,29 @@ const HistoryTitle = styled.span``;
 const HistoryDate = styled.span`
   font-size: 14px;
   opacity: 0.6;
+`;
+
+const DeleteButton = styled.button`
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+
+  ${HistoryCard}:hover & {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: #ff4d4d;
+    background: rgba(255, 77, 77, 0.1);
+  }
 `;
 
 // const PersonaConfig = styled(Card)`

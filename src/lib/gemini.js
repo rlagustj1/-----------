@@ -3,21 +3,30 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 // API Init - Graceful handling even if key is weird
 const genAI = new GoogleGenerativeAI(API_KEY || "DUMMY_KEY");
-// Fallback to gemini-1.5-flash as it is the latest standart, but we will mock if it fails.
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+// Fallback to gemini-2.5-flash as it is the latest standard, but we will mock if it fails.
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 const extractJSON = (text) => {
   try {
-    const start = text.indexOf("[");
-    const end = text.lastIndexOf("]") + 1;
-    if (start !== -1 && end !== -1) {
-      return JSON.parse(text.substring(start, end));
+    const firstOpenBrace = text.indexOf("{");
+    const firstOpenBracket = text.indexOf("[");
+
+    let startIndex = -1;
+    let endIndex = -1;
+
+    // Determine which comes first (ignoring -1)
+    if (firstOpenBrace !== -1 && (firstOpenBracket === -1 || firstOpenBrace < firstOpenBracket)) {
+      startIndex = firstOpenBrace;
+      endIndex = text.lastIndexOf("}") + 1;
+    } else if (firstOpenBracket !== -1) {
+      startIndex = firstOpenBracket;
+      endIndex = text.lastIndexOf("]") + 1;
     }
-    const objStart = text.indexOf("{");
-    const objEnd = text.lastIndexOf("}") + 1;
-    if (objStart !== -1 && objEnd !== -1) {
-      return JSON.parse(text.substring(objStart, objEnd));
+
+    if (startIndex !== -1 && endIndex !== -1) {
+      return JSON.parse(text.substring(startIndex, endIndex));
     }
+
     return JSON.parse(text);
   } catch (e) {
     console.error("JSON Parse Error. Raw text:", text);

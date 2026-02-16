@@ -150,6 +150,7 @@ export default function WritingPage() {
       title: title || "제목 없는 문서",
       date: new Date().toLocaleDateString(),
       content: content,
+      draft: draft,
     };
     setRecentHistory((prev) => [newDoc, ...prev]);
     alert("문서가 저장되었습니다!");
@@ -164,7 +165,7 @@ export default function WritingPage() {
           AI Writing Guide
         </h3>
 
-        {draft ? (
+        {draft && draft.outline && Array.isArray(draft.outline) ? (
           <>
             <div style={{ flex: 1 }}>
               {draft.outline.map((item, idx) => (
