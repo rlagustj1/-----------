@@ -73,7 +73,7 @@ const GuideItem = styled.div`
   &:hover {
     background: rgba(0, 210, 255, 0.05);
     border-color: rgba(0, 210, 255, 0.2);
-    
+
     .apply-overlay {
       opacity: 1;
     }
@@ -161,14 +161,15 @@ const ToggleContainer = styled.div`
   position: relative;
   width: 44px;
   height: 24px;
-  background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
+  background: ${(props) =>
+    props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.2)"};
   border-radius: 99px;
   cursor: pointer;
   transition: all 0.3s ease;
   flex-shrink: 0;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 2px;
     left: 2px;
@@ -176,9 +177,10 @@ const ToggleContainer = styled.div`
     height: 20px;
     background: white;
     border-radius: 50%;
-    transform: ${props => props.$active ? 'translateX(20px)' : 'translateX(0)'};
-    transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transform: ${(props) =>
+      props.$active ? "translateX(20px)" : "translateX(0)"};
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   }
 `;
 
@@ -303,8 +305,13 @@ export default function WritingPage() {
     tempContainer.style.boxSizing = "border-box"; // 패딩 포함 너비 계산
 
     // XSS 방지: script 태그 제거
-    const sanitizedContent = content.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
-    const sanitizedTitle = (title || "제목 없는 문서").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const sanitizedContent = content.replace(
+      /<script[^>]*>[\s\S]*?<\/script>/gi,
+      "",
+    );
+    const sanitizedTitle = (title || "제목 없는 문서")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
 
     // 제목과 내용 추가
     tempContainer.innerHTML = `
@@ -331,7 +338,7 @@ export default function WritingPage() {
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
       // 페이지가 길어질 경우 처리 (현재는 단일 페이지 이미지로 처리 - 필요 시 페이지 분할 로직 추가 가능)
-      // 간단하게 한 페이지에 맞추거나, 여러 페이지로 나누는 것은 복잡하므로 
+      // 간단하게 한 페이지에 맞추거나, 여러 페이지로 나누는 것은 복잡하므로
       // 여기서는 긴 이미지를 여러 페이지에 나누는 기본적인 로직을 추가
 
       const pageHeight = pdf.internal.pageSize.getHeight();
@@ -417,9 +424,22 @@ export default function WritingPage() {
                     분석 중...
                   </span>
                 ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '0.75rem', color: isInspectionOn ? 'var(--primary-color)' : 'var(--text-secondary)' }}>
-                      {isInspectionOn ? 'ON' : 'OFF'}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        color: isInspectionOn
+                          ? "var(--primary-color)"
+                          : "var(--text-secondary)",
+                      }}
+                    >
+                      {isInspectionOn ? "ON" : "OFF"}
                     </span>
                     <ToggleContainer
                       $active={isInspectionOn}
@@ -440,7 +460,9 @@ export default function WritingPage() {
                   스위치를 ON으로 켜면, AI가 첨삭 포인트를 분석해 드립니다.
                 </p>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                >
                   {realtimeSuggestions.map((item, idx) => (
                     <div
                       key={idx}
@@ -583,7 +605,9 @@ export default function WritingPage() {
                   marginBottom: "8px",
                 }}
               >
-                <span style={{ fontWeight: 600, color: "var(--primary-color)" }}>
+                <span
+                  style={{ fontWeight: 600, color: "var(--primary-color)" }}
+                >
                   이 주제의 난이도 & 안내
                 </span>
                 {draft.difficulty && (
@@ -604,27 +628,34 @@ export default function WritingPage() {
 
               {draft.estimatedLength && (
                 <div style={{ marginBottom: "8px" }}>
-                  <span style={{ fontWeight: 500, marginRight: 6 }}>예상 분량</span>
+                  <span style={{ fontWeight: 500, marginRight: 6 }}>
+                    예상 분량
+                  </span>
                   <span>{draft.estimatedLength}</span>
                 </div>
               )}
 
-              {Array.isArray(draft.evaluationPoints) && draft.evaluationPoints.length > 0 && (
-                <div style={{ marginBottom: "6px" }}>
-                  <div style={{ fontWeight: 500, marginBottom: "3px" }}>평가 포인트</div>
-                  <ul style={{ margin: 0, paddingLeft: "18px" }}>
-                    {draft.evaluationPoints.slice(0, 3).map((p, idx) => (
-                      <li key={idx} style={{ marginBottom: "2px" }}>
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {Array.isArray(draft.evaluationPoints) &&
+                draft.evaluationPoints.length > 0 && (
+                  <div style={{ marginBottom: "6px" }}>
+                    <div style={{ fontWeight: 500, marginBottom: "3px" }}>
+                      평가 포인트
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: "18px" }}>
+                      {draft.evaluationPoints.slice(0, 3).map((p, idx) => (
+                        <li key={idx} style={{ marginBottom: "2px" }}>
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
               {Array.isArray(draft.tips) && draft.tips.length > 0 && (
                 <div>
-                  <div style={{ fontWeight: 500, marginBottom: "3px" }}>집필 팁</div>
+                  <div style={{ fontWeight: 500, marginBottom: "3px" }}>
+                    집필 팁
+                  </div>
                   <ul style={{ margin: 0, paddingLeft: "18px" }}>
                     {draft.tips.slice(0, 3).map((t, idx) => (
                       <li key={idx} style={{ marginBottom: "2px" }}>
@@ -688,14 +719,23 @@ export default function WritingPage() {
             onChange={(e) => setTitle(e.target.value)}
           />
           <div style={{ display: "flex", gap: "10px", flexShrink: 0 }}>
-            <ButtonOutline onClick={handleExportPdf} style={{ whiteSpace: "nowrap" }}>
+            <ButtonOutline
+              onClick={handleExportPdf}
+              style={{ whiteSpace: "nowrap" }}
+            >
               <Download size={18} />
               PDF 내보내기
             </ButtonOutline>
-            <ButtonOutline onClick={() => router.push("/")} style={{ whiteSpace: "nowrap" }}>
+            <ButtonOutline
+              onClick={() => router.push("/")}
+              style={{ whiteSpace: "nowrap" }}
+            >
               나가기
             </ButtonOutline>
-            <ButtonPrimary onClick={handleSave} style={{ whiteSpace: "nowrap" }}>
+            <ButtonPrimary
+              onClick={handleSave}
+              style={{ whiteSpace: "nowrap" }}
+            >
               <Save size={18} />
               저장하기
             </ButtonPrimary>

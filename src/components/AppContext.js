@@ -71,7 +71,7 @@ export function AppWrapper({ children }) {
           <h2>3. 결론: 상생을 위한 윤리</h2>
           <p>결론적으로 AI는 인간의 도구로서 존재해야 하며, 인간의 존엄성을 훼손하지 않는 범위 내에서 발전해야 합니다. 기술 개발자와 사용자 모두가 비판적인 사고를 견지하며 윤리적 가이드라인을 준수할 때, 비로소 AI는 인류의 진정한 동반자가 될 수 있을 것입니다.</p>
         `,
-        draft: null
+        draft: null,
       };
       setRecentHistory([sampleReport]);
     } else {
@@ -123,7 +123,8 @@ export function AppWrapper({ children }) {
   }, [draft]);
 
   useEffect(() => {
-    if (selectedTopic) localStorage.setItem("currentTopic", JSON.stringify(selectedTopic));
+    if (selectedTopic)
+      localStorage.setItem("currentTopic", JSON.stringify(selectedTopic));
   }, [selectedTopic]);
 
   useEffect(() => {

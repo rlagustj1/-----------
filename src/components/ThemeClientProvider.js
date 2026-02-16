@@ -30,27 +30,45 @@ export default function ThemeClientProvider({ children }) {
             Originex
           </BrandLink>
 
-          <div style={{ display: "flex", gap: 12, alignItems: 'center' }}>
+          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
             <ButtonOutline
               onClick={() => setIsModalOpen(true)}
               style={{
-                padding: '8px 16px',
-                display: 'flex',
-                alignItems: 'center',
+                padding: "8px 16px",
+                display: "flex",
+                alignItems: "center",
                 gap: 8,
-                borderColor: plan === 'premium' ? 'rgba(0, 206, 201, 0.4)' : 'rgba(255, 255, 255, 0.1)',
-                background: plan === 'premium' ? 'rgba(0, 206, 201, 0.1)' : 'transparent'
+                borderColor:
+                  plan === "premium"
+                    ? "rgba(0, 206, 201, 0.4)"
+                    : "rgba(255, 255, 255, 0.1)",
+                background:
+                  plan === "premium" ? "rgba(0, 206, 201, 0.1)" : "transparent",
               }}
             >
-              {plan === 'premium' ? (
+              {plan === "premium" ? (
                 <>
-                  <Crown size={16} color="#00cec9" fill="rgba(0, 206, 201, 0.2)" />
-                  <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#00cec9' }}>Premium</span>
+                  <Crown
+                    size={16}
+                    color="#00cec9"
+                    fill="rgba(0, 206, 201, 0.2)"
+                  />
+                  <span
+                    style={{
+                      fontSize: "0.9rem",
+                      fontWeight: 600,
+                      color: "#00cec9",
+                    }}
+                  >
+                    Premium
+                  </span>
                 </>
               ) : (
                 <>
                   <Gem size={16} color="#74b9ff" />
-                  <span style={{ fontSize: '0.9rem', color: '#fff' }}>Upgrade</span>
+                  <span style={{ fontSize: "0.9rem", color: "#fff" }}>
+                    Upgrade
+                  </span>
                 </>
               )}
             </ButtonOutline>
@@ -59,7 +77,9 @@ export default function ThemeClientProvider({ children }) {
 
         {children}
 
-        {isModalOpen && <SubscriptionModal onClose={() => setIsModalOpen(false)} />}
+        {isModalOpen && (
+          <SubscriptionModal onClose={() => setIsModalOpen(false)} />
+        )}
       </DashboardContainer>
     </ThemeProvider>
   );
@@ -87,12 +107,14 @@ const BrandDot = styled.span`
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: ${(p) => p.$concept
-    ? "linear-gradient(135deg, #a29bfe, #6c5ce7)"
-    : "linear-gradient(135deg, #00d2ff, #0984e3)"};
-  box-shadow: ${(p) => p.$concept
-    ? "0 0 8px rgba(108, 92, 231, 0.5)"
-    : "0 0 8px rgba(0, 210, 255, 0.5)"};
+  background: ${(p) =>
+    p.$concept
+      ? "linear-gradient(135deg, #a29bfe, #6c5ce7)"
+      : "linear-gradient(135deg, #00d2ff, #0984e3)"};
+  box-shadow: ${(p) =>
+    p.$concept
+      ? "0 0 8px rgba(108, 92, 231, 0.5)"
+      : "0 0 8px rgba(0, 210, 255, 0.5)"};
   transition: all 0.3s ease;
 `;
 
@@ -115,4 +137,3 @@ const BrandLink = styled(Link)`
     }
   }
 `;
-

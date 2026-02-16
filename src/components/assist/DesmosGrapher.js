@@ -13,37 +13,40 @@ const Container = styled.div`
 `;
 
 export default function DesmosGrapher() {
-    const calculatorRef = useRef(null);
-    const elementRef = useRef(null);
+  const calculatorRef = useRef(null);
+  const elementRef = useRef(null);
 
-    useEffect(() => {
-        // Check if script is already loaded
-        if (window.Desmos && elementRef.current && !calculatorRef.current) {
-            calculatorRef.current = window.Desmos.GraphingCalculator(elementRef.current);
-            return;
-        }
+  useEffect(() => {
+    // Check if script is already loaded
+    if (window.Desmos && elementRef.current && !calculatorRef.current) {
+      calculatorRef.current = window.Desmos.GraphingCalculator(
+        elementRef.current,
+      );
+      return;
+    }
 
-        // Load script dynamically
-        const script = document.createElement("script");
-        script.src = "https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6";
-        script.async = true;
-        script.onload = () => {
-            if (elementRef.current && window.Desmos) {
-                calculatorRef.current = window.Desmos.GraphingCalculator(elementRef.current);
-            }
-        };
-        document.body.appendChild(script);
+    // Load script dynamically
+    const script = document.createElement("script");
+    script.src =
+      "https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6";
+    script.async = true;
+    script.onload = () => {
+      if (elementRef.current && window.Desmos) {
+        calculatorRef.current = window.Desmos.GraphingCalculator(
+          elementRef.current,
+        );
+      }
+    };
+    document.body.appendChild(script);
 
-        return () => {
-            if (calculatorRef.current) {
-                calculatorRef.current.destroy();
-                calculatorRef.current = null;
-            }
-            // Ideally remove script but it's tricky with async loading
-        };
-    }, []);
+    return () => {
+      if (calculatorRef.current) {
+        calculatorRef.current.destroy();
+        calculatorRef.current = null;
+      }
+      // Ideally remove script but it's tricky with async loading
+    };
+  }, []);
 
-    return (
-        <Container ref={elementRef} />
-    );
+  return <Container ref={elementRef} />;
 }

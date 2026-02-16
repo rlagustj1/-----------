@@ -27,7 +27,7 @@ export const PageWrapper = styled.div`
   height: calc(100vh - 96px);
   overflow: hidden;
   gap: 1px;
-  background: rgba(255,255,255,0.03);
+  background: rgba(255, 255, 255, 0.03);
 `;
 
 export const Panel = styled.section`
@@ -35,17 +35,23 @@ export const Panel = styled.section`
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: rgba(6,6,16,0.85);
+  background: rgba(6, 6, 16, 0.85);
   position: relative;
 `;
 
-export const LeftPanel = styled(Panel)` flex: 0 0 320px; `;
-export const CenterPanel = styled(Panel)` flex: 1 1 auto; `;
-export const RightPanel = styled(Panel)` flex: 0 0 380px; `;
+export const LeftPanel = styled(Panel)`
+  flex: 0 0 320px;
+`;
+export const CenterPanel = styled(Panel)`
+  flex: 1 1 auto;
+`;
+export const RightPanel = styled(Panel)`
+  flex: 0 0 380px;
+`;
 
 export const PanelHeader = styled.div`
   padding: 18px 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,7 +63,7 @@ export const PanelHeader = styled.div`
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.4);
+    color: rgba(255, 255, 255, 0.4);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -94,7 +100,7 @@ export const EntryTitle = styled.h1`
 
 export const EntrySubtitle = styled.p`
   font-size: 1rem;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
   text-align: center;
   max-width: 480px;
   line-height: 1.7;
@@ -107,13 +113,13 @@ export const SearchBox = styled.form`
   max-width: 560px;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
   transition: border-color 0.3s;
 
   &:focus-within {
-    border-color: rgba(108,92,231,0.5);
-    box-shadow: 0 0 24px rgba(108,92,231,0.15);
+    border-color: rgba(108, 92, 231, 0.5);
+    box-shadow: 0 0 24px rgba(108, 92, 231, 0.15);
   }
 
   input {
@@ -124,7 +130,9 @@ export const SearchBox = styled.form`
     color: #fff;
     font-size: 1.05rem;
     outline: none;
-    &::placeholder { color: rgba(255,255,255,0.25); }
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
   }
 
   button {
@@ -139,8 +147,13 @@ export const SearchBox = styled.form`
     gap: 8px;
     cursor: pointer;
     transition: opacity 0.2s;
-    &:hover { opacity: 0.85; }
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    &:hover {
+      opacity: 0.85;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   }
 `;
 
@@ -185,21 +198,25 @@ export const ChatInputBar = styled.form`
   display: flex;
   gap: 8px;
   padding: 14px 16px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
 
   input {
     flex: 1;
     padding: 12px 16px;
     border-radius: 12px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
     font-size: 0.9rem;
     outline: none;
     transition: border-color 0.2s;
-    &:focus { border-color: rgba(108,92,231,0.5); }
-    &::placeholder { color: rgba(255,255,255,0.25); }
+    &:focus {
+      border-color: rgba(108, 92, 231, 0.5);
+    }
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
   }
 
   button {
@@ -214,8 +231,13 @@ export const ChatInputBar = styled.form`
     align-items: center;
     gap: 6px;
     transition: opacity 0.2s;
-    &:hover { opacity: 0.85; }
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    &:hover {
+      opacity: 0.85;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   }
 `;
 
@@ -223,8 +245,8 @@ export const ChatInputBar = styled.form`
 export const ResourceCard = styled.div`
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   margin-bottom: 10px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -232,8 +254,8 @@ export const ResourceCard = styled.div`
   animation-delay: ${(p) => (p.$i || 0) * 0.06}s;
 
   &:hover {
-    border-color: rgba(108,92,231,0.4);
-    background: rgba(108,92,231,0.06);
+    border-color: rgba(108, 92, 231, 0.4);
+    background: rgba(108, 92, 231, 0.06);
     transform: translateX(4px);
   }
 
@@ -244,19 +266,23 @@ export const ResourceCard = styled.div`
     font-weight: 700;
     margin-bottom: 6px;
     color: ${(p) =>
-    p.$type === "video" ? "#fdcb6e" : p.$type === "article" ? "#00cec9" : "#a29bfe"};
+      p.$type === "video"
+        ? "#fdcb6e"
+        : p.$type === "article"
+          ? "#00cec9"
+          : "#a29bfe"};
   }
 
   .rc-title {
     font-size: 0.88rem;
     font-weight: 600;
-    color: rgba(255,255,255,0.85);
+    color: rgba(255, 255, 255, 0.85);
     margin-bottom: 4px;
   }
 
   .rc-guide {
     font-size: 0.78rem;
-    color: rgba(255,255,255,0.4);
+    color: rgba(255, 255, 255, 0.4);
     line-height: 1.5;
   }
 `;
@@ -285,9 +311,22 @@ export const RoadmapStep = styled.div`
 
   .step-body {
     flex: 1;
-    .step-title { font-size: 0.88rem; font-weight: 600; color: rgba(255,255,255,0.85); margin-bottom: 3px; }
-    .step-desc  { font-size: 0.78rem; color: rgba(255,255,255,0.4); line-height: 1.5; }
-    .step-time  { font-size: 0.7rem; color: #a29bfe; margin-top: 4px; }
+    .step-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 3px;
+    }
+    .step-desc {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.4);
+      line-height: 1.5;
+    }
+    .step-time {
+      font-size: 0.7rem;
+      color: #a29bfe;
+      margin-top: 4px;
+    }
   }
 `;
 
@@ -304,9 +343,9 @@ export const Tag = styled.span`
   border-radius: 20px;
   font-size: 0.7rem;
   font-weight: 600;
-  background: rgba(108,92,231,0.12);
+  background: rgba(108, 92, 231, 0.12);
   color: #a29bfe;
-  border: 1px solid rgba(108,92,231,0.2);
+  border: 1px solid rgba(108, 92, 231, 0.2);
 `;
 
 export const PhaseBadge = styled.div`
@@ -331,8 +370,8 @@ export const FeynmanBox = styled.div`
     min-height: 140px;
     padding: 14px 16px;
     border-radius: 14px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
     font-size: 0.9rem;
     line-height: 1.7;
@@ -340,8 +379,12 @@ export const FeynmanBox = styled.div`
     outline: none;
     font-family: inherit;
     transition: border-color 0.2s;
-    &:focus { border-color: rgba(108,92,231,0.5); }
-    &::placeholder { color: rgba(255,255,255,0.2); }
+    &:focus {
+      border-color: rgba(108, 92, 231, 0.5);
+    }
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.2);
+    }
   }
 `;
 
@@ -357,8 +400,13 @@ export const FeynmanSubmitBtn = styled.button`
   font-size: 0.9rem;
   cursor: pointer;
   transition: opacity 0.2s;
-  &:hover { opacity: 0.85; }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:hover {
+    opacity: 0.85;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 `;
 
 export const ScoreCircle = styled.div`
@@ -372,7 +420,8 @@ export const ScoreCircle = styled.div`
   font-weight: 800;
   margin: 0 auto 16px;
   background: conic-gradient(
-    ${(p) => (p.$score >= 80 ? "#00b894" : p.$score >= 50 ? "#fdcb6e" : "#ff7675")}
+    ${(p) =>
+        p.$score >= 80 ? "#00b894" : p.$score >= 50 ? "#fdcb6e" : "#ff7675"}
       ${(p) => p.$score * 3.6}deg,
     rgba(255, 255, 255, 0.06) 0deg
   );
@@ -387,7 +436,10 @@ export const ScoreCircle = styled.div`
     background: rgba(6, 6, 16, 0.95);
   }
 
-  span { position: relative; z-index: 1; }
+  span {
+    position: relative;
+    z-index: 1;
+  }
 `;
 
 /* ── Misc ─────────────────────────────────── */
@@ -403,8 +455,12 @@ export const LoadingDots = styled.div`
     border-radius: 50%;
     background: #a29bfe;
     animation: ${pulse} 1.2s ease-in-out infinite;
-    &:nth-child(2) { animation-delay: 0.2s; }
-    &:nth-child(3) { animation-delay: 0.4s; }
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
   }
 `;
 
@@ -413,9 +469,9 @@ export const ActionButton = styled.button`
   border-radius: 8px;
   font-size: 0.75rem;
   font-weight: 600;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -423,8 +479,8 @@ export const ActionButton = styled.button`
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(108,92,231,0.12);
-    border-color: rgba(108,92,231,0.3);
+    background: rgba(108, 92, 231, 0.12);
+    border-color: rgba(108, 92, 231, 0.3);
     color: #a29bfe;
   }
 `;
@@ -436,18 +492,24 @@ export const EmptyState = styled.div`
   justify-content: center;
   height: 100%;
   gap: 12px;
-  color: rgba(255,255,255,0.2);
+  color: rgba(255, 255, 255, 0.2);
   font-size: 0.85rem;
   text-align: center;
   padding: 32px;
 
-  svg { opacity: 0.3; animation: ${float} 3s ease-in-out infinite; }
+  svg {
+    opacity: 0.3;
+    animation: ${float} 3s ease-in-out infinite;
+  }
 `;
 
 /* ── Resource Modal ───────────────────────── */
 export const ResourceModalWrapper = styled.div`
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(8px);
   z-index: 1000;
@@ -463,17 +525,17 @@ export const ResourceModalWrapper = styled.div`
     max-width: 1200px;
     height: 90vh;
     border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .modal-header {
     padding: 16px 24px;
-    background: rgba(255,255,255,0.03);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -490,13 +552,13 @@ export const ResourceModalWrapper = styled.div`
     button {
       background: transparent;
       border: none;
-      color: rgba(255,255,255,0.5);
+      color: rgba(255, 255, 255, 0.5);
       cursor: pointer;
       padding: 8px;
       border-radius: 8px;
       transition: all 0.2s;
       &:hover {
-        background: rgba(255,255,255,0.1);
+        background: rgba(255, 255, 255, 0.1);
         color: #fff;
       }
     }
@@ -505,17 +567,27 @@ export const ResourceModalWrapper = styled.div`
   .err-msg {
     padding: 40px;
     text-align: center;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255, 255, 255, 0.5);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 16px;
     height: 100%;
     justify-content: center;
-    background: radial-gradient(circle at center, rgba(162,155,254,0.05) 0%, transparent 70%);
+    background: radial-gradient(
+      circle at center,
+      rgba(162, 155, 254, 0.05) 0%,
+      transparent 70%
+    );
 
-    h4 { color: #fff; font-size: 1.2rem; }
-    p { max-width: 400px; line-height: 1.6; }
+    h4 {
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    p {
+      max-width: 400px;
+      line-height: 1.6;
+    }
   }
 
   iframe {

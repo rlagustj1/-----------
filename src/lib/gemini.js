@@ -9,7 +9,10 @@ const extractJSON = (text) => {
     let startIndex = -1;
     let endIndex = -1;
 
-    if (firstOpenBrace !== -1 && (firstOpenBracket === -1 || firstOpenBrace < firstOpenBracket)) {
+    if (
+      firstOpenBrace !== -1 &&
+      (firstOpenBracket === -1 || firstOpenBrace < firstOpenBracket)
+    ) {
       startIndex = firstOpenBrace;
       endIndex = text.lastIndexOf("}") + 1;
     } else if (firstOpenBracket !== -1) {
@@ -37,7 +40,8 @@ const getMockTopics = (query) => [
     description: `${query}에 대한 현상을 분석하고 미래 사회에 미칠 영향을 예측하는 보고서입니다.`,
     tags: ["미래", "사회", "분석"],
     subject: "사회",
-    reason: "현재와 미래 사회를 연결해서 생각해 볼 수 있어, 고등학생 수준에서 흥미와 사고력을 함께 자극하는 주제입니다.",
+    reason:
+      "현재와 미래 사회를 연결해서 생각해 볼 수 있어, 고등학생 수준에서 흥미와 사고력을 함께 자극하는 주제입니다.",
     difficulty: "중",
     outline: [
       "주제와 관련된 현재 기술/사회 현황 정리",
@@ -51,7 +55,8 @@ const getMockTopics = (query) => [
     description: `${query}의 작동 원리와 핵심 메커니즘을 심층적으로 탐구합니다.`,
     tags: ["과학", "원리", "탐구"],
     subject: "과학",
-    reason: "실생활 또는 흥미로운 사례와 연결해 개념을 설명할 수 있어, 탐구 보고서로 전개하기 좋습니다.",
+    reason:
+      "실생활 또는 흥미로운 사례와 연결해 개념을 설명할 수 있어, 탐구 보고서로 전개하기 좋습니다.",
     difficulty: "상",
     outline: [
       "관련 핵심 개념 및 용어 정리",
@@ -65,7 +70,8 @@ const getMockTopics = (query) => [
     description: `현재 ${query} 관련 문제점을 지적하고 실효성 있는 정책 대안을 제시합니다.`,
     tags: ["정책", "해결", "제언"],
     subject: "사회",
-    reason: "문제 분석 → 원인 파악 → 대안 제시의 구조로 글을 쓸 수 있어, 논리적 글쓰기 연습에 적합한 주제입니다.",
+    reason:
+      "문제 분석 → 원인 파악 → 대안 제시의 구조로 글을 쓸 수 있어, 논리적 글쓰기 연습에 적합한 주제입니다.",
     difficulty: "중",
     outline: [
       "현재 나타나는 구체적인 문제 상황 정리",
@@ -142,14 +148,17 @@ const getMockRealtimeSuggestions = () => [
     type: "logic",
     original_text: "그래서 이런 문제들이 생긴다.",
     suggestion: "따라서 위와 같은 원인으로 인해 이러한 문제들이 발생한다.",
-    reason: "원인과 결과의 인과 관계를 조금 더 명확하게 연결해 주는 표현입니다.",
+    reason:
+      "원인과 결과의 인과 관계를 조금 더 명확하게 연결해 주는 표현입니다.",
     severity: "medium",
   },
   {
     type: "structure",
     original_text: "결론 부분 전체",
-    suggestion: "결론에서는 핵심 주장만 간단히 정리하고, 개인적인 의견과 앞으로의 과제를 1~2문장으로 덧붙이는 것이 좋습니다.",
-    reason: "결론 단락이 지나치게 길거나 새로운 내용을 도입하는 것을 방지하기 위한 구조적 안내입니다.",
+    suggestion:
+      "결론에서는 핵심 주장만 간단히 정리하고, 개인적인 의견과 앞으로의 과제를 1~2문장으로 덧붙이는 것이 좋습니다.",
+    reason:
+      "결론 단락이 지나치게 길거나 새로운 내용을 도입하는 것을 방지하기 위한 구조적 안내입니다.",
     severity: "high",
   },
 ];
@@ -169,7 +178,9 @@ const callAI = async (prompt) => {
 
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || `OpenAI API error: ${response.statusText}`);
+    throw new Error(
+      errorData.error || `OpenAI API error: ${response.statusText}`,
+    );
   }
 
   const data = await response.json();
@@ -179,7 +190,13 @@ const callAI = async (prompt) => {
 // --- MAIN FUNCTIONS WITH FALLBACK ---
 
 export const getTopicRecommendations = async (query, persona) => {
-  console.log("Searching for:", query, "with persona:", persona, "using OpenAI (gpt-4o-mini)");
+  console.log(
+    "Searching for:",
+    query,
+    "with persona:",
+    persona,
+    "using OpenAI (gpt-4o-mini)",
+  );
   const prompt = `
     사용자 페르소나: ${persona}
     검색 쿼리: ${query}
@@ -337,8 +354,14 @@ export const getRealtimeSuggestions = async (content, persona) => {
 
 // 단어 업그레이드 추천용 목업 데이터
 const getMockWordUpgrades = (word) => [
-  { word: "비약적인 발전", reason: "학술 보고서에 자주 쓰이는 격식 있는 표현입니다." },
-  { word: "혁신적인 진보", reason: "기술·사회 분야에서 권위 있는 어감을 줍니다." },
+  {
+    word: "비약적인 발전",
+    reason: "학술 보고서에 자주 쓰이는 격식 있는 표현입니다.",
+  },
+  {
+    word: "혁신적인 진보",
+    reason: "기술·사회 분야에서 권위 있는 어감을 줍니다.",
+  },
   { word: "획기적인 성장", reason: "성과를 강조할 때 적합한 고급 표현입니다." },
 ];
 
@@ -443,7 +466,9 @@ const getMockConceptPreview = (concept) => ({
 });
 
 export const getConceptPreview = async (concept, subject) => {
-  const subjectCtx = subject ? `\n    분야: ${subject} (이 분야의 맥락에서 설명하세요. 동일한 용어라도 반드시 ${subject} 분야에서의 의미로 해석하세요.)` : '';
+  const subjectCtx = subject
+    ? `\n    분야: ${subject} (이 분야의 맥락에서 설명하세요. 동일한 용어라도 반드시 ${subject} 분야에서의 의미로 해석하세요.)`
+    : "";
   const prompt = `
     당신은 고등학생에게 교과 개념을 가르치는 교사입니다.
 
@@ -475,15 +500,37 @@ export const getConceptPreview = async (concept, subject) => {
 // --- 3.3 Structure Analysis ---
 const getMockStructureAnalysis = (concept) => ({
   components: [
-    { id: "c1", name: "핵심 원리", description: `${concept}의 기본이 되는 핵심 원리와 법칙`, type: "mechanism" },
-    { id: "c2", name: "구성 요소", description: "이 개념을 이루는 주요 구성 요소들", type: "component" },
-    { id: "c3", name: "전제 조건", description: "이 개념이 성립하기 위한 필수 조건", type: "condition" },
-    { id: "c4", name: "적용 맥락", description: "이 개념이 적용되는 구체적인 상황과 맥락", type: "context" },
+    {
+      id: "c1",
+      name: "핵심 원리",
+      description: `${concept}의 기본이 되는 핵심 원리와 법칙`,
+      type: "mechanism",
+    },
+    {
+      id: "c2",
+      name: "구성 요소",
+      description: "이 개념을 이루는 주요 구성 요소들",
+      type: "component",
+    },
+    {
+      id: "c3",
+      name: "전제 조건",
+      description: "이 개념이 성립하기 위한 필수 조건",
+      type: "condition",
+    },
+    {
+      id: "c4",
+      name: "적용 맥락",
+      description: "이 개념이 적용되는 구체적인 상황과 맥락",
+      type: "context",
+    },
   ],
 });
 
 export const getStructureAnalysis = async (concept, subject) => {
-  const subjectCtx = subject ? `\n    분야: ${subject} (${subject} 분야의 관점에서 구조를 분해하세요.)` : '';
+  const subjectCtx = subject
+    ? `\n    분야: ${subject} (${subject} 분야의 관점에서 구조를 분해하세요.)`
+    : "";
   const prompt = `
     당신은 개념을 구조적으로 분해하는 분석 전문가입니다.
 
@@ -515,7 +562,7 @@ export const getStructureAnalysis = async (concept, subject) => {
 
 // --- 3.4 Component-based Q&A (구조 요소별 질의응답) ---
 const getMockComponentQuestions = (components) =>
-  components.map(c => ({
+  components.map((c) => ({
     component_id: c.id,
     component_name: c.name,
     question: `"${c.name}"이(가) 이 개념에서 왜 중요한 역할을 하는지 설명해보세요.`,
@@ -523,8 +570,10 @@ const getMockComponentQuestions = (components) =>
   }));
 
 export const getComponentQuestions = async (concept, components, subject) => {
-  const subjectCtx = subject ? `\n    분야: ${subject}` : '';
-  const compList = components.map(c => `- ${c.id}: ${c.name} (${c.description})`).join('\n');
+  const subjectCtx = subject ? `\n    분야: ${subject}` : "";
+  const compList = components
+    .map((c) => `- ${c.id}: ${c.name} (${c.description})`)
+    .join("\n");
   const prompt = `
     당신은 학생의 이해를 돕기 위해 구조 요소별 질문을 만드는 교육자입니다.
 
@@ -569,13 +618,23 @@ const getMockChatResponse = (userMessage) => ({
   suggestion: "이 개념의 적용 사례에 대해서도 물어보시면 좋겠습니다.",
 });
 
-export const conceptChat = async (concept, components, chatHistory, userMessage, subject) => {
-  const subjectCtx = subject ? `\n    분야: ${subject} (반드시 이 분야의 맥락에서만 설명하세요)` : '';
-  const compList = components.map(c => `- ${c.name}: ${c.description}`).join('\n');
+export const conceptChat = async (
+  concept,
+  components,
+  chatHistory,
+  userMessage,
+  subject,
+) => {
+  const subjectCtx = subject
+    ? `\n    분야: ${subject} (반드시 이 분야의 맥락에서만 설명하세요)`
+    : "";
+  const compList = components
+    .map((c) => `- ${c.name}: ${c.description}`)
+    .join("\n");
   const history = chatHistory
-    .slice(-10)  // 최근 10개 메시지만 포함
-    .map(m => `${m.role === 'user' ? '학생' : '교사'}: ${m.content}`)
-    .join('\n');
+    .slice(-10) // 최근 10개 메시지만 포함
+    .map((m) => `${m.role === "user" ? "학생" : "교사"}: ${m.content}`)
+    .join("\n");
 
   const prompt = `
     당신은 학생에게 개념을 설명하는 친절하고 유능한 교사입니다.
@@ -587,7 +646,7 @@ export const conceptChat = async (concept, components, chatHistory, userMessage,
 ${compList}
 
     지금까지의 대화:
-${history || '(첫 대화)'}
+${history || "(첫 대화)"}
 
     학생의 새 질문/메시지: ${userMessage}
 
@@ -618,13 +677,21 @@ ${history || '(첫 대화)'}
 };
 
 // --- 3.5 AI Connection Recommendation ---
-const getMockRelatedConcepts = () => ([
-  { target: "관련 개념 예시 1", type: "inclusion", reason: "이 개념을 포함하는 상위 개념입니다." },
-  { target: "관련 개념 예시 2", type: "similarity", reason: "비슷한 원리로 작동합니다." },
-]);
+const getMockRelatedConcepts = () => [
+  {
+    target: "관련 개념 예시 1",
+    type: "inclusion",
+    reason: "이 개념을 포함하는 상위 개념입니다.",
+  },
+  {
+    target: "관련 개념 예시 2",
+    type: "similarity",
+    reason: "비슷한 원리로 작동합니다.",
+  },
+];
 
 export const getRelatedConcepts = async (concept, subject) => {
-  const subjectCtx = subject ? `\n    분야: ${subject}` : '';
+  const subjectCtx = subject ? `\n    분야: ${subject}` : "";
   const prompt = `
     당신은 개념 간의 관계를 파악하는 학술 전문가입니다.
 
@@ -649,18 +716,24 @@ export const getRelatedConcepts = async (concept, subject) => {
   }
 };
 
-
 // --- 3.6 Self Explanation Evaluation ---
 const getMockSelfExplanationEval = () => ({
   logic_score: 3,
-  feedback: "전체적인 흐름은 잘 잡혀 있습니다. 몇 가지 표현이 모호하여 구체화하면 더 좋겠습니다.",
+  feedback:
+    "전체적인 흐름은 잘 잡혀 있습니다. 몇 가지 표현이 모호하여 구체화하면 더 좋겠습니다.",
   vague_expressions: ["이런 것들", "관련된 부분"],
-  structure_feedback: "도입부에서 개념의 핵심을 먼저 제시한 후 세부 설명으로 이어가면 논리적 흐름이 더 자연스러워집니다.",
+  structure_feedback:
+    "도입부에서 개념의 핵심을 먼저 제시한 후 세부 설명으로 이어가면 논리적 흐름이 더 자연스러워집니다.",
   is_auto_generated: false,
 });
 
 export const evaluateSelfExplanation = async (concept, explanation, mode) => {
-  const modeDesc = mode === "summary" ? "5줄 요약" : mode === "beginner" ? "중학생도 이해할 수 있는 설명" : "보고서에 쓸 수 있는 학술적 설명";
+  const modeDesc =
+    mode === "summary"
+      ? "5줄 요약"
+      : mode === "beginner"
+        ? "중학생도 이해할 수 있는 설명"
+        : "보고서에 쓸 수 있는 학술적 설명";
   const prompt = `
     당신은 학생의 개념 설명을 평가하는 교육 전문가입니다.
     절대로 학생의 글을 대신 다시 작성하지 마세요.
@@ -695,4 +768,3 @@ export const evaluateSelfExplanation = async (concept, explanation, mode) => {
     return getMockSelfExplanationEval();
   }
 };
-

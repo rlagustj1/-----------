@@ -1,7 +1,12 @@
 "use client";
 
 import React from "react";
-import { PageWrapper, LeftPanel, CenterPanel, RightPanel } from "@/components/concept/ConceptStyles";
+import {
+  PageWrapper,
+  LeftPanel,
+  CenterPanel,
+  RightPanel,
+} from "@/components/concept/ConceptStyles";
 import SourcePanel from "@/components/concept/SourcePanel";
 import ChatPanel from "@/components/concept/ChatPanel";
 import StructurePanel from "@/components/concept/StructurePanel";

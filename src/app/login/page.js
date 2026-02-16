@@ -11,8 +11,13 @@ const LoginContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top right, rgba(0, 210, 255, 0.05), transparent),
-              radial-gradient(circle at bottom left, rgba(157, 80, 187, 0.05), transparent);
+  background:
+    radial-gradient(circle at top right, rgba(0, 210, 255, 0.05), transparent),
+    radial-gradient(
+      circle at bottom left,
+      rgba(157, 80, 187, 0.05),
+      transparent
+    );
   padding: 20px;
 `;
 
@@ -29,8 +34,14 @@ const LoginCard = styled.div`
   animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 `;
 
@@ -269,7 +280,13 @@ export default function LoginPage() {
           </InputGroup>
 
           {error && (
-            <p style={{ color: "#ff4d4d", fontSize: "0.85rem", marginTop: "4px" }}>
+            <p
+              style={{
+                color: "#ff4d4d",
+                fontSize: "0.85rem",
+                marginTop: "4px",
+              }}
+            >
               {error}
             </p>
           )}
@@ -296,4 +313,3 @@ export default function LoginPage() {
     </LoginContainer>
   );
 }
-

@@ -13,7 +13,7 @@ import {
   Clock,
   Trash2,
   BookMarked,
-  FolderPen
+  FolderPen,
 } from "lucide-react";
 import { ButtonPrimary } from "@/components/styles/SharedStyles";
 import { Card } from "@/components/common/Card";
@@ -75,9 +75,10 @@ const FilterSection = styled.div`
 `;
 
 const FilterChip = styled.button`
-  background: ${props => props.$active ? "rgba(0, 210, 255, 0.2)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${props => props.$active ? "#00d2ff" : "var(--text-secondary)"};
-  border: 1px solid ${props => props.$active ? "#00d2ff" : "transparent"};
+  background: ${(props) =>
+    props.$active ? "rgba(0, 210, 255, 0.2)" : "rgba(255, 255, 255, 0.05)"};
+  color: ${(props) => (props.$active ? "#00d2ff" : "var(--text-secondary)")};
+  border: 1px solid ${(props) => (props.$active ? "#00d2ff" : "transparent")};
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 0.9rem;
@@ -131,7 +132,8 @@ const NotebookCard = styled.div`
 
   .cover {
     height: 120px;
-    background: ${props => props.color || "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"};
+    background: ${(props) =>
+      props.color || "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"};
     display: flex;
     align-items: center;
     justify-content: center;
@@ -210,9 +212,11 @@ const SubjectButton = styled.button`
   padding: 15px 0;
   border-radius: 12px;
   border: 1px solid var(--surface-border);
-  background: ${props => props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${props => props.$selected ? "#00d2ff" : "white"};
-  border-color: ${props => props.$selected ? "#00d2ff" : "var(--surface-border)"};
+  background: ${(props) =>
+    props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
+  color: ${(props) => (props.$selected ? "#00d2ff" : "white")};
+  border-color: ${(props) =>
+    props.$selected ? "#00d2ff" : "var(--surface-border)"};
   cursor: pointer;
   transition: all 0.2s;
   font-weight: 500;
@@ -244,7 +248,7 @@ export default function HistoryPage() {
     setRecentHistory,
     setSelectedTopic,
     setInitialContent,
-    setDraft
+    setDraft,
   } = useAppContent();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -260,7 +264,21 @@ export default function HistoryPage() {
   if (status === "loading" || !user) return null;
 
   // 과목(태그) 목록
-  const filters = ["전체", "국어", "영어", "수학", "사회", "역사", "물리학", "화학", "생명과학", "지구과학", "기술/가정", "제2외국어", "기타"];
+  const filters = [
+    "전체",
+    "국어",
+    "영어",
+    "수학",
+    "사회",
+    "역사",
+    "물리학",
+    "화학",
+    "생명과학",
+    "지구과학",
+    "기술/가정",
+    "제2외국어",
+    "기타",
+  ];
 
   const handleDelete = (e, index) => {
     e.stopPropagation();
@@ -292,10 +310,13 @@ export default function HistoryPage() {
   };
 
   // 필터링 및 검색 로직
-  const filteredHistory = recentHistory.filter(doc => {
-    const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredHistory = recentHistory.filter((doc) => {
+    const matchesSearch = doc.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const docSubject = doc.subject || "기타";
-    const matchesFilter = activeFilter === "전체" ? true : docSubject === activeFilter;
+    const matchesFilter =
+      activeFilter === "전체" ? true : docSubject === activeFilter;
 
     return matchesSearch && matchesFilter;
   });
@@ -315,7 +336,7 @@ export default function HistoryPage() {
       </Header>
 
       <FilterSection>
-        {filters.map(filter => (
+        {filters.map((filter) => (
           <FilterChip
             key={filter}
             $active={activeFilter === filter}
@@ -339,21 +360,31 @@ export default function HistoryPage() {
                 color={getCoverColor(originalIndex)}
               >
                 <div className="cover">
-                  <span style={{
-                    position: "absolute",
-                    top: "10px",
-                    left: "10px",
-                    background: "rgba(0,0,0,0.3)",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    fontSize: "0.75rem",
-                    color: "white"
-                  }}>
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      left: "10px",
+                      background: "rgba(0,0,0,0.3)",
+                      padding: "4px 8px",
+                      borderRadius: "4px",
+                      fontSize: "0.75rem",
+                      color: "white",
+                    }}
+                  >
                     {doc.subject || "기타"}
                   </span>
                   <FileText size={40} color="white" style={{ opacity: 0.8 }} />
 
-                  <div style={{ position: "absolute", top: "10px", right: "10px", display: "flex", gap: "5px" }}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      display: "flex",
+                      gap: "5px",
+                    }}
+                  >
                     <button
                       className="delete-btn"
                       style={{ position: "static" }}
@@ -380,12 +411,15 @@ export default function HistoryPage() {
                   </div>
                 </div>
               </NotebookCard>
-            )
+            );
           })}
         </Grid>
       ) : (
         <EmptyState>
-          <BookMarked size={48} style={{ opacity: 0.3, marginBottom: "20px" }} />
+          <BookMarked
+            size={48}
+            style={{ opacity: 0.3, marginBottom: "20px" }}
+          />
           <p>저장된 문서가 없습니다.</p>
           <ButtonPrimary
             style={{ marginTop: "20px", display: "inline-flex" }}
@@ -398,21 +432,40 @@ export default function HistoryPage() {
 
       {editIndex !== null && (
         <SubjectModalOverlay onClick={() => setEditIndex(null)}>
-          <Card style={{ padding: "40px", maxWidth: "500px", width: "90%", textAlign: "center" }} onClick={e => e.stopPropagation()}>
-            <h2 style={{ fontSize: "1.5rem", marginBottom: "10px" }}>과목 분류 변경</h2>
-            <p style={{ color: "var(--text-secondary)" }}>이 문서의 분류를 다시 선택하세요.</p>
+          <Card
+            style={{
+              padding: "40px",
+              maxWidth: "500px",
+              width: "90%",
+              textAlign: "center",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 style={{ fontSize: "1.5rem", marginBottom: "10px" }}>
+              과목 분류 변경
+            </h2>
+            <p style={{ color: "var(--text-secondary)" }}>
+              이 문서의 분류를 다시 선택하세요.
+            </p>
             <SubjectGrid>
-              {filters.filter(f => f !== "전체").map((sub) => (
-                <SubjectButton
-                  key={sub}
-                  $selected={recentHistory[editIndex]?.subject === sub}
-                  onClick={() => handleChangeSubject(sub)}
-                >
-                  {sub}
-                </SubjectButton>
-              ))}
+              {filters
+                .filter((f) => f !== "전체")
+                .map((sub) => (
+                  <SubjectButton
+                    key={sub}
+                    $selected={recentHistory[editIndex]?.subject === sub}
+                    onClick={() => handleChangeSubject(sub)}
+                  >
+                    {sub}
+                  </SubjectButton>
+                ))}
             </SubjectGrid>
-            <ButtonPrimary onClick={() => setEditIndex(null)} style={{ marginTop: "10px" }}>취소</ButtonPrimary>
+            <ButtonPrimary
+              onClick={() => setEditIndex(null)}
+              style={{ marginTop: "10px" }}
+            >
+              취소
+            </ButtonPrimary>
           </Card>
         </SubjectModalOverlay>
       )}

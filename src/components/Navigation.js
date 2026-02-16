@@ -49,8 +49,7 @@ const NavLink = styled(Link)`
   letter-spacing: -0.01em;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
-  color: ${(props) =>
-    props.$active ? "#fff" : "rgba(255, 255, 255, 0.45)"};
+  color: ${(props) => (props.$active ? "#fff" : "rgba(255, 255, 255, 0.45)")};
   background: ${(props) =>
     props.$active ? "rgba(255, 255, 255, 0.08)" : "transparent"};
   box-shadow: ${(props) =>
@@ -143,7 +142,13 @@ export default function Navigation() {
     router.push("/login");
   };
 
-  const isReport = pathname === "/" || pathname.startsWith("/writing") || pathname.startsWith("/research") || pathname.startsWith("/feedback") || pathname.startsWith("/history") || pathname.startsWith("/persona");
+  const isReport =
+    pathname === "/" ||
+    pathname.startsWith("/writing") ||
+    pathname.startsWith("/research") ||
+    pathname.startsWith("/feedback") ||
+    pathname.startsWith("/history") ||
+    pathname.startsWith("/persona");
   const isConcept = pathname.startsWith("/concept");
   const isAssist = pathname.startsWith("/assist");
 
@@ -180,4 +185,3 @@ export default function Navigation() {
     </NavContainer>
   );
 }
-

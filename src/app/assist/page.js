@@ -2,7 +2,13 @@
 
 import React, { useState } from "react";
 import styled from "styled-components";
-import { Bot, Calculator, BarChart2, FileText, LayoutDashboard } from "lucide-react";
+import {
+  Bot,
+  Calculator,
+  BarChart2,
+  FileText,
+  LayoutDashboard,
+} from "lucide-react";
 import AssignmentHelper from "@/components/assist/AssignmentHelper";
 import WolframSolver from "@/components/assist/WolframSolver";
 import DesmosGrapher from "@/components/assist/DesmosGrapher";
@@ -35,7 +41,7 @@ const Header = styled.div`
   }
   p {
     font-size: 1.05rem;
-    color: rgba(255,255,255,0.6);
+    color: rgba(255, 255, 255, 0.6);
     max-width: 600px;
     margin: 0 auto;
     line-height: 1.6;
@@ -53,9 +59,12 @@ const TabBar = styled.div`
 const TabButton = styled.button`
   padding: 12px 20px;
   border-radius: 14px;
-  background: ${props => props.$active ? props.$activeBg : "rgba(255,255,255,0.03)"};
-  border: 1px solid ${props => props.$active ? props.$activeBorder : "rgba(255,255,255,0.08)"};
-  color: ${props => props.$active ? "#fff" : "rgba(255,255,255,0.6)"};
+  background: ${(props) =>
+    props.$active ? props.$activeBg : "rgba(255,255,255,0.03)"};
+  border: 1px solid
+    ${(props) =>
+      props.$active ? props.$activeBorder : "rgba(255,255,255,0.08)"};
+  color: ${(props) => (props.$active ? "#fff" : "rgba(255,255,255,0.6)")};
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -65,7 +74,8 @@ const TabButton = styled.button`
   transition: all 0.2s;
 
   &:hover {
-    background: ${props => props.$active ? props.$activeBg : "rgba(255,255,255,0.06)"};
+    background: ${(props) =>
+      props.$active ? props.$activeBg : "rgba(255,255,255,0.06)"};
     transform: translateY(-2px);
   }
 `;
@@ -73,8 +83,14 @@ const TabButton = styled.button`
 const ContentArea = styled.div`
   animation: fadeIn 0.4s ease;
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 `;
 
@@ -84,9 +100,12 @@ export default function AssistPage() {
   return (
     <PageContainer>
       <Header>
-        <h1><Bot size={36} /> One Assist</h1>
+        <h1>
+          <Bot size={36} /> One Assist
+        </h1>
         <p>
-          모든 과제를 위한 올인원 어시스턴트.<br />
+          모든 과제를 위한 올인원 어시스턴트.
+          <br />
           과제 도우미, 공학용 계산기, 그래프, 논문 요약까지 한 곳에서.
         </p>
       </Header>

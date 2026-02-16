@@ -113,11 +113,11 @@ const FeedbackItem = styled(Card)`
   font-size: 0.85rem;
   border-left: 4px solid
     ${(props) =>
-    props.$type === "improve"
-      ? "var(--primary-color)"
-      : props.$type === "logic"
-        ? "var(--secondary-color)"
-        : "#ff6464"};
+      props.$type === "improve"
+        ? "var(--primary-color)"
+        : props.$type === "logic"
+          ? "var(--secondary-color)"
+          : "#ff6464"};
   cursor: pointer;
   transition: all 0.2s;
 
@@ -191,8 +191,14 @@ const ModalContent = styled(Card)`
   animation: slideUp 0.3s ease;
 
   @keyframes slideUp {
-    from { transform: translateY(20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 `;
 
@@ -222,8 +228,14 @@ const DocItem = styled.div`
 
   .info {
     flex: 1;
-    h4 { font-size: 0.95rem; margin-bottom: 4px; }
-    span { font-size: 0.75rem; color: var(--text-secondary); }
+    h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
   }
 `;
 
@@ -255,7 +267,9 @@ export default function AiFeedbackPage() {
 
   const handleLoadDoc = (doc) => {
     // Strip HTML tags if its coming from Lexical (simple way for now)
-    const plainText = doc.content.replace(/<[^>]*>/g, '\n').replace(/\n\n+/g, '\n\n');
+    const plainText = doc.content
+      .replace(/<[^>]*>/g, "\n")
+      .replace(/\n\n+/g, "\n\n");
     setContent(plainText);
     setFeedbacks([]);
     setShowLoadModal(false);
@@ -421,9 +435,7 @@ export default function AiFeedbackPage() {
                       : "맞춤법"}
                 </div>
                 <p className="original-text">기존: "{item.text}"</p>
-                <p className="suggestion">
-                  {item.suggestion}
-                </p>
+                <p className="suggestion">{item.suggestion}</p>
                 <div className="apply-hint">
                   <Wand2 size={12} />
                   클릭하여 본문에 바로 적용
@@ -436,18 +448,34 @@ export default function AiFeedbackPage() {
 
       {showLoadModal && (
         <ModalOverlay onClick={() => setShowLoadModal(false)}>
-          <ModalContent onClick={e => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: "600" }}>내 문서 불러오기</h3>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "20px",
+              }}
+            >
+              <h3 style={{ fontSize: "1.2rem", fontWeight: "600" }}>
+                내 문서 불러오기
+              </h3>
               <button
                 onClick={() => setShowLoadModal(false)}
-                style={{ background: "transparent", border: "none", color: "white", cursor: "pointer" }}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "white",
+                  cursor: "pointer",
+                }}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>첨삭을 진행할 문서를 선택하세요.</p>
+            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+              첨삭을 진행할 문서를 선택하세요.
+            </p>
 
             <DocList>
               {recentHistory.length > 0 ? (
@@ -456,18 +484,28 @@ export default function AiFeedbackPage() {
                     <FileText size={20} color="var(--primary-color)" />
                     <div className="info">
                       <h4>{doc.title}</h4>
-                      <span>{doc.date} · {doc.subject || "기타"}</span>
+                      <span>
+                        {doc.date} · {doc.subject || "기타"}
+                      </span>
                     </div>
                   </DocItem>
                 ))
               ) : (
-                <div style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
+                <div
+                  style={{
+                    textAlign: "center",
+                    padding: "40px",
+                    color: "var(--text-secondary)",
+                  }}
+                >
                   저장된 문서가 없습니다.
                 </div>
               )}
             </DocList>
 
-            <ButtonPrimary onClick={() => setShowLoadModal(false)}>닫기</ButtonPrimary>
+            <ButtonPrimary onClick={() => setShowLoadModal(false)}>
+              닫기
+            </ButtonPrimary>
           </ModalContent>
         </ModalOverlay>
       )}
