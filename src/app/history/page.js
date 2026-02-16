@@ -1,20 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useAppContent } from "@/components/AppContext";
 import { useRouter } from "next/navigation";
 import {
-    Search,
-    Filter,
-    MoreVertical,
-    FileText,
-    Calendar,
-    Clock,
-    Trash2,
-    BookMarked
+  Search,
+  Filter,
+  MoreVertical,
+  FileText,
+  Calendar,
+  Clock,
+  Trash2,
+  BookMarked,
+  FolderPen
 } from "lucide-react";
 import { ButtonPrimary } from "@/components/styles/SharedStyles";
+import { Card } from "@/components/common/Card";
 
 const PageContainer = styled.div`
   max-width: 1200px;
@@ -186,127 +188,234 @@ const NotebookCard = styled.div`
   }
 `;
 
+const SubjectModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const SubjectGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 30px 0;
+`;
+
+const SubjectButton = styled.button`
+  padding: 15px 0;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: ${props => props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
+  color: ${props => props.$selected ? "#00d2ff" : "white"};
+  border-color: ${props => props.$selected ? "#00d2ff" : "var(--surface-border)"};
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+
+  &:hover {
+    background: rgba(0, 210, 255, 0.15);
+    border-color: #00d2ff;
+  }
+`;
+
 // 임의의 커버 색상 생성기
 const getCoverColor = (index) => {
-    const gradients = [
-        "linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%)",
-        "linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)",
-        "linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)",
-        "linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%)",
-        "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-    ];
-    return gradients[index % gradients.length];
+  const gradients = [
+    "linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%)",
+    "linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)",
+    "linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)",
+    "linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%)",
+    "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+  ];
+  return gradients[index % gradients.length];
 };
 
 export default function HistoryPage() {
-    const router = useRouter();
-    const {
-        recentHistory,
-        setRecentHistory,
-        setSelectedTopic,
-        setInitialContent,
-        setDraft
-    } = useAppContent();
+  const router = useRouter();
+  const {
+    user,
+    status,
+    recentHistory,
+    setRecentHistory,
+    setSelectedTopic,
+    setInitialContent,
+    setDraft
+  } = useAppContent();
 
-    const [searchTerm, setSearchTerm] = useState("");
-    const [activeFilter, setActiveFilter] = useState("전체");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeFilter, setActiveFilter] = useState("전체");
+  const [editIndex, setEditIndex] = useState(null);
 
-    // 과목(태그) 목록 - 실제 데이터에 없으므로 가상으로 분류하거나 추후 확장 가능하도록 함
-    const filters = ["전체", "과학", "사회", "역사", "문학", "기타"];
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [status, router]);
 
-    const handleDelete = (e, index) => {
-        e.stopPropagation();
-        if (confirm("정말 이 문서를 삭제하시겠습니까?")) {
-            const newHistory = [...recentHistory];
-            newHistory.splice(index, 1);
-            setRecentHistory(newHistory);
-        }
-    };
+  if (status === "loading" || !user) return null;
 
-    const handleOpen = (doc) => {
-        setSelectedTopic({ title: doc.title });
-        setInitialContent(doc.content || "");
-        setDraft(doc.draft || null);
-        router.push("/writing");
-    };
+  // 과목(태그) 목록
+  const filters = ["전체", "국어", "영어", "수학", "사회", "역사", "물리학", "화학", "생명과학", "지구과학", "기술/가정", "제2외국어", "기타"];
 
-    // 필터링 및 검색 로직
-    const filteredHistory = recentHistory.filter(doc => {
-        const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase());
-        // 현재는 데이터에 과목 정보가 없으므로 '전체'가 아니면 검색어에 과목명이 포함되었는지 등으로 임시 처리
-        // 실제로는 doc.subject가 있어야 함. 여기서는 데모를 위해 '전체'일 때만 다 보여줌.
-        // 만약 분류 기능을 원한다면 저장 시 과목을 입력받아야 함.
-        // 일단은 검색어 매칭만 수행.
-        const matchesFilter = activeFilter === "전체" ? true : doc.title.includes(activeFilter);
+  const handleDelete = (e, index) => {
+    e.stopPropagation();
+    if (confirm("정말 이 문서를 삭제하시겠습니까?")) {
+      const newHistory = [...recentHistory];
+      newHistory.splice(index, 1);
+      setRecentHistory(newHistory);
+    }
+  };
 
-        return matchesSearch && matchesFilter;
-    });
+  const handleEditClick = (e, realIndex) => {
+    e.stopPropagation();
+    setEditIndex(realIndex);
+  };
 
-    return (
-        <PageContainer>
-            <Header>
-                <h1>내 문서함</h1>
-                <SearchBarContainer>
-                    <Search size={20} color="var(--text-secondary)" />
-                    <input
-                        placeholder="문서 제목 검색..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </SearchBarContainer>
-            </Header>
+  const handleChangeSubject = (newSubject) => {
+    if (editIndex === null) return;
+    const newHistory = [...recentHistory];
+    newHistory[editIndex].subject = newSubject;
+    setRecentHistory(newHistory);
+    setEditIndex(null);
+  };
 
-            <FilterSection>
-                {filters.map(filter => (
-                    <FilterChip
-                        key={filter}
-                        $active={activeFilter === filter}
-                        onClick={() => setActiveFilter(filter)}
+  const handleOpen = (doc) => {
+    setSelectedTopic({ title: doc.title, subject: doc.subject });
+    setInitialContent(doc.content || "");
+    setDraft(doc.draft || null);
+    router.push("/writing");
+  };
+
+  // 필터링 및 검색 로직
+  const filteredHistory = recentHistory.filter(doc => {
+    const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const docSubject = doc.subject || "기타";
+    const matchesFilter = activeFilter === "전체" ? true : docSubject === activeFilter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  return (
+    <PageContainer>
+      <Header>
+        <h1>내 문서함</h1>
+        <SearchBarContainer>
+          <Search size={20} color="var(--text-secondary)" />
+          <input
+            placeholder="문서 제목 검색..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </SearchBarContainer>
+      </Header>
+
+      <FilterSection>
+        {filters.map(filter => (
+          <FilterChip
+            key={filter}
+            $active={activeFilter === filter}
+            onClick={() => setActiveFilter(filter)}
+          >
+            {filter}
+          </FilterChip>
+        ))}
+      </FilterSection>
+
+      {filteredHistory.length > 0 ? (
+        <Grid>
+          {filteredHistory.map((doc) => {
+            // Find original index in recentHistory to allow editing
+            const originalIndex = recentHistory.indexOf(doc);
+
+            return (
+              <NotebookCard
+                key={originalIndex}
+                onClick={() => handleOpen(doc)}
+                color={getCoverColor(originalIndex)}
+              >
+                <div className="cover">
+                  <span style={{
+                    position: "absolute",
+                    top: "10px",
+                    left: "10px",
+                    background: "rgba(0,0,0,0.3)",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    fontSize: "0.75rem",
+                    color: "white"
+                  }}>
+                    {doc.subject || "기타"}
+                  </span>
+                  <FileText size={40} color="white" style={{ opacity: 0.8 }} />
+
+                  <div style={{ position: "absolute", top: "10px", right: "10px", display: "flex", gap: "5px" }}>
+                    <button
+                      className="delete-btn"
+                      style={{ position: "static" }}
+                      onClick={(e) => handleEditClick(e, originalIndex)}
+                      title="과목 변경"
                     >
-                        {filter}
-                    </FilterChip>
-                ))}
-            </FilterSection>
-
-            {filteredHistory.length > 0 ? (
-                <Grid>
-                    {filteredHistory.map((doc, idx) => (
-                        <NotebookCard
-                            key={idx}
-                            onClick={() => handleOpen(doc)}
-                            color={getCoverColor(idx)}
-                        >
-                            <div className="cover">
-                                <FileText size={40} color="white" style={{ opacity: 0.8 }} />
-                                <button
-                                    className="delete-btn"
-                                    onClick={(e) => handleDelete(e, idx)}
-                                >
-                                    <Trash2 size={16} />
-                                </button>
-                            </div>
-                            <div className="content">
-                                <h3>{doc.title}</h3>
-                                <div className="meta">
-                                    <Clock size={14} />
-                                    <span>{doc.date}</span>
-                                </div>
-                            </div>
-                        </NotebookCard>
-                    ))}
-                </Grid>
-            ) : (
-                <EmptyState>
-                    <BookMarked size={48} style={{ opacity: 0.3, marginBottom: "20px" }} />
-                    <p>저장된 문서가 없습니다.</p>
-                    <ButtonPrimary
-                        style={{ marginTop: "20px", display: "inline-flex" }}
-                        onClick={() => router.push("/")}
+                      <FolderPen size={16} />
+                    </button>
+                    <button
+                      className="delete-btn"
+                      style={{ position: "static" }}
+                      onClick={(e) => handleDelete(e, originalIndex)}
+                      title="삭제"
                     >
-                        새 노트 작성하기
-                    </ButtonPrimary>
-                </EmptyState>
-            )}
-        </PageContainer>
-    );
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+                <div className="content">
+                  <h3>{doc.title}</h3>
+                  <div className="meta">
+                    <Clock size={14} />
+                    <span>{doc.date}</span>
+                  </div>
+                </div>
+              </NotebookCard>
+            )
+          })}
+        </Grid>
+      ) : (
+        <EmptyState>
+          <BookMarked size={48} style={{ opacity: 0.3, marginBottom: "20px" }} />
+          <p>저장된 문서가 없습니다.</p>
+          <ButtonPrimary
+            style={{ marginTop: "20px", display: "inline-flex" }}
+            onClick={() => router.push("/")}
+          >
+            새 노트 작성하기
+          </ButtonPrimary>
+        </EmptyState>
+      )}
+
+      {editIndex !== null && (
+        <SubjectModalOverlay onClick={() => setEditIndex(null)}>
+          <Card style={{ padding: "40px", maxWidth: "500px", width: "90%", textAlign: "center" }} onClick={e => e.stopPropagation()}>
+            <h2 style={{ fontSize: "1.5rem", marginBottom: "10px" }}>과목 분류 변경</h2>
+            <p style={{ color: "var(--text-secondary)" }}>이 문서의 분류를 다시 선택하세요.</p>
+            <SubjectGrid>
+              {filters.filter(f => f !== "전체").map((sub) => (
+                <SubjectButton
+                  key={sub}
+                  $selected={recentHistory[editIndex]?.subject === sub}
+                  onClick={() => handleChangeSubject(sub)}
+                >
+                  {sub}
+                </SubjectButton>
+              ))}
+            </SubjectGrid>
+            <ButtonPrimary onClick={() => setEditIndex(null)} style={{ marginTop: "10px" }}>취소</ButtonPrimary>
+          </Card>
+        </SubjectModalOverlay>
+      )}
+    </PageContainer>
+  );
 }

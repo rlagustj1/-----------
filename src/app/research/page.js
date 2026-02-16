@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search as SearchIcon,
   Sparkles,
@@ -8,10 +8,13 @@ import {
   ArrowRight,
   Loader2,
   ChevronRight,
+  Check,
+  BookOpen,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/AppContext";
 import { getTopicRecommendations, generateDraft } from "@/lib/gemini";
+import { SUBJECTS } from "@/lib/constants";
 
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
@@ -103,8 +106,6 @@ const KeepItem = styled.div`
   }
 `;
 
-
-
 const DraftTriggerModal = styled.div`
   position: fixed;
   inset: 0;
@@ -135,13 +136,13 @@ const DraftTriggerModal = styled.div`
 `;
 
 const ActionCard = styled(Card)`
-  padding: 40px;
-  text-align: center;
+  padding: 30px 32px;
+  text-align: left;
   cursor: pointer;
 
   h3 {
-    font-size: 1.5rem;
-    margin-bottom: 12px;
+    font-size: 1.35rem;
+    margin-bottom: 10px;
   }
 
   p {
@@ -159,9 +160,57 @@ const SectionTitle = styled.h2`
   font-weight: 600;
 `;
 
+const SubjectGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+  
+  /* 커스텀 스크롤바 */
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const SubjectItem = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 16px;
+  background: ${props => props.$active ? 'rgba(0, 210, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)'};
+  border: 1px solid ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.08)'};
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: ${props => props.$active ? '600' : '400'};
+  color: ${props => props.$active ? 'var(--primary-color)' : 'var(--text-secondary)'};
+
+  &:hover {
+    background: ${props => props.$active ? 'rgba(0, 210, 255, 0.15)' : 'rgba(255, 255, 255, 0.06)'};
+    border-color: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
+    color: white;
+  }
+`;
+
 export default function ResearchPage() {
   const router = useRouter();
-  const { persona, setSelectedTopic, setDraft, keepItems, setKeepItems, setInitialContent } =
+  const { user, status, persona, setSelectedTopic, setDraft, keepItems, setKeepItems, setInitialContent } =
     useAppContent();
 
   const [query, setQuery] = useState("");
@@ -169,6 +218,17 @@ export default function ResearchPage() {
   const [topics, setTopics] = useState([]);
   const [selectedForDraft, setSelectedForDraft] = useState(null);
   const [drafting, setDrafting] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState("기타");
+  const [topicToKeep, setTopicToKeep] = useState(null);
+  const [keepSubject, setKeepSubject] = useState("사회");
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [status, router]);
+
+  if (status === "loading" || !user) return null;
 
   const handleSearch = async () => {
     if (!query.trim()) return;
@@ -186,20 +246,19 @@ export default function ResearchPage() {
     setDrafting(true);
     const draftResults = await generateDraft(selectedForDraft.title, persona);
     setDraft(draftResults);
-    setSelectedTopic(selectedForDraft);
+    setSelectedTopic({ ...selectedForDraft, subject: selectedSubject });
     setInitialContent(""); // Clear any previous content
     setDrafting(false);
     router.push("/writing");
   };
 
   const onKeep = (title) => {
-    const subject = prompt(
-      "이 주제를 어떤 과목으로 저장할까요? (예: 사회, 과학)",
-      "기타",
-    );
-    if (subject) {
-      setKeepItems((prev) => [...prev, { subject, title }]);
-    }
+    setTopicToKeep(title);
+  };
+
+  const handleConfirmKeep = () => {
+    setKeepItems((prev) => [...prev, { subject: keepSubject, title: topicToKeep }]);
+    setTopicToKeep(null);
   };
 
   return (
@@ -251,31 +310,60 @@ export default function ResearchPage() {
                 <ActionCard
                   key={topic.id}
                   onClick={() => handleTopicAction(topic)}
-                  style={{ textAlign: "left", padding: "30px" }}
                 >
                   <div
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "flex-start",
-                      marginBottom: "15px",
+                      marginBottom: "12px",
                     }}
                   >
-                    <div style={{ display: "flex", gap: "8px" }}>
-                      {topic.tags.map((tag, i) => (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                      {/* 태그 뱃지 */}
+                      {topic.tags?.map((tag, i) => (
                         <span
                           key={i}
                           style={{
                             fontSize: "0.7rem",
-                            background: "rgba(0, 210, 255, 0.1)",
+                            background: "rgba(0, 210, 255, 0.08)",
                             color: "var(--primary-color)",
                             padding: "4px 8px",
-                            borderRadius: "4px",
+                            borderRadius: "999px",
                           }}
                         >
                           #{tag}
                         </span>
                       ))}
+                      {/* 과목/난이도 뱃지 */}
+                      {topic.subject && (
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            background: "rgba(255, 189, 57, 0.12)",
+                            color: "#ffbd39",
+                            padding: "4px 10px",
+                            borderRadius: "999px",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {topic.subject}
+                        </span>
+                      )}
+                      {topic.difficulty && (
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            background: "rgba(144, 238, 144, 0.12)",
+                            color: "#9ae6b4",
+                            padding: "4px 10px",
+                            borderRadius: "999px",
+                            fontWeight: 600,
+                          }}
+                        >
+                          난이도 {topic.difficulty}
+                        </span>
+                      )}
                     </div>
                     <ButtonOutline
                       style={{ padding: "6px" }}
@@ -287,19 +375,119 @@ export default function ResearchPage() {
                       <BookMarked size={16} />
                     </ButtonOutline>
                   </div>
-                  <h3 style={{ margin: "0 0 10px 0" }}>{topic.title}</h3>
-                  <p>{topic.description}</p>
+                  <h3 style={{ margin: "0 0 8px 0" }}>{topic.title}</h3>
+                  <p style={{ marginBottom: topic.reason ? "10px" : "0" }}>
+                    {topic.description}
+                  </p>
+                  {/* 추천 이유 */}
+                  {topic.reason && (
+                    <p
+                      style={{
+                        margin: "0 0 10px 0",
+                        fontSize: "0.85rem",
+                        color: "var(--text-secondary)",
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          color: "var(--primary-color)",
+                          marginRight: "6px",
+                        }}
+                      >
+                        추천 이유
+                      </span>
+                      {topic.reason}
+                    </p>
+                  )}
+                  {/* 간단 목차 미리보기 */}
+                  {Array.isArray(topic.outline) && topic.outline.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: "6px",
+                        padding: "10px 12px",
+                        borderRadius: "10px",
+                        background: "rgba(255, 255, 255, 0.02)",
+                        border: "1px solid rgba(255, 255, 255, 0.04)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: "0.8rem",
+                          color: "var(--text-secondary)",
+                          marginBottom: "4px",
+                          fontWeight: 500,
+                        }}
+                      >
+                        간단 목차 미리보기
+                      </div>
+                      <ul
+                        style={{
+                          margin: 0,
+                          paddingLeft: "18px",
+                          fontSize: "0.85rem",
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        {topic.outline.slice(0, 3).map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <div
                     style={{
-                      marginTop: "20px",
+                      marginTop: "18px",
                       display: "flex",
                       alignItems: "center",
-                      color: "var(--primary-color)",
-                      fontSize: "0.9rem",
-                      fontWeight: "600",
+                      gap: "16px",
+                      flexWrap: "wrap",
                     }}
                   >
-                    이 주제로 초안 생성하기 <ChevronRight size={16} />
+                    <span
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        color: "var(--primary-color)",
+                        fontSize: "0.9rem",
+                        fontWeight: "600",
+                      }}
+                    >
+                      이 주제로 초안 생성하기 <ChevronRight size={16} />
+                    </span>
+                    <span
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        color: "#a29bfe",
+                        fontSize: "0.85rem",
+                        fontWeight: "600",
+                        cursor: "pointer",
+                        padding: "6px 14px",
+                        borderRadius: "8px",
+                        background: "rgba(162, 155, 254, 0.08)",
+                        border: "1px solid rgba(162, 155, 254, 0.15)",
+                        transition: "all 0.2s",
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const keyword = topic.tags?.[0] || topic.title.split(" ")[0];
+                        router.push(`/concept?q=${encodeURIComponent(keyword)}`);
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "rgba(162, 155, 254, 0.15)";
+                        e.currentTarget.style.borderColor = "rgba(162, 155, 254, 0.3)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "rgba(162, 155, 254, 0.08)";
+                        e.currentTarget.style.borderColor = "rgba(162, 155, 254, 0.15)";
+                      }}
+                    >
+                      <BookOpen size={14} />
+                      개념 공부하기
+                    </span>
                   </div>
                 </ActionCard>
               ))
@@ -364,6 +552,24 @@ export default function ResearchPage() {
               "{selectedForDraft.title}"<br />
               AI가 이 주제에 맞는 논리적인 목차와 초안 가이드를 생성합니다.
             </p>
+
+            <div style={{ marginBottom: "30px", textAlign: "left" }}>
+              <label style={{ display: "block", marginBottom: "15px", color: "var(--text-secondary)", fontSize: "0.95rem", fontWeight: "600" }}>
+                과목 선택 (히스토리 자동 분류용)
+              </label>
+              <SubjectGrid>
+                {SUBJECTS.map(sub => (
+                  <SubjectItem
+                    key={sub}
+                    $active={selectedSubject === sub}
+                    onClick={() => setSelectedSubject(sub)}
+                  >
+                    {sub}
+                  </SubjectItem>
+                ))}
+              </SubjectGrid>
+            </div>
+
             <div
               style={{ display: "flex", gap: "10px", justifyContent: "center" }}
             >
@@ -382,6 +588,57 @@ export default function ResearchPage() {
           </Card>
         </DraftTriggerModal>
       )}
+      {topicToKeep && (
+        <DraftTriggerModal>
+          <Card className="content" style={{ padding: "50px" }}>
+            <BookMarked
+              size={48}
+              style={{ color: "var(--primary-color)", marginBottom: "20px" }}
+            />
+            <h2>이 주제를 보관함에 저장할까요?</h2>
+            <p
+              style={{
+                color: "var(--text-secondary)",
+                marginTop: "15px",
+                marginBottom: "30px",
+              }}
+            >
+              "{topicToKeep}"<br />
+              나중에 아이디어 보관함에서 다시 확인할 수 있습니다.
+            </p>
+
+            <div style={{ marginBottom: "30px", textAlign: "left" }}>
+              <label style={{ display: "block", marginBottom: "15px", color: "var(--text-secondary)", fontSize: "0.95rem", fontWeight: "600" }}>
+                과목 선택
+              </label>
+              <SubjectGrid>
+                {SUBJECTS.map(sub => (
+                  <SubjectItem
+                    key={sub}
+                    $active={keepSubject === sub}
+                    onClick={() => setKeepSubject(sub)}
+                  >
+                    {sub}
+                  </SubjectItem>
+                ))}
+              </SubjectGrid>
+            </div>
+
+            <div
+              style={{ display: "flex", gap: "10px", justifyContent: "center" }}
+            >
+              <ButtonOutline onClick={() => setTopicToKeep(null)}>
+                취소
+              </ButtonOutline>
+              <ButtonPrimary onClick={handleConfirmKeep}>
+                <Check size={20} />
+                보관함에 저장
+              </ButtonPrimary>
+            </div>
+          </Card>
+        </DraftTriggerModal>
+      )}
     </div>
   );
+
 }

@@ -19,12 +19,9 @@ import {
   INSERT_UNORDERED_LIST_COMMAND,
   REMOVE_LIST_COMMAND,
   $isListNode,
-  ListNode,
 } from "@lexical/list";
 import {
   $createHeadingNode,
-  $createQuoteNode,
-  $isHeadingNode,
 } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import {

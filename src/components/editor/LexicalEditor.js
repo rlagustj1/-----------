@@ -1,5 +1,8 @@
 "use client";
 
+import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from "react";
+import { $getSelection, $isRangeSelection, $createTextNode, $createParagraphNode } from "lexical";
+
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
@@ -21,6 +24,9 @@ import { $getRoot, $insertNodes } from "lexical";
 
 import styled from "styled-components";
 import ToolbarPlugin from "./plugins/ToolbarPlugin";
+import PaginationPlugin from "./plugins/PaginationPlugin";
+import WordUpgradePlugin from "./plugins/WordUpgradePlugin";
+import { PageBreakNode } from "./nodes/PageBreakNode";
 
 const theme = {
   ltr: "ltr",
@@ -56,45 +62,61 @@ const theme = {
 const EditorRoot = styled.div`
   position: relative;
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: block;
+  padding-bottom: 60px;
+  background-color: #0c0c14;
 `;
 
 const StyledContentEditable = styled(ContentEditable)`
-  min-height: 200px;
-  height: 100%;
-  padding: 20px 0;
+  display: block;
+  width: 210mm;
+  min-height: 297mm;
+  height: fit-content;
+  margin: 30px auto;
+  
+  background-color: rgba(255, 255, 255, 0.03);
+  color: #f0f0f0;
+  padding: 15mm 25mm 25mm 25mm;
   outline: none;
-  font-size: 1.1rem;
-  line-height: 1.8;
-  color: white;
-  overflow-y: auto;
+  font-size: 11pt;
+  line-height: 1.6;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
 
   .editor-placeholder {
     position: absolute;
-    top: 70px;
-    left: 0;
-    color: var(--text-secondary);
+    top: 15mm;
+    left: 25mm;
+    color: rgba(255, 255, 255, 0.3);
     pointer-events: none;
-    font-size: 1.1rem;
-    line-height: 1.8;
+    font-size: 11pt;
   }
 
   .editor-paragraph {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
   }
 
   .editor-heading-h1 {
-    font-size: 2rem;
+    font-size: 24pt;
     margin: 20px 0 10px;
+    color: #ffffff;
+    font-weight: 700;
   }
   .editor-heading-h2 {
-    font-size: 1.5rem;
+    font-size: 18pt;
     margin: 15px 0 8px;
+    color: #f0f0f0;
+    font-weight: 600;
   }
   .editor-heading-h3 {
-    font-size: 1.25rem;
+    font-size: 14pt;
     margin: 12px 0 6px;
+    color: #e0e0e0;
+    font-weight: 600;
   }
 
   .editor-list-ul {
@@ -106,7 +128,7 @@ const StyledContentEditable = styled(ContentEditable)`
     list-style-type: decimal;
   }
   .editor-listitem {
-    margin: 8px 0;
+    margin: 4px 0;
   }
 
   .editor-text-bold {
@@ -123,15 +145,15 @@ const StyledContentEditable = styled(ContentEditable)`
   }
 
   .editor-quote {
-    border-left: 4px solid var(--surface-border);
-    padding-left: 16px;
+    border-left: 4px solid var(--primary-color);
     color: var(--text-secondary);
     font-style: italic;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 16px;
+    border-radius: 4px;
     margin: 10px 0;
   }
 `;
-
-import React, { useEffect, useRef } from "react";
 
 // Helper component to handle initial value
 function InitialValuePlugin({ value }) {
@@ -154,7 +176,19 @@ function InitialValuePlugin({ value }) {
   return null;
 }
 
-export default function LexicalEditor({ value, onChange, placeholder }) {
+// EditorCapturePlugin을 컴포넌트 외부에 정의하여 불필요한 리마운트 방지
+function EditorCapturePlugin({ onCapture }) {
+  const [editor] = useLexicalComposerContext();
+  useEffect(() => {
+    onCapture(editor);
+  }, [editor, onCapture]);
+  return null;
+}
+
+// Plugin to expose editor to parent via ref
+const LexicalEditor = forwardRef(function LexicalEditor({ value, onChange, placeholder }, ref) {
+  const [editorInstance, setEditorInstance] = useState(null);
+
   const initialConfig = {
     namespace: "MyEditor",
     theme,
@@ -173,8 +207,47 @@ export default function LexicalEditor({ value, onChange, placeholder }) {
       TableRowNode,
       HeadingNode,
       QuoteNode,
+      PageBreakNode,
     ],
   };
+
+  const handleEditorCapture = React.useCallback((editor) => {
+    setEditorInstance(editor);
+  }, []);
+
+  useImperativeHandle(ref, () => ({
+    insertText: (text) => {
+      if (editorInstance) {
+        editorInstance.update(() => {
+          const selection = $getSelection();
+          if ($isRangeSelection(selection)) {
+            selection.insertText(text);
+          } else {
+            const root = $getRoot();
+            const p = $createParagraphNode();
+            p.append($createTextNode(text));
+            root.append(p);
+          }
+        });
+      }
+    },
+    replaceText: (original, replacement) => {
+      if (editorInstance) {
+        editorInstance.update(() => {
+          const root = $getRoot();
+          const textNodes = root.getAllTextNodes();
+          for (const node of textNodes) {
+            const textContent = node.getTextContent();
+            if (textContent.includes(original)) {
+              const newText = textContent.replace(original, replacement);
+              node.setTextContent(newText);
+              return;
+            }
+          }
+        });
+      }
+    }
+  }), [editorInstance]);
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
@@ -190,12 +263,17 @@ export default function LexicalEditor({ value, onChange, placeholder }) {
         <LinkPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
         <InitialValuePlugin value={value} />
+        <PaginationPlugin />
+        <WordUpgradePlugin />
+        <EditorCapturePlugin onCapture={handleEditorCapture} />
         <OnChangePlugin
           onChange={(editorState, editor) => {
             editorState.read(() => {
               const html = $generateHtmlFromNodes(editor);
-              if (onChange && html !== value) {
-                onChange(html);
+              // page-break 노드의 HTML을 제거하여 순수 콘텐츠만 전달
+              const cleanHtml = html.replace(/<div data-lexical-page-break="true"[^>]*>.*?<\/div>/gs, "");
+              if (onChange && cleanHtml !== value) {
+                onChange(cleanHtml);
               }
             });
           }}
@@ -203,4 +281,6 @@ export default function LexicalEditor({ value, onChange, placeholder }) {
       </EditorRoot>
     </LexicalComposer>
   );
-}
+});
+
+export default LexicalEditor;

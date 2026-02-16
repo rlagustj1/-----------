@@ -1,7 +1,7 @@
 export const darkTheme = {
   colors: {
-    bg: "#050508",
-    bgGradient: "radial-gradient(circle at 50% 50%, #1a1a2e 0%, #050508 100%)",
+    bg: "#08080f",
+    bgGradient: "#08080f",
     surface: "rgba(255, 255, 255, 0.05)",
     surfaceBorder: "rgba(255, 255, 255, 0.1)",
     primary: "#00d2ff",

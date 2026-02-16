@@ -1,18 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Wand2,
   AlertCircle,
   CheckCircle,
   MessageSquareQuote,
   Loader2,
+  FolderOpen,
+  FileText,
+  X,
 } from "lucide-react";
 import { useAppContent } from "@/components/AppContext";
+import { useRouter } from "next/navigation";
 import { getFeedback } from "@/lib/gemini";
 
 import styled from "styled-components";
-import { ButtonPrimary } from "@/components/styles/SharedStyles";
+import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
 
@@ -71,9 +75,9 @@ const InvisibleEditor = styled.textarea`
   font-family: inherit;
   resize: none;
   outline: none;
-  position: ${(props) => (props.isHidden ? "absolute" : "relative")};
-  z-index: ${(props) => (props.isHidden ? 1 : 2)};
-  opacity: ${(props) => (props.isHidden ? 0 : 1)};
+  position: ${(props) => (props.$isHidden ? "absolute" : "relative")};
+  z-index: ${(props) => (props.$isHidden ? 1 : 2)};
+  opacity: ${(props) => (props.$isHidden ? 0 : 1)};
 `;
 
 const HighlightedContent = styled.div`
@@ -109,11 +113,19 @@ const FeedbackItem = styled(Card)`
   font-size: 0.85rem;
   border-left: 4px solid
     ${(props) =>
-      props.type === "improve"
-        ? "var(--primary-color)"
-        : props.type === "logic"
-          ? "var(--secondary-color)"
-          : "#ff6464"};
+    props.$type === "improve"
+      ? "var(--primary-color)"
+      : props.$type === "logic"
+        ? "var(--secondary-color)"
+        : "#ff6464"};
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    transform: translateX(5px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
 
   .type-header {
     display: flex;
@@ -126,10 +138,26 @@ const FeedbackItem = styled(Card)`
   .original-text {
     color: var(--text-secondary);
     margin-bottom: 8px;
+    text-decoration: line-through;
+    opacity: 0.6;
   }
 
   .suggestion {
     color: white;
+    background: rgba(0, 210, 255, 0.1);
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px dashed rgba(0, 210, 255, 0.3);
+  }
+
+  .apply-hint {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
   }
 `;
 
@@ -142,13 +170,80 @@ const SectionTitle = styled.h2`
   font-weight: 600;
 `;
 
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const ModalContent = styled(Card)`
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease;
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+`;
+
+const DocList = styled.div`
+  overflow-y: auto;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+const DocItem = styled.div`
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--surface-border);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--primary-color);
+  }
+
+  .info {
+    flex: 1;
+    h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    span { font-size: 0.75rem; color: var(--text-secondary); }
+  }
+`;
+
 export default function AiFeedbackPage() {
-  const { persona } = useAppContent();
+  const router = useRouter();
+  const { user, status, persona, recentHistory } = useAppContent();
   const [analyzing, setAnalyzing] = useState(false);
+  const [showLoadModal, setShowLoadModal] = useState(false);
   const [feedbacks, setFeedbacks] = useState([]);
   const [content, setContent] = useState(
     '최근 인공지능 기술의 급격한 발전으로 인한 창작 생태계의 변화가 두드러지고 있다.\n\n현행법상 저작물의 정의인 "인간의 사상 또는 감정을 표현한 창작물" 조항에 따르면 AI의 단독 창작물은 보호받기 어렵다.\n\n이에 따른 각 국가 및 기술의대응 전략은 상이하게 나타난다...',
   );
+
+  React.useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login"); // Use router for consistency
+    }
+  }, [status, router]);
+
+  if (status === "loading" || !user) return null;
 
   const handleStartAnalysis = async () => {
     if (!content.trim()) return;
@@ -156,6 +251,26 @@ export default function AiFeedbackPage() {
     const results = await getFeedback(content, persona);
     setFeedbacks(results);
     setAnalyzing(false);
+  };
+
+  const handleLoadDoc = (doc) => {
+    // Strip HTML tags if its coming from Lexical (simple way for now)
+    const plainText = doc.content.replace(/<[^>]*>/g, '\n').replace(/\n\n+/g, '\n\n');
+    setContent(plainText);
+    setFeedbacks([]);
+    setShowLoadModal(false);
+  };
+
+  const handleApplySuggestion = (index) => {
+    const item = feedbacks[index];
+    // Replace the first occurrence of the original text with the suggestion
+    const newContent = content.replace(item.text, item.suggestion);
+    setContent(newContent);
+
+    // Remove the applied feedback from the list
+    const newFeedbacks = [...feedbacks];
+    newFeedbacks.splice(index, 1);
+    setFeedbacks(newFeedbacks);
   };
 
   const highlightContent = (text) => {
@@ -197,14 +312,20 @@ export default function AiFeedbackPage() {
         }}
       >
         <h2 style={{ fontSize: "1.8rem" }}>AI Feedback Loop</h2>
-        <ButtonPrimary onClick={handleStartAnalysis} disabled={analyzing}>
-          {analyzing ? (
-            <Loader2 className="animate-spin" size={18} />
-          ) : (
-            <Wand2 size={18} />
-          )}
-          {analyzing ? "분석 중..." : "첨삭 시작"}
-        </ButtonPrimary>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <ButtonOutline onClick={() => setShowLoadModal(true)}>
+            <FolderOpen size={18} />
+            문서 불러오기
+          </ButtonOutline>
+          <ButtonPrimary onClick={handleStartAnalysis} disabled={analyzing}>
+            {analyzing ? (
+              <Loader2 className="animate-spin" size={18} />
+            ) : (
+              <Wand2 size={18} />
+            )}
+            {analyzing ? "분석 중..." : "첨삭 시작"}
+          </ButtonPrimary>
+        </div>
       </header>
 
       <FeedbackLayout>
@@ -234,7 +355,7 @@ export default function AiFeedbackPage() {
             ) : null}
 
             <InvisibleEditor
-              isHidden={feedbacks.length > 0}
+              $isHidden={feedbacks.length > 0}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="여기에 분석할 내용을 입력하세요..."
@@ -286,7 +407,11 @@ export default function AiFeedbackPage() {
 
           <div className="items">
             {feedbacks.map((item, idx) => (
-              <FeedbackItem key={idx} type={item.type}>
+              <FeedbackItem
+                key={idx}
+                $type={item.type}
+                onClick={() => handleApplySuggestion(idx)}
+              >
                 <div className="type-header">
                   <CheckCircle size={14} />
                   {item.type === "improve"
@@ -295,15 +420,57 @@ export default function AiFeedbackPage() {
                       ? "논리 보완"
                       : "맞춤법"}
                 </div>
-                <p className="original-text">원문: "{item.text}"</p>
+                <p className="original-text">기존: "{item.text}"</p>
                 <p className="suggestion">
-                  <strong>AI 제안:</strong> {item.suggestion}
+                  {item.suggestion}
                 </p>
+                <div className="apply-hint">
+                  <Wand2 size={12} />
+                  클릭하여 본문에 바로 적용
+                </div>
               </FeedbackItem>
             ))}
           </div>
         </FeedbackSidebar>
       </FeedbackLayout>
+
+      {showLoadModal && (
+        <ModalOverlay onClick={() => setShowLoadModal(false)}>
+          <ModalContent onClick={e => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: "600" }}>내 문서 불러오기</h3>
+              <button
+                onClick={() => setShowLoadModal(false)}
+                style={{ background: "transparent", border: "none", color: "white", cursor: "pointer" }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>첨삭을 진행할 문서를 선택하세요.</p>
+
+            <DocList>
+              {recentHistory.length > 0 ? (
+                recentHistory.map((doc, idx) => (
+                  <DocItem key={idx} onClick={() => handleLoadDoc(doc)}>
+                    <FileText size={20} color="var(--primary-color)" />
+                    <div className="info">
+                      <h4>{doc.title}</h4>
+                      <span>{doc.date} · {doc.subject || "기타"}</span>
+                    </div>
+                  </DocItem>
+                ))
+              ) : (
+                <div style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
+                  저장된 문서가 없습니다.
+                </div>
+              )}
+            </DocList>
+
+            <ButtonPrimary onClick={() => setShowLoadModal(false)}>닫기</ButtonPrimary>
+          </ModalContent>
+        </ModalOverlay>
+      )}
     </FeedbackPage>
   );
 }
