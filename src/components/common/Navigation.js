@@ -55,8 +55,9 @@ export default function Navigation() {
           onClick={toggleTheme}
         />
 
-        <mdui-button variant="outlined">로그인</mdui-button>
-        <mdui-button>회원가입</mdui-button>
+        <Link href="/login" style={{ display: "flex" }}>
+          <mdui-button>로그인</mdui-button>
+        </Link>
       </RightSection>
 
       {/*       <UserSection>

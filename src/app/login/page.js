@@ -4,34 +4,23 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
-import { Sparkles, Loader2, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { PageTitle } from "@/components/common/PageTitle";
+import { Content, PageLayout } from "@/components/common/PageLayout";
 
 const LoginContainer = styled.div`
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at top right, rgba(0, 210, 255, 0.05), transparent),
-    radial-gradient(
-      circle at bottom left,
-      rgba(157, 80, 187, 0.05),
-      transparent
-    );
+
   padding: 20px;
 `;
 
-const LoginCard = styled.div`
+const LoginCard = styled("mdui-card")`
   width: 100%;
   max-width: 440px;
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 32px;
-  padding: 48px;
+  padding: 32px;
   text-align: center;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
-  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 
   @keyframes fadeIn {
     from {
@@ -69,6 +58,7 @@ const LogoSection = styled.div`
     background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0.6));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    background-clip: text;
     letter-spacing: -0.02em;
   }
 
@@ -79,79 +69,61 @@ const LogoSection = styled.div`
   }
 `;
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 32px;
-`;
-
-const InputGroup = styled.div`
-  position: relative;
-  display: flex;
-  align-items: center;
-
-  svg {
-    position: absolute;
-    left: 16px;
-    color: var(--text-secondary);
-    opacity: 0.5;
-  }
-
-  input {
-    width: 100%;
-    padding: 14px 14px 14px 48px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff;
-    font-size: 1rem;
-    outline: none;
-    transition: all 0.2s;
-
-    &:focus {
-      border-color: var(--primary-color);
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.1);
-    }
-
-    &::placeholder {
-      color: var(--text-secondary);
-      opacity: 0.4;
-    }
-  }
-`;
-
-const SubmitButton = styled.button`
+const GoogleButton = styled.button`
   width: 100%;
-  padding: 16px;
-  border-radius: 14px;
+  max-width: 720px;
+  height: 48px;
+  padding: 0 32px 0 24px;
+  border-radius: 24px;
   border: none;
-  background: linear-gradient(135deg, var(--primary-color), #9d50bb);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
+  background: rgb(var(--mdui-color-secondary-container));
+  color: rgb(var(--mdui-color-on-secondary-container));
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-  transition: all 0.3s;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 210, 255, 0.3);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(var(--mdui-color-on-secondary-container));
+    opacity: 0;
+    transition: opacity 0.2s;
   }
 
-  &:active {
-    transform: translateY(0);
+  &:hover::before {
+    opacity: 0.08;
   }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
+  &:focus::before {
+    opacity: 0.12;
+  }
+
+  &:active::before {
+    opacity: 0.12;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    position: relative;
+    z-index: 1;
+  }
+
+  span {
+    position: relative;
+    z-index: 1;
   }
 `;
 
@@ -177,139 +149,51 @@ const ToggleText = styled.p`
 export default function LoginPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (status === "authenticated") {
-      router.push("/");
-    }
-  }, [status, router]);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setError("");
-  };
-
-  const handleAuth = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      if (isSignUp) {
-        // Mocking Sign up: In a real app, you'd call an API to create user
-        console.log("Signing up user:", formData);
-        // After sign up, login automatically
-      }
-
-      const result = await signIn("credentials", {
-        email: formData.email,
-        password: formData.password,
-        redirect: false,
-      });
-
-      if (result.error) {
-        setError("이메일 또는 비밀번호가 올바르지 않습니다.");
-      } else {
-        router.push("/");
-      }
-    } catch (err) {
-      setError("인증 과정에서 오류가 발생했습니다.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // useEffect(() => {
+  //   if (status === "authenticated") {
+  //     router.push("/");
+  //   }
+  // }, [status, router]);
+  //  XXX
 
   return (
-    <LoginContainer>
-      <LoginCard>
-        <LogoSection>
-          <div className="icon-wrapper">
-            <Sparkles color="white" size={32} />
-          </div>
-          <h1>{isSignUp ? "계정 생성" : "반갑습니다"}</h1>
-          <p>
-            {isSignUp
-              ? "새로운 AI 집필 여정을 시작하세요."
-              : "AI 보고서 개발환경에 오신 것을 환영합니다."}
-          </p>
-        </LogoSection>
+    <PageLayout>
+      <Content>
+        <PageTitle>환영합니다!</PageTitle>
 
-        <Form onSubmit={handleAuth}>
-          {isSignUp && (
-            <InputGroup>
-              <User size={18} />
-              <input
-                type="text"
-                name="name"
-                placeholder="이름"
-                required
-                value={formData.name}
-                onChange={handleChange}
-              />
-            </InputGroup>
-          )}
-          <InputGroup>
-            <Mail size={18} />
-            <input
-              type="email"
-              name="email"
-              placeholder="이메일"
-              required
-              value={formData.email}
-              onChange={handleChange}
+        <GoogleButton
+          variant="outlined"
+          onClick={() => signIn("google", { callbackUrl: "/" })}
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              fill="#4285F4"
             />
-          </InputGroup>
-          <InputGroup>
-            <Lock size={18} />
-            <input
-              type="password"
-              name="password"
-              placeholder="비밀번호"
-              required
-              value={formData.password}
-              onChange={handleChange}
+            <path
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              fill="#34A853"
             />
-          </InputGroup>
+            <path
+              d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z"
+              fill="#FBBC05"
+            />
+            <path
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+              fill="#EA4335"
+            />
+          </svg>
+          <span>Google로 계속하기</span>
+        </GoogleButton>
 
-          {error && (
-            <p
-              style={{
-                color: "#ff4d4d",
-                fontSize: "0.85rem",
-                marginTop: "4px",
-              }}
-            >
-              {error}
-            </p>
-          )}
-
-          <SubmitButton type="submit" disabled={loading}>
-            {loading ? (
-              <Loader2 className="animate-spin" size={20} />
-            ) : (
-              <>
-                {isSignUp ? "회원가입 완료" : "로그인"}
-                <ArrowRight size={18} />
-              </>
-            )}
-          </SubmitButton>
-        </Form>
-
-        <ToggleText>
+        {/* <ToggleText>
           {isSignUp ? "이미 계정이 있으신가요?" : "아직 계정이 없으신가요?"}
           <button type="button" onClick={() => setIsSignUp(!isSignUp)}>
             {isSignUp ? "로그인하기" : "회원가입하기"}
           </button>
-        </ToggleText>
-      </LoginCard>
-    </LoginContainer>
+        </ToggleText> */}
+      </Content>
+    </PageLayout>
   );
 }
