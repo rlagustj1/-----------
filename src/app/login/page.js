@@ -78,7 +78,7 @@ export default function LoginPage() {
   return (
     <PageLayout>
       <Content>
-        <PageTitle>환영합니다!</PageTitle>
+        <PageTitle>로그인 방법을 선택해 계속하세요</PageTitle>
 
         <GoogleButton
           variant="outlined"

@@ -5,11 +5,11 @@ import styled, { css } from "styled-components";
 import { useAppContent } from "../provider/AppContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn, signOut } from "next-auth/react";
 import Logo from "@/assets/Logo";
 
 export default function Navigation() {
-  const { user, logout, appTheme, toggleTheme } = useAppContent();
+  const { user, appTheme, toggleTheme } = useAppContent();
 
   const pathname = usePathname();
 
@@ -70,17 +70,18 @@ export default function Navigation() {
               </UserInfo>
               <mdui-divider />
 
-              <mdui-menu-item icon="logout--outlined" onClick={() => logout()}>
+              <mdui-menu-item
+                icon="logout--outlined"
+                onClick={() => signOut({ redirect: false })}
+              >
                 로그아웃
               </mdui-menu-item>
             </mdui-menu>
           </mdui-dropdown>
         ) : (
-          // <Link href="/login" style={{ display: "flex" }}>
-          <mdui-button onClick={() => signIn("google", { callbackUrl: "/" })}>
-            로그인
-          </mdui-button>
-          // </Link>
+          <Link href="/login" style={{ display: "flex" }}>
+            <mdui-button>로그인</mdui-button>
+          </Link>
         )}
       </RightSection>
     </NavContainer>
