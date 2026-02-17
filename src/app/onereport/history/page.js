@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
 import {
   Search,

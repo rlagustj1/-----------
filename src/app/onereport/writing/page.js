@@ -14,7 +14,7 @@ import {
   Download,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 import { generateDraft, getRealtimeSuggestions } from "@/lib/gemini";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";

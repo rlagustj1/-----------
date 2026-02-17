@@ -11,7 +11,7 @@ import {
   FileText,
   X,
 } from "lucide-react";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
 import { getFeedback } from "@/lib/gemini";
 

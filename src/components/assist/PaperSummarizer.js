@@ -15,7 +15,7 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import { useAppContent } from "../AppContext";
+import { useAppContent } from "../provider/AppContext";
 import SubscriptionModal from "../SubscriptionModal";
 
 const Container = styled.div`

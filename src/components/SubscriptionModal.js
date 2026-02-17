@@ -3,7 +3,7 @@
 import React from "react";
 import styled, { keyframes, css } from "styled-components";
 import { Check, X, CreditCard, Crown, Lock, Globe } from "lucide-react";
-import { useAppContent } from "./AppContext";
+import { useAppContent } from "./provider/AppContext";
 
 const fadeIn = keyframes`
   from { opacity: 0; }

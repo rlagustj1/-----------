@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { UserCog, Save, Sparkles, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 import { Card } from "@/components/common/Card";

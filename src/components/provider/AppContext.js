@@ -17,6 +17,7 @@ export function AppWrapper({ children }) {
   const [recentHistory, setRecentHistory] = useState([]);
   const [conceptCards, setConceptCards] = useState([]);
   const [assistHistory, setAssistHistory] = useState([]);
+  const [appTheme, setAppTheme] = useState("dark");
 
   // Sync NextAuth session with legacy user state for compatibility
   useEffect(() => {
@@ -108,6 +109,13 @@ export function AppWrapper({ children }) {
     } catch (e) {
       console.error("Failed to parse assist history:", e);
     }
+
+    const savedTheme = localStorage.getItem("appTheme");
+    if (savedTheme) {
+      setAppTheme(savedTheme);
+    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      setAppTheme("light");
+    }
   }, []);
 
   useEffect(() => {
@@ -135,6 +143,14 @@ export function AppWrapper({ children }) {
     localStorage.setItem("assistHistory", JSON.stringify(assistHistory));
   }, [assistHistory]);
 
+  useEffect(() => {
+    localStorage.setItem("appTheme", appTheme);
+  }, [appTheme]);
+
+  const toggleTheme = () => {
+    setAppTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
   const logout = () => {
     signOut({ callbackUrl: "/login" });
   };
@@ -161,6 +177,8 @@ export function AppWrapper({ children }) {
     setConceptCards,
     assistHistory,
     setAssistHistory,
+    appTheme,
+    toggleTheme,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

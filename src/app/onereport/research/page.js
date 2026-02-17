@@ -12,7 +12,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 import { getTopicRecommendations, generateDraft } from "@/lib/gemini";
 import { SUBJECTS } from "@/lib/constants";
 

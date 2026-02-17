@@ -18,7 +18,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import LatexRenderer from "@/components/LatexRenderer";
-import { useAppContent } from "@/components/AppContext";
+import { useAppContent } from "@/components/provider/AppContext";
 
 const Container = styled.div`
   display: flex;
