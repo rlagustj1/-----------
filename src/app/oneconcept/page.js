@@ -7,11 +7,11 @@ import {
   CenterPanel,
   RightPanel,
   SearchBox,
-} from "@/components/concept/ConceptStyles";
-import SourcePanel from "@/components/concept/SourcePanel";
-import ChatPanel from "@/components/concept/ChatPanel";
-import StructurePanel from "@/components/concept/StructurePanel";
-import useConceptStore from "@/components/concept/ConceptStore";
+} from "@/app/oneconcept/_components/ConceptStyles";
+import SourcePanel from "@/app/oneconcept/_components/SourcePanel";
+import ChatPanel from "@/app/oneconcept/_components/ChatPanel";
+import StructurePanel from "@/app/oneconcept/_components/StructurePanel";
+import useConceptStore from "@/app/oneconcept/_components/ConceptStore";
 import { Content, PageLayout } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import Search from "@/components/common/Search";

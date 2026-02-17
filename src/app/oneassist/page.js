@@ -9,10 +9,10 @@ import {
   FileText,
   LayoutDashboard,
 } from "lucide-react";
-import AssignmentHelper from "@/components/assist/AssignmentHelper";
-import WolframSolver from "@/components/assist/WolframSolver";
-import DesmosGrapher from "@/components/assist/DesmosGrapher";
-import PaperSummarizer from "@/components/assist/PaperSummarizer";
+import AssignmentHelper from "@/app/oneassist/_components/AssignmentHelper";
+import WolframSolver from "@/app/oneassist/_components/WolframSolver";
+import DesmosGrapher from "@/app/oneassist/_components/DesmosGrapher";
+import PaperSummarizer from "@/app/oneassist/_components/PaperSummarizer";
 import { Content, PageLayout } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Cards, FeatureCard } from "@/components/common/FeatureCard";
