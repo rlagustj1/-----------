@@ -3,26 +3,25 @@
 import React from "react";
 import styled, { css } from "styled-components";
 import { useAppContent } from "../provider/AppContext";
-import { LogOut, FileText, BookOpen, Bot } from "lucide-react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { signIn } from "next-auth/react";
+import Logo from "@/assets/Logo";
 
 export default function Navigation() {
   const { user, logout, appTheme, toggleTheme } = useAppContent();
-  const router = useRouter();
+
   const pathname = usePathname();
-
-  if (!user) return null;
-
-  const handleLogout = () => {
-    logout();
-    router.push("/login");
-  };
 
   return (
     <NavContainer>
       <LeftSection>
-        <Link href="/">Logo</Link>
+        <Link
+          href="/"
+          style={{ display: "flex", color: "rgb(var(--mdui-color-primary))" }}
+        >
+          <Logo />
+        </Link>
 
         <Links>
           <NavLink
@@ -55,22 +54,35 @@ export default function Navigation() {
           onClick={toggleTheme}
         />
 
-        <Link href="/login" style={{ display: "flex" }}>
-          <mdui-button>로그인</mdui-button>
-        </Link>
+        {user ? (
+          <mdui-dropdown>
+            <mdui-avatar
+              src={user.image}
+              slot="trigger"
+              style={{ cursor: "pointer" }}
+              tabIndex="0"
+            />
+
+            <mdui-menu>
+              <UserInfo>
+                <mdui-avatar src={user.image} />
+                {user.name}
+              </UserInfo>
+              <mdui-divider />
+
+              <mdui-menu-item icon="logout--outlined" onClick={() => logout()}>
+                로그아웃
+              </mdui-menu-item>
+            </mdui-menu>
+          </mdui-dropdown>
+        ) : (
+          // <Link href="/login" style={{ display: "flex" }}>
+          <mdui-button onClick={() => signIn("google", { callbackUrl: "/" })}>
+            로그인
+          </mdui-button>
+          // </Link>
+        )}
       </RightSection>
-
-      {/*       <UserSection>
-        <UserInfo>
-          <img src={user.image} alt={user.name} />
-          <span>{user.name} 님</span>
-        </UserInfo>
-
-        <LogoutButton onClick={handleLogout}>
-          <LogOut size={18} />
-          Logout
-        </LogoutButton>
-      </UserSection> */}
     </NavContainer>
   );
 }
@@ -120,20 +132,13 @@ const RightSection = styled.div`
   gap: 16px;
 `;
 
-const UserSection = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-`;
-
 const UserInfo = styled.div`
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  gap: 8px;
+  padding: 16px;
 
   img {
     width: 28px;
@@ -145,21 +150,5 @@ const UserInfo = styled.div`
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--text-secondary);
-  }
-`;
-
-const LogoutButton = styled.button`
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-
-  &:hover {
-    color: #ff4d4d;
   }
 `;
