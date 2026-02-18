@@ -1,5 +1,12 @@
-const OPENAI_URL = "/api/openai";
+"use server";
+
+
 const MODEL = "gpt-4o-mini";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 const extractJSON = (text) => {
   try {
@@ -154,26 +161,23 @@ const getMockRealtimeSuggestions = () => [
   },
 ];
 
-// --- OPENAI CALLER (INTERNAL PROXY) ---
+// --- OPENAI CALLER (SERVER ACTION DIRECT CALL) ---
 const callAI = async (prompt) => {
-  const response = await fetch(OPENAI_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  try {
+    const response = await openai.chat.completions.create({
       model: MODEL,
-      prompt: prompt,
-    }),
-  });
+      messages: [
+        { role: "system", content: "You are a helpful assistant for report writing." },
+        { role: "user", content: prompt },
+      ],
+      response_format: { type: "text" },
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error || `OpenAI API error: ${response.statusText}`);
+    return response.choices[0].message.content;
+  } catch (error) {
+    console.error("OpenAI API Error:", error);
+    throw new Error(error.message || "OpenAI API Error");
   }
-
-  const data = await response.json();
-  return data.response;
 };
 
 // --- MAIN FUNCTIONS WITH FALLBACK ---

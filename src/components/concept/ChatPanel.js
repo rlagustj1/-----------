@@ -9,6 +9,12 @@ import {
 import { MessageSquare, Send, Sparkles, Network, Brain, RotateCcw, ArrowLeft, Save, Clock, Trash2, FolderOpen } from "lucide-react";
 import useConceptStore from "./ConceptStore";
 import styled from "styled-components";
+import {
+    curateConceptAction,
+    socraticChatAction,
+    structureKnowledgeAction,
+    feynmanReviewAction
+} from "@/actions/concept";
 
 /* ── Extra styled components ─────────────── */
 const FeynmanResultBox = styled.div`
@@ -193,15 +199,14 @@ export default function ChatPanel() {
                 setPhase("curating");
 
                 try {
-                    const res = await fetch("/api/concept", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ phase: "curate", concept: pendingConcept }),
-                    });
-                    const json = await res.json();
-                    if (json.data) {
-                        setCuration(json.data);
+                    const { data, error } = await curateConceptAction(pendingConcept);
+                    if (data) {
+                        setCuration(data);
                         addMessage({ role: "assistant", content: `📚 "${pendingConcept}"에 대한 학습 자료를 준비했습니다!\n\n왼쪽 패널에서 로드맵과 자료를 확인하세요. 궁금한 점이 있으면 자유롭게 질문해주세요. 저는 답을 직접 알려주지 않고, 당신이 스스로 깨달을 수 있도록 질문으로 안내하겠습니다. 🧠` });
+                    } else if (error) {
+                        console.error(error);
+                        addMessage({ role: "assistant", content: "⚠️ 자료 생성에 실패했습니다. 다시 시도해주세요." });
+                        setPhase("idle");
                     }
                 } catch (err) {
                     console.error(err);
@@ -260,15 +265,13 @@ export default function ChatPanel() {
         setIsLoading(true);
         setPhase("curating");
         try {
-            const res = await fetch("/api/concept", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ phase: "curate", concept: conceptInput.trim() }),
-            });
-            const json = await res.json();
-            if (json.data) {
-                setCuration(json.data);
+            const { data, error } = await curateConceptAction(conceptInput.trim());
+
+            if (data) {
+                setCuration(data);
                 addMessage({ role: "assistant", content: `📚 "${conceptInput.trim()}"에 대한 학습 자료를 준비했습니다!\n\n왼쪽 패널에서 로드맵과 자료를 확인하세요. 궁금한 점이 있으면 자유롭게 질문해주세요. 저는 답을 직접 알려주지 않고, 당신이 스스로 깨달을 수 있도록 질문으로 안내하겠습니다. 🧠` });
+            } else {
+                throw new Error(error || "Unknown error");
             }
         } catch (err) {
             console.error(err);
@@ -291,14 +294,12 @@ export default function ChatPanel() {
 
         try {
             const allMsgs = [...messages, userMsg];
-            const res = await fetch("/api/concept", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ phase: "socratic", messages: allMsgs }),
-            });
-            const json = await res.json();
-            if (json.response) {
-                addMessage({ role: "assistant", content: json.response });
+            const { response, error } = await socraticChatAction(allMsgs);
+
+            if (response) {
+                addMessage({ role: "assistant", content: response });
+            } else {
+                throw new Error(error);
             }
         } catch (err) {
             addMessage({ role: "assistant", content: "⚠️ 응답 생성에 실패했습니다." });
@@ -326,15 +327,13 @@ export default function ChatPanel() {
         setIsLoading(true);
         setPhase("structuring");
         try {
-            const res = await fetch("/api/concept", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ phase: "structure", messages }),
-            });
-            const json = await res.json();
-            if (json.data) {
-                setGraphData(json.data);
+            const { data, error } = await structureKnowledgeAction(messages);
+
+            if (data) {
+                setGraphData(data);
                 addMessage({ role: "assistant", content: "🗺️ 대화를 분석하여 지식 그래프를 생성했습니다! 오른쪽 패널에서 확인하세요.\n\n그래프의 노드를 클릭하면 파인만 기법으로 해당 개념의 이해도를 검증할 수 있습니다." });
+            } else {
+                throw new Error(error);
             }
         } catch (err) {
             addMessage({ role: "assistant", content: "⚠️ 구조화에 실패했습니다." });
@@ -348,17 +347,9 @@ export default function ChatPanel() {
         if (!feynmanText.trim() || isLoading) return;
         setIsLoading(true);
         try {
-            const res = await fetch("/api/concept", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    phase: "feynman",
-                    nodeConcept: feynmanNode?.label,
-                    explanation: feynmanText.trim(),
-                }),
-            });
-            const json = await res.json();
-            if (json.data) setFeynmanResult(json.data);
+            const { data, error } = await feynmanReviewAction(feynmanNode?.label, feynmanText.trim());
+
+            if (data) setFeynmanResult(data);
         } catch (err) {
             console.error(err);
         }

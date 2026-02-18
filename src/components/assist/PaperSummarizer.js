@@ -9,6 +9,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import { useAppContent } from "../AppContext";
 import SubscriptionModal from "../SubscriptionModal";
+import { uploadAndAnalyzeFileAction } from "@/actions/assist";
 
 const Container = styled.div`
   display: flex;
@@ -213,23 +214,20 @@ export default function PaperSummarizer() {
         formData.append("mode", "summary");
 
         try {
-            const res = await fetch("/api/assist/upload", {
-                method: "POST",
-                body: formData,
-            });
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("mode", "summary"); // Use summary mode
 
-            if (!res.ok) {
-                const errorData = await res.json().catch(() => ({}));
-                throw new Error(errorData.error || `업로드 실패: ${res.status}`);
+            const result = await uploadAndAnalyzeFileAction(formData);
+
+            if (result.error) {
+                throw new Error(result.error);
             }
 
-            const data = await res.json();
-            if (data.error) throw new Error(data.error);
-
-            let parsedAnalysis = data.analysis;
+            let parsedAnalysis = result.analysis;
             try {
-                if (typeof data.analysis === 'string' && data.analysis.trim().startsWith('{')) {
-                    parsedAnalysis = JSON.parse(data.analysis);
+                if (typeof result.analysis === 'string' && result.analysis.trim().startsWith('{')) {
+                    parsedAnalysis = JSON.parse(result.analysis);
                 }
             } catch (e) {
                 console.warn("Failed to parse", e);

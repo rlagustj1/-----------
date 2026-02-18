@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Search, Loader2 } from "lucide-react";
+import { solveMathAction } from "@/actions/assist";
 
 const Container = styled.div`
   display: flex;
@@ -104,17 +105,12 @@ export default function WolframSolver() {
         setLoading(true);
         setResult(null);
 
-        // Build query params
-        let apiUrl = `/api/assist/wolfram?input=${encodeURIComponent(query)}`;
-        if (appId) {
-            apiUrl += `&bp=${appId}`;
-        }
-
         try {
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const { data, error } = await solveMathAction(query, appId);
 
-            if (data.error) throw new Error(data.error);
+            if (error) {
+                throw new Error(error);
+            }
 
             setResult(data);
         } catch (err) {
