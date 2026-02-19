@@ -1,6 +1,5 @@
 "use server";
 
-
 const MODEL = "gpt-4o-mini";
 import OpenAI from "openai";
 
@@ -55,7 +54,10 @@ const callAI = async (prompt) => {
     const response = await openai.chat.completions.create({
       model: MODEL,
       messages: [
-        { role: "system", content: "You are a helpful assistant for report writing." },
+        {
+          role: "system",
+          content: "You are a helpful assistant for report writing.",
+        },
         { role: "user", content: prompt },
       ],
       response_format: { type: "text" },
@@ -82,7 +84,7 @@ export const getTopicRecommendations = async (query, persona) => {
     사용자 페르소나: ${persona}
     검색 쿼리: ${query}
     
-    위 정보를 바탕으로 고등학생 수준에 적합하고 흥미로운 보고서 주제 3가지를 추천해줘.
+    위 정보를 바탕으로 고등학생 수준에 적합하고 흥미롭고 창의적이고 융합적인 보고서 주제 3가지를 추천해줘.
     각 주제는 "보고서에 바로 쓸 수 있을 정도로" 구조화된 정보를 포함해야 한다.
 
     결과는 반드시 아래의 JSON 형식으로만 응답해줘. 다른 텍스트는 포함하지 마.
@@ -92,15 +94,10 @@ export const getTopicRecommendations = async (query, persona) => {
         "id": 1,
         "title": "주제 제목",
         "description": "주제에 대한 간단한 설명 (2문장 이내)",
-        "tags": ["태그1", "태그2"],
-        "subject": "국어/영어/수학/사회/역사/과학/기타 중 하나를 고르기",
-        "reason": "이 주제가 왜 이 페르소나(학생)에게 적합한지 한 문단 이내로 설명",
+        "tags": string[], // 이 주제가 왜 적합한지 태그로 설명 (e.g. 생태, 환경보호, 실생활, 융합, 심화탐구 등)
+        "subject": "국어/영어/수학/사회/역사/과학/기타 중 하나",
         "difficulty": "하/중/상 중 하나",
-        "outline": [
-          "1번 소제목 또는 탐구 방향",
-          "2번 소제목 또는 탐구 방향",
-          "3번 소제목 또는 탐구 방향"
-        ]
+        "outline": ["소제목 또는 탐구 방향", ...] // 최대 4개
       }
     ]
   `;

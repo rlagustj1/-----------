@@ -411,28 +411,7 @@ export default function ResearchPage() {
                     <p style={{ marginBottom: topic.reason ? "10px" : "0" }}>
                       {topic.description}
                     </p>
-                    {/* 추천 이유 */}
-                    {topic.reason && (
-                      <p
-                        style={{
-                          margin: "0 0 10px 0",
-                          fontSize: "0.85rem",
-                          color: "var(--text-secondary)",
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontWeight: 600,
-                            color: "var(--primary-color)",
-                            marginRight: "6px",
-                          }}
-                        >
-                          추천 이유
-                        </span>
-                        {topic.reason}
-                      </p>
-                    )}
+
                     {/* 간단 목차 미리보기 */}
                     {Array.isArray(topic.outline) &&
                       topic.outline.length > 0 && (
