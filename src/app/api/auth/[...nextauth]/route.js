@@ -1,5 +1,7 @@
 import NextAuth from "next-auth";
-import { authOptions } from "@/lib/authOptions";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import { prisma } from "@/lib/prisma";
+import GoogleProvider from "next-auth/providers/google";
 
 const handler = NextAuth({
   adapter: PrismaAdapter(prisma),
