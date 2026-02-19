@@ -79,7 +79,7 @@ export async function createEmptyReport(userId, initialData = {}) {
       include: {
         draft: {
           include: {
-            outline: { orderBy: { order: "asc" } },
+            outline: true,
           },
         },
       },
