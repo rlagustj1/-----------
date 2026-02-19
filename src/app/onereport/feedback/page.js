@@ -14,6 +14,7 @@ import {
 import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
 import { getFeedback } from "@/lib/gemini";
+import { getUserReports } from "@/app/onereport/_actions/report";
 
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
@@ -241,19 +242,29 @@ const DocItem = styled.div`
 
 export default function AiFeedbackPage() {
   const router = useRouter();
-  const { user, status, persona, recentHistory } = useAppContent();
+  const { user, status, persona } = useAppContent();
   const [analyzing, setAnalyzing] = useState(false);
   const [showLoadModal, setShowLoadModal] = useState(false);
   const [feedbacks, setFeedbacks] = useState([]);
+  const [docHistory, setDocHistory] = useState([]);
   const [content, setContent] = useState(
     '최근 인공지능 기술의 급격한 발전으로 인한 창작 생태계의 변화가 두드러지고 있다.\n\n현행법상 저작물의 정의인 "인간의 사상 또는 감정을 표현한 창작물" 조항에 따르면 AI의 단독 창작물은 보호받기 어렵다.\n\n이에 따른 각 국가 및 기술의대응 전략은 상이하게 나타난다...',
   );
 
   React.useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login"); // Use router for consistency
+      router.push("/login");
     }
   }, [status, router]);
+
+  React.useEffect(() => {
+    async function fetchDocs() {
+      if (status !== "authenticated" || !user) return;
+      const { data } = await getUserReports(user.id || user.email);
+      if (data) setDocHistory(data);
+    }
+    if (status === "authenticated") fetchDocs();
+  }, [status, user]);
 
   if (status === "loading" || !user) return null;
 
@@ -434,7 +445,7 @@ export default function AiFeedbackPage() {
                       ? "논리 보완"
                       : "맞춤법"}
                 </div>
-                <p className="original-text">기존: "{item.text}"</p>
+                <p className="original-text">기존: &quot;{item.text}&quot;</p>
                 <p className="suggestion">{item.suggestion}</p>
                 <div className="apply-hint">
                   <Wand2 size={12} />
@@ -478,9 +489,12 @@ export default function AiFeedbackPage() {
             </p>
 
             <DocList>
-              {recentHistory.length > 0 ? (
-                recentHistory.map((doc, idx) => (
-                  <DocItem key={idx} onClick={() => handleLoadDoc(doc)}>
+              {docHistory.length > 0 ? (
+                docHistory.map((doc, idx) => (
+                  <DocItem
+                    key={doc.id || idx}
+                    onClick={() => handleLoadDoc(doc)}
+                  >
                     <FileText size={20} color="var(--primary-color)" />
                     <div className="info">
                       <h4>{doc.title}</h4>

@@ -14,7 +14,6 @@ export function AppWrapper({ children }) {
   const [draft, setDraft] = useState(null);
   const [initialContent, setInitialContent] = useState("");
   const [keepItems, setKeepItems] = useState([]);
-  const [recentHistory, setRecentHistory] = useState([]);
   const [conceptCards, setConceptCards] = useState([]);
   const [assistHistory, setAssistHistory] = useState([]);
   const [appTheme, setAppTheme] = useState("dark");
@@ -23,6 +22,7 @@ export function AppWrapper({ children }) {
   useEffect(() => {
     if (status === "authenticated" && session?.user) {
       setUser({
+        id: session.user.id,
         name: session.user.name,
         email: session.user.email,
         image: session.user.image,
@@ -39,18 +39,6 @@ export function AppWrapper({ children }) {
       else setKeepItems([]);
     } catch (e) {
       setKeepItems([]);
-    }
-
-    const savedHistory = localStorage.getItem("recentHistory");
-    let parsedHistory = [];
-    try {
-      parsedHistory = savedHistory ? JSON.parse(savedHistory) : [];
-    } catch (e) {
-      parsedHistory = [];
-    }
-
-    if (parsedHistory.length !== 0) {
-      setRecentHistory(parsedHistory);
     }
 
     const savedDraft = localStorage.getItem("currentDraft");
@@ -97,10 +85,6 @@ export function AppWrapper({ children }) {
   }, [keepItems]);
 
   useEffect(() => {
-    localStorage.setItem("recentHistory", JSON.stringify(recentHistory));
-  }, [recentHistory]);
-
-  useEffect(() => {
     if (draft) localStorage.setItem("currentDraft", JSON.stringify(draft));
   }, [draft]);
 
@@ -145,8 +129,6 @@ export function AppWrapper({ children }) {
     setInitialContent,
     keepItems,
     setKeepItems,
-    recentHistory,
-    setRecentHistory,
     conceptCards,
     setConceptCards,
     assistHistory,

@@ -2,8 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
-import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
+import { useAppContent } from "@/components/provider/AppContext";
+import {
+  getUserReports,
+  deleteReport,
+  updateReport,
+} from "@/app/onereport/_actions/report";
 import {
   Search,
   Filter,
@@ -241,16 +246,10 @@ const getCoverColor = (index) => {
 
 export default function HistoryPage() {
   const router = useRouter();
-  const {
-    user,
-    status,
-    recentHistory,
-    setRecentHistory,
-    setSelectedTopic,
-    setInitialContent,
-    setDraft,
-  } = useAppContent();
+  const { user, status } = useAppContent();
 
+  const [history, setHistory] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("전체");
   const [editIndex, setEditIndex] = useState(null);
@@ -261,7 +260,24 @@ export default function HistoryPage() {
     }
   }, [status, router]);
 
-  if (status === "loading" || !user) return null;
+  useEffect(() => {
+    async function fetchHistory() {
+      if (status !== "authenticated" || !user) return;
+
+      setIsLoading(true);
+      const { error, data } = await getUserReports(user.id || user.email);
+      if (data) {
+        setHistory(data);
+      }
+      setIsLoading(false);
+    }
+
+    if (status === "authenticated") {
+      fetchHistory();
+    }
+  }, [status, user]);
+
+  if (status === "loading" || !user || isLoading) return null;
 
   // 과목(태그) 목록
   const filters = [
@@ -280,12 +296,15 @@ export default function HistoryPage() {
     "기타",
   ];
 
-  const handleDelete = (e, index) => {
+  const handleDelete = async (e, id) => {
     e.stopPropagation();
     if (confirm("정말 이 문서를 삭제하시겠습니까?")) {
-      const newHistory = [...recentHistory];
-      newHistory.splice(index, 1);
-      setRecentHistory(newHistory);
+      const { error, success } = await deleteReport(id);
+      if (success) {
+        setHistory((prev) => prev.filter((doc) => doc.id !== id));
+      } else {
+        alert(error || "삭제에 실패했습니다.");
+      }
     }
   };
 
@@ -294,23 +313,31 @@ export default function HistoryPage() {
     setEditIndex(realIndex);
   };
 
-  const handleChangeSubject = (newSubject) => {
+  const handleChangeSubject = async (newSubject) => {
     if (editIndex === null) return;
-    const newHistory = [...recentHistory];
-    newHistory[editIndex].subject = newSubject;
-    setRecentHistory(newHistory);
-    setEditIndex(null);
+    const targetDoc = history[editIndex];
+    if (!targetDoc) return;
+
+    const { error, data } = await updateReport(targetDoc.id, {
+      subject: newSubject,
+    });
+
+    if (data) {
+      const newHistory = [...history];
+      newHistory[editIndex].subject = newSubject;
+      setHistory(newHistory);
+      setEditIndex(null);
+    } else {
+      alert(error || "과목 변경에 실패했습니다.");
+    }
   };
 
   const handleOpen = (doc) => {
-    setSelectedTopic({ title: doc.title, subject: doc.subject });
-    setInitialContent(doc.content || "");
-    setDraft(doc.draft || null);
-    router.push("/writing");
+    router.push(`/onereport/writing/${doc.id}`);
   };
 
   // 필터링 및 검색 로직
-  const filteredHistory = recentHistory.filter((doc) => {
+  const filteredHistory = history.filter((doc) => {
     const matchesSearch = doc.title
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
@@ -349,15 +376,12 @@ export default function HistoryPage() {
 
       {filteredHistory.length > 0 ? (
         <Grid>
-          {filteredHistory.map((doc) => {
-            // Find original index in recentHistory to allow editing
-            const originalIndex = recentHistory.indexOf(doc);
-
+          {filteredHistory.map((doc, idx) => {
             return (
               <NotebookCard
-                key={originalIndex}
+                key={doc.id}
                 onClick={() => handleOpen(doc)}
-                color={getCoverColor(originalIndex)}
+                color={getCoverColor(idx)}
               >
                 <div className="cover">
                   <span
@@ -388,7 +412,7 @@ export default function HistoryPage() {
                     <button
                       className="delete-btn"
                       style={{ position: "static" }}
-                      onClick={(e) => handleEditClick(e, originalIndex)}
+                      onClick={(e) => handleEditClick(e, idx)}
                       title="과목 변경"
                     >
                       <FolderPen size={16} />
@@ -396,7 +420,7 @@ export default function HistoryPage() {
                     <button
                       className="delete-btn"
                       style={{ position: "static" }}
-                      onClick={(e) => handleDelete(e, originalIndex)}
+                      onClick={(e) => handleDelete(e, doc.id)}
                       title="삭제"
                     >
                       <Trash2 size={16} />
@@ -430,7 +454,7 @@ export default function HistoryPage() {
         </EmptyState>
       )}
 
-      {editIndex !== null && (
+      {/* {editIndex !== null && (
         <SubjectModalOverlay onClick={() => setEditIndex(null)}>
           <Card
             style={{
@@ -453,7 +477,7 @@ export default function HistoryPage() {
                 .map((sub) => (
                   <SubjectButton
                     key={sub}
-                    $selected={recentHistory[editIndex]?.subject === sub}
+                    $selected={history[editIndex]?.subject === sub}
                     onClick={() => handleChangeSubject(sub)}
                   >
                     {sub}
@@ -468,7 +492,7 @@ export default function HistoryPage() {
             </ButtonPrimary>
           </Card>
         </SubjectModalOverlay>
-      )}
+      )} */}
     </PageContainer>
   );
 }

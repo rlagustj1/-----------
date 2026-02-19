@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
+import { createEmptyReport } from "@/app/onereport/_actions/report";
 import { getTopicRecommendations, generateDraft } from "@/lib/gemini";
 import { SUBJECTS } from "@/lib/constants";
 
@@ -216,16 +217,7 @@ const SubjectItem = styled.div`
 
 export default function ResearchPage() {
   const router = useRouter();
-  const {
-    user,
-    status,
-    persona,
-    setSelectedTopic,
-    setDraft,
-    keepItems,
-    setKeepItems,
-    setInitialContent,
-  } = useAppContent();
+  const { user, status, persona, keepItems, setKeepItems } = useAppContent();
 
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -257,13 +249,30 @@ export default function ResearchPage() {
   };
 
   const handleConfirmDraft = async () => {
+    if (!user) return;
     setDrafting(true);
+
+    // 1. AI 초안 생성
     const draftResults = await generateDraft(selectedForDraft.title, persona);
-    setDraft(draftResults);
-    setSelectedTopic({ ...selectedForDraft, subject: selectedSubject });
-    setInitialContent(""); // Clear any previous content
+
+    // 2. DB에 리포트 생성
+    const { error, data: newReport } = await createEmptyReport(
+      user.id || user.email,
+      {
+        title: selectedForDraft.title,
+        subject: selectedSubject,
+        draft: draftResults,
+      },
+    );
+
     setDrafting(false);
-    router.push("/writing");
+
+    if (newReport) {
+      // 3. 생성된 리포트 페이지로 이동
+      router.push(`/onereport/writing/${newReport.id}`);
+    } else {
+      alert(error || "문서 생성에 실패했습니다.");
+    }
   };
 
   const onKeep = (title) => {
@@ -582,7 +591,8 @@ export default function ResearchPage() {
                 marginBottom: "30px",
               }}
             >
-              "{selectedForDraft.title}"<br />
+              &quot;{selectedForDraft.title}&quot;
+              <br />
               AI가 이 주제에 맞는 논리적인 목차와 초안 가이드를 생성합니다.
             </p>
 
@@ -644,7 +654,8 @@ export default function ResearchPage() {
                 marginBottom: "30px",
               }}
             >
-              "{topicToKeep}"<br />
+              &quot;{topicToKeep}&quot;
+              <br />
               나중에 아이디어 보관함에서 다시 확인할 수 있습니다.
             </p>
 
