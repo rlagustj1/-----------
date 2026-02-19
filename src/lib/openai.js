@@ -193,17 +193,21 @@ export const generateDraft = async (topic, persona) => {
 
 export const getFeedback = async (content, persona) => {
   const prompt = `
-    작성된 글 내용: ${content}
     사용자 페르소나: ${persona}
+    작성된 글 내용 (Markdown 형식):
+    ---
+    ${content}
+    ---
     
-    이 글에 대해 논리, 맞춤법, 표현 개선안을 분석해서 피드백을 줘.
+    위 마크다운 형식의 글에 대해 논리, 맞춤법, 표현 개선안을 분석해서 피드백을 줘.
+    마크다운 태그(#, *, - 등)를 통해 글의 구조(제목, 목록 등)를 파악하여 더 정확한 피드백을 제공해줘.
     결과는 반드시 아래의 JSON 형식(feedbacks 배열)으로만 응답해줘.
     
     {
       "feedbacks": [
         {
           "type": "improve | logic | grammar",
-          "text": "문제의 원문 부분",
+          "text": "문제의 원문 부분 (마크다운 기호 포함 가능)",
           "suggestion": "AI의 수정 제안"
         }
       ]
@@ -230,8 +234,8 @@ export const getRealtimeSuggestions = async (content, persona) => {
 
     사용자 페르소나: ${persona}
 
-    아래는 학생이 작성 중인 글의 일부입니다. (HTML 형식이 포함될 수 있으니, 태그는 무시하고 텍스트만 기준으로 분석하세요.)
-    === 학생 글 시작 ===
+    아래는 학생이 작성 중인 글의 일부입니다. (마크다운 형식이 포함되어 있어 글의 구조 파악이 용이합니다.)
+    === 학생 글 시작 (Markdown) ===
     ${content}
     === 학생 글 끝 ===
 

@@ -15,6 +15,7 @@ import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
 import { getFeedback } from "@/lib/openai";
 import { getUserReports } from "@/app/onereport/_actions/report";
+import TurndownService from "turndown";
 
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
@@ -114,11 +115,11 @@ const FeedbackItem = styled(Card)`
   font-size: 0.85rem;
   border-left: 4px solid
     ${(props) =>
-      props.$type === "improve"
-        ? "var(--primary-color)"
-        : props.$type === "logic"
-          ? "var(--secondary-color)"
-          : "#ff6464"};
+    props.$type === "improve"
+      ? "var(--primary-color)"
+      : props.$type === "logic"
+        ? "var(--secondary-color)"
+        : "#ff6464"};
   cursor: pointer;
   transition: all 0.2s;
 
@@ -275,11 +276,10 @@ export default function AiFeedbackPage() {
   };
 
   const handleLoadDoc = (doc) => {
-    // Strip HTML tags if its coming from Lexical (simple way for now)
-    const plainText = doc.content
-      .replace(/<[^>]*>/g, "\n")
-      .replace(/\n\n+/g, "\n\n");
-    setContent(plainText);
+    // HTML을 마크다운으로 변환하여 토큰 및 구조 보존 최적화
+    const turndownService = new TurndownService();
+    const markdown = turndownService.turndown(doc.content || "");
+    setContent(markdown);
     setFeedbacks([]);
     setShowLoadModal(false);
   };
