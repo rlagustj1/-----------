@@ -17,8 +17,18 @@ export const authOptions = {
     strategy: "jwt",
   },
   callbacks: {
+    async jwt({ token, user }) {
+      // 최초 로그인 시 user 객체가 존재 → DB의 실제 id를 토큰에 저장
+      if (user) {
+        token.userId = user.id;
+      }
+      return token;
+    },
     async session({ session, token }) {
-      if (token.sub) {
+      if (token.userId) {
+        session.user.id = token.userId;
+      }
+      else if (token.sub) {
         session.user.id = token.sub;
       }
       return session;

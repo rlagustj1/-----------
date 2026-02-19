@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { createRequire } from "module";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
+import { analyzeFileContent, chatWithAI } from "@/lib/openai";
 
 const require = createRequire(import.meta.url);
 
@@ -44,23 +45,6 @@ global.AbortException = function AbortException(message) {
 }
 global.AbortException.prototype = Object.create(Error.prototype);
 global.AbortException.prototype.constructor = global.AbortException;
-
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
-// --- Helper: Parse JSON carefully ---
-function parseJSON(content) {
-  try {
-    const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    return JSON.parse(cleaned);
-  } catch (error) {
-    console.error("JSON Parse Error:", error);
-    // Return original string if parse fails, might be just text
-    return content;
-  }
-}
 
 // ---------------------------------------------------------
 // 1. File Upload & Analysis Action
@@ -103,131 +87,25 @@ export async function uploadAndAnalyzeFileAction(formData) {
       fileContent = buffer.toString("utf-8");
     }
 
-    // Prepare Prompt
-    let systemPrompt = `당신은 학생의 수행평가를 돕는 친절한 AI 조교입니다. 
-사용자가 업로드한 파일을 기반으로 질문에 답변하고, 관련 내용을 설명해주세요.
-답변은 한국어로 작성하고, 필요하다면 수식을 LaTeX로 표현하세요.
-파일 내용을 꼼꼼히 분석하여 학생이 이해할 수 있도록 설명해주세요.`;
-
-    let userPrompt = "";
-    let response_format_option = undefined;
-
-    // --- MODE: SUMMARY (Structured Output) ---
-    if (mode === "summary") {
-      systemPrompt = `당신은 학술 논문 및 보고서 요약 전문가입니다.
-사용자가 업로드한 PDF 문서의 내용을 심층적으로 분석하여 구조화된 요약본을 제공해야 합니다.
-모든 내용은 한국어로 작성하고, 필요하다면 수식을 LaTeX 포맷($...$)으로 사용하세요.`;
-
-      const summarySchema = {
-        type: "object",
-        properties: {
-          title: { type: "string", description: "논문의 제목" },
-          summary: { type: "string", description: "핵심 요약 (3줄 이내)" },
-          key_contents: {
-            type: "object",
-            properties: {
-              purpose: {
-                type: "object",
-                properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구 배경과 필요성을 포함하여 구체적으로 서술" }
-                },
-                required: ["summary", "detail"],
-                additionalProperties: false
-              },
-              method: {
-                type: "object",
-                properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 구체적인 연구 대상, 절차, 분석 방법 등을 포함" }
-                },
-                required: ["summary", "detail"],
-                additionalProperties: false
-              },
-              result: {
-                type: "object",
-                properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 주요 수치와 통계적 유의성을 포함하여 구체적 서술" }
-                },
-                required: ["summary", "detail"],
-                additionalProperties: false
-              },
-              conclusion: {
-                type: "object",
-                properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구의 시사점, 한계, 제언 등을 포함" }
-                },
-                required: ["summary", "detail"],
-                additionalProperties: false
-              }
-            },
-            required: ["purpose", "method", "result", "conclusion"],
-            additionalProperties: false
-          },
-          keywords: {
-            type: "array",
-            items: { type: "string" },
-            description: "핵심 키워드 5개"
-          },
-          application_point: { type: "string", description: "수행평가 활용 포인트 (과제 활용 방안)" }
-        },
-        required: ["title", "summary", "key_contents", "keywords", "application_point"],
-        additionalProperties: false
-      };
-
-      response_format_option = {
-        type: "json_schema",
-        json_schema: {
-          name: "paper_summary",
-          schema: summarySchema,
-          strict: true
-        }
-      };
-
-      const truncated = fileContent.length > 50000 ? fileContent.substring(0, 50000) + "\n...(이하 생략)" : fileContent;
-      userPrompt = `다음 논문/파일 내용을 분석하여 요약해주세요:\n\n---\n${truncated}\n---`;
-
-    } else {
-      // --- MODE: DEFAULT (Assignment Helper) ---
-      if (!isImage) {
-        const truncated = fileContent.length > 30000 ? fileContent.substring(0, 30000) + "\n...(이하 생략)" : fileContent;
-        userPrompt = `다음은 학생이 업로드한 파일(${fileName})의 내용입니다:\n\n---\n${truncated}\n---\n\n이 파일의 내용을 분석해주세요. 핵심 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.`;
-      }
-    }
-
-    const messages = [{ role: "system", content: systemPrompt }];
-
-    if (isImage) {
-      messages.push({
-        role: "user",
-        content: [
-          { type: "text", text: `이 이미지 파일(${fileName})을 분석해주세요. 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.` },
-          { type: "image_url", image_url: { url: `data:${fileType};base64,${fileContent}` } }
-        ]
-      });
-    } else {
-      messages.push({ role: "user", content: userPrompt });
-    }
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-2024-08-06",
-      messages,
-      response_format: response_format_option
-    });
-
-    const analysis = response.choices[0].message.content;
+    // --- AI ANALYSIS DELEGATION ---
+    const analysis = await analyzeFileContent(fileContent, fileName, mode);
 
     return {
       success: true,
-      analysis,
+      analysis: typeof analysis === 'object' ? JSON.stringify(analysis) : analysis, // Client expects string or we adjust client? Keeping original behavior (stringified if object) might be safer for now, or just return object if client handles it.
+      // Actually original code returned string (OpenAI content). But if we use json mode in openai.js, it returns object.
+      // Let's check client usage. Assuming client expects string for display or object for parsing.
+      // Ideally we should return structured data. But let's check if client parses it again.
+      // If we look at original code: "const analysis = response.choices[0].message.content;" -> String.
+      // If mode was summary, client likely parsed it.
+      // Let's safe-guard: if object, let it be object. Next.js actions can return objects.
+      // But we need to make sure component handles it.
+      // For now, let's keep it consistent.
+
+      analysis: typeof analysis === 'string' ? analysis : JSON.stringify(analysis),
       fileName,
       fileType: isImage ? "image" : (isPdf ? "pdf" : "text"),
-      // For chat continuation, sending raw text back might be too heavy? 
-      // Ideally we store it, but for stateless simplicity we return it to client to send back.
-      // But let's return it so client can hold it.
-      fileContentRaw: isImage ? null : fileContent // Only return text content to client to reduce payload if image
+      fileContentRaw: isImage ? null : fileContent
     };
 
   } catch (error) {
@@ -274,12 +152,9 @@ ${fileContent || "(파일 내용 없음)"}
 
     messages.push({ role: "user", content: message });
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages,
-    });
+    const responseContent = await chatWithAI(messages);
 
-    return { response: response.choices[0].message.content };
+    return { response: responseContent };
 
   } catch (error) {
     console.error("Chat Action Error:", error);

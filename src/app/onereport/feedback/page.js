@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useAppContent } from "@/components/provider/AppContext";
 import { useRouter } from "next/navigation";
-import { getFeedback } from "@/lib/gemini";
+import { getFeedback } from "@/lib/openai";
 import { getUserReports } from "@/app/onereport/_actions/report";
 
 import styled from "styled-components";
@@ -114,11 +114,11 @@ const FeedbackItem = styled(Card)`
   font-size: 0.85rem;
   border-left: 4px solid
     ${(props) =>
-      props.$type === "improve"
-        ? "var(--primary-color)"
-        : props.$type === "logic"
-          ? "var(--secondary-color)"
-          : "#ff6464"};
+    props.$type === "improve"
+      ? "var(--primary-color)"
+      : props.$type === "logic"
+        ? "var(--secondary-color)"
+        : "#ff6464"};
   cursor: pointer;
   transition: all 0.2s;
 
