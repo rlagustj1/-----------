@@ -52,6 +52,7 @@ export default function Navigation() {
           selected={appTheme === "light"}
           selected-icon="light_mode--outlined"
           onClick={toggleTheme}
+          suppressHydrationWarning
         />
 
         {user ? (
@@ -80,7 +81,7 @@ export default function Navigation() {
           </mdui-dropdown>
         ) : (
           <Link href="/login" style={{ display: "flex" }}>
-            <mdui-button>로그인</mdui-button>
+            <mdui-button suppressHydrationWarning>로그인</mdui-button>
           </Link>
         )}
       </RightSection>

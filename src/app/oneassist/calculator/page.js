@@ -14,7 +14,7 @@ const ResultArea = styled.div`
   gap: 24px;
 `;
 
-const PodCard = styled.mdui - card`
+const PodCard = styled("mdui-card")`
   padding: 20px;
   width: 100%;
 `;
@@ -115,7 +115,7 @@ export default function CalculatorPage() {
 
           <form onSubmit={handleSearch} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <mdui-text-field
-              icon="calculate"
+              icon="calculate--outlined"
               placeholder="계산할 수식 입력 (예: integrate x^2 sin x dx)"
               value={query}
               onInput={(e) => setQuery(e.target.value)}
@@ -125,7 +125,7 @@ export default function CalculatorPage() {
             <mdui-button
               onClick={handleSearch}
               loading={loading}
-              icon="search"
+              icon="search--outlined"
             >
               Calculate
             </mdui-button>

@@ -201,7 +201,7 @@ export default function PaperSummarizerPage() {
               {summaryData.title}
             </h2>
             <mdui-button variant="tonal" onClick={handleSaveSummary}>
-              <mdui-icon slot="icon" name="save" /> 결과 저장
+              <mdui-icon slot="icon" name="save--outlined" /> 결과 저장
             </mdui-button>
           </div>
 
@@ -297,7 +297,7 @@ export default function PaperSummarizerPage() {
         {!summaryData && !loading && (
           <div style={{ maxWidth: "600px", margin: "0 auto" }}>
             <UploadZone onClick={() => fileInputRef.current?.click()}>
-              <mdui-icon name="book" style={{ fontSize: 48, color: "rgb(var(--mdui-color-primary))" }} />
+              <mdui-icon name="book--outlined" style={{ fontSize: 48, color: "rgb(var(--mdui-color-primary))" }} />
               <div>
                 <h3 style={{ margin: "0 0 8px 0" }}>PDF 논문 업로드</h3>
                 <p style={{ margin: 0, opacity: 0.6 }}>클릭하여 파일을 선택하세요</p>

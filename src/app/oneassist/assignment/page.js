@@ -83,7 +83,7 @@ const HistorySection = styled.div`
   margin-top: 40px;
 `;
 
-const HistoryList = styled.mdui - list`
+const HistoryList = styled("mdui-list")`
   background: rgb(var(--mdui-color-surface-container));
   border-radius: 16px;
   overflow: hidden;
@@ -319,7 +319,7 @@ export default function AssignmentHelperPage() {
                     marginBottom: 16,
                   }}
                 >
-                  <mdui-icon name="history" /> 이전 대화 기록
+                  <mdui-icon name="history--outlined" /> 이전 대화 기록
                 </h3>
                 <HistoryList>
                   {assistHistory.map((record, idx) => (
@@ -328,7 +328,7 @@ export default function AssignmentHelperPage() {
                       onClick={() => handleLoadHistory(record)}
                       rounded
                     >
-                      <mdui-icon slot="icon" name="description" />
+                      <mdui-icon slot="icon" name="description--outlined" />
                       <div style={{ marginLeft: 8 }}>
                         <div style={{ fontWeight: 600 }}>{record.fileName}</div>
                         <div style={{ fontSize: "0.8rem", opacity: 0.7 }}>
@@ -337,7 +337,7 @@ export default function AssignmentHelperPage() {
                       </div>
                       <mdui-button-icon
                         slot="end-icon"
-                        icon="delete"
+                        icon="delete--outlined"
                         onClick={(e) => handleDeleteHistory(e, idx)}
                       ></mdui-button-icon>
                     </mdui-list-item>
@@ -361,7 +361,7 @@ export default function AssignmentHelperPage() {
                 title={file?.name || fileName}
               >
                 <mdui-icon
-                  name="description"
+                  name="description--outlined"
                   style={{ color: "rgb(var(--mdui-color-primary))" }}
                 />
                 <span style={{ fontWeight: 600 }}>
@@ -370,10 +370,10 @@ export default function AssignmentHelperPage() {
               </div>
               <div style={{ display: "flex", gap: 8 }}>
                 <mdui-button variant="text" onClick={handleSaveChat}>
-                  <mdui-icon slot="icon" name="save" /> 저장
+                  <mdui-icon slot="icon" name="save--outlined" /> 저장
                 </mdui-button>
                 <mdui-button variant="text" onClick={handleNewChat}>
-                  <mdui-icon slot="icon" name="add" /> 새 대화
+                  <mdui-icon slot="icon" name="add--outlined" /> 새 대화
                 </mdui-button>
               </div>
             </div>
@@ -425,7 +425,7 @@ export default function AssignmentHelperPage() {
                 rows="1"
               ></mdui-text-field>
               <mdui-button-icon
-                icon="send"
+                icon="send--outlined"
                 onClick={handleSendMessage}
                 disabled={!input.trim() || isThinking}
               ></mdui-button-icon>
