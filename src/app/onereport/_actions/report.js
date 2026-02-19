@@ -60,6 +60,7 @@ export async function createEmptyReport(userId, initialData = {}) {
         ...(draft && {
           draft: {
             create: {
+              userId, // 👈 추가됨
               title: draft.title || title || "제목 없는 문서",
               difficulty: draft.difficulty || "중",
               estimatedLength: draft.estimatedLength || null,
@@ -138,14 +139,29 @@ export async function upsertDraft(reportId, draftData) {
       outline = [],
     } = draftData;
 
-    // 기존 draft 삭제 후 재생성 (outline 순서 유지를 위해)
-    const existing = await prisma.draft.findUnique({ where: { reportId } });
+    // 기존 draft 정보 확인 (userId를 얻기 위함)
+    const existing = await prisma.draft.findUnique({
+      where: { reportId },
+      include: { report: true },
+    });
+
+    let userId;
     if (existing) {
+      userId = existing.userId;
       await prisma.draft.delete({ where: { reportId } });
+    } else {
+      // 신규 생성이면 리포트에서 userId 가져오기
+      const report = await prisma.report.findUnique({
+        where: { id: reportId },
+        select: { userId: true },
+      });
+      if (!report) throw new Error("리포트를 찾을 수 없습니다.");
+      userId = report.userId;
     }
 
     const draft = await prisma.draft.create({
       data: {
+        userId,
         reportId,
         title: title || "제목 없는 문서",
         difficulty,

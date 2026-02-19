@@ -1,125 +1,127 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { getUserPersona } from "@/app/onereport/_actions/user";
+import { getIdeas } from "@/app/onereport/_actions/idea";
+import { useThemeStore } from "@/store/themeStore";
+import { useWritingStore } from "@/store/writingStore";
+import { useKnowledgeStore } from "@/store/knowledgeStore";
+import { useAssistStore } from "@/store/assistStore";
+import { useUserStore } from "@/store/userStore";
 
 const AppContext = createContext();
 
 export function AppWrapper({ children }) {
   const { data: session, status } = useSession();
-  const [user, setUser] = useState(null);
-  const [plan, setPlan] = useState("free"); // 'free' or 'premium'
-  const [persona, setPersona] = useState("");
-  const [selectedTopic, setSelectedTopic] = useState(null);
-  const [draft, setDraft] = useState(null);
-  const [initialContent, setInitialContent] = useState("");
-  const [keepItems, setKeepItems] = useState([]);
-  const [conceptCards, setConceptCards] = useState([]);
-  const [assistHistory, setAssistHistory] = useState([]);
-  const [appTheme, setAppTheme] = useState("dark");
+  const setPersona = useUserStore((state) => state.setPersona);
 
   // Sync NextAuth session with legacy user state for compatibility
-  useEffect(() => {
-    if (status === "authenticated" && session?.user) {
-      setUser({
-        id: session.user.id,
-        name: session.user.name,
-        email: session.user.email,
-        image: session.user.image,
-      });
-    } else if (status === "unauthenticated") {
-      setUser(null);
-    }
-  }, [session, status]);
+  const user =
+    status === "authenticated" && session?.user
+      ? {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email,
+          image: session.user.image,
+        }
+      : null;
 
-  // Load persona from DB
+  // Load persona and ideas from DB
   useEffect(() => {
-    async function initPersona() {
+    async function initUserData() {
       if (user?.id) {
-        const { data } = await getUserPersona(user.id);
-        if (data) setPersona(data);
+        // Persona
+        getUserPersona(user.id).then(({ data }) => {
+          if (data) setPersona(data);
+        });
+
+        // Ideas (keepItems)
+        getIdeas(user.id).then(({ data }) => {
+          if (data) useKnowledgeStore.getState().setKeepItems(data);
+        });
       }
     }
-    initPersona();
-  }, [user?.id]);
+    initUserData();
+  }, [user?.id, setPersona]);
 
+  // Migration for legacy localStorage keys
   useEffect(() => {
-    const savedKeep = localStorage.getItem("keepItems");
-    try {
-      if (savedKeep) setKeepItems(JSON.parse(savedKeep));
-      else setKeepItems([]);
-    } catch (e) {
-      setKeepItems([]);
+    // 1. Theme
+    const oldTheme = localStorage.getItem("appTheme");
+    if (oldTheme) {
+      // If it's a simple string like "dark" or "light", migrate it
+      if (oldTheme === "dark" || oldTheme === "light") {
+        useThemeStore.getState().setAppTheme(oldTheme);
+      }
+      localStorage.removeItem("appTheme");
+    } else {
+      // If no theme and no store state (handled by persist), check system pref?
+      // Zustand persist with default 'dark' handles it.
+      // If we want system pref fallback strictly:
+      if (
+        !localStorage.getItem("theme-storage") &&
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-color-scheme: light)").matches
+      ) {
+        useThemeStore.getState().setAppTheme("light");
+      }
     }
 
-    const savedDraft = localStorage.getItem("currentDraft");
-    try {
-      if (savedDraft) setDraft(JSON.parse(savedDraft));
-    } catch (e) {
-      console.error("Failed to parse saved draft:", e);
+    // 2. Writing (Draft & Topic)
+    const oldDraft = localStorage.getItem("currentDraft");
+    if (oldDraft) {
+      try {
+        const draft = JSON.parse(oldDraft);
+        if (draft) useWritingStore.getState().setDraft(draft);
+      } catch (e) {}
+      localStorage.removeItem("currentDraft");
     }
 
-    const savedTopic = localStorage.getItem("currentTopic");
-    try {
-      if (savedTopic) setSelectedTopic(JSON.parse(savedTopic));
-    } catch (e) {
-      console.error("Failed to parse saved topic:", e);
+    const oldTopic = localStorage.getItem("currentTopic");
+    if (oldTopic) {
+      try {
+        const topic = JSON.parse(oldTopic);
+        if (topic) useWritingStore.getState().setSelectedTopic(topic);
+      } catch (e) {}
+      localStorage.removeItem("currentTopic");
     }
 
-    // const savedPersona = localStorage.getItem("userPersona");
-    // if (savedPersona) setPersona(savedPersona);
-
-    const savedConcepts = localStorage.getItem("conceptCards");
-    try {
-      if (savedConcepts) setConceptCards(JSON.parse(savedConcepts));
-    } catch (e) {
-      console.error("Failed to parse concept cards:", e);
+    // 3. Knowledge (Keep & Concepts)
+    const oldKeep = localStorage.getItem("keepItems");
+    if (oldKeep) {
+      try {
+        const items = JSON.parse(oldKeep);
+        if (Array.isArray(items) && items.length > 0) {
+          useKnowledgeStore.getState().setKeepItems(items);
+        }
+      } catch (e) {}
+      localStorage.removeItem("keepItems");
     }
 
-    const savedAssist = localStorage.getItem("assistHistory");
-    try {
-      if (savedAssist) setAssistHistory(JSON.parse(savedAssist));
-    } catch (e) {
-      console.error("Failed to parse assist history:", e);
+    const oldConcepts = localStorage.getItem("conceptCards");
+    if (oldConcepts) {
+      try {
+        const cards = JSON.parse(oldConcepts);
+        if (Array.isArray(cards) && cards.length > 0) {
+          useKnowledgeStore.getState().setConceptCards(cards);
+        }
+      } catch (e) {}
+      localStorage.removeItem("conceptCards");
     }
 
-    const savedTheme = localStorage.getItem("appTheme");
-    if (savedTheme) {
-      setAppTheme(savedTheme);
-    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      setAppTheme("light");
+    // 4. Assist History
+    const oldAssist = localStorage.getItem("assistHistory");
+    if (oldAssist) {
+      try {
+        const history = JSON.parse(oldAssist);
+        if (Array.isArray(history) && history.length > 0) {
+          useAssistStore.getState().setAssistHistory(history);
+        }
+      } catch (e) {}
+      localStorage.removeItem("assistHistory");
     }
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem("keepItems", JSON.stringify(keepItems));
-  }, [keepItems]);
-
-  useEffect(() => {
-    if (draft) localStorage.setItem("currentDraft", JSON.stringify(draft));
-  }, [draft]);
-
-  useEffect(() => {
-    if (selectedTopic)
-      localStorage.setItem("currentTopic", JSON.stringify(selectedTopic));
-  }, [selectedTopic]);
-
-  useEffect(() => {
-    localStorage.setItem("conceptCards", JSON.stringify(conceptCards));
-  }, [conceptCards]);
-
-  useEffect(() => {
-    localStorage.setItem("assistHistory", JSON.stringify(assistHistory));
-  }, [assistHistory]);
-
-  useEffect(() => {
-    localStorage.setItem("appTheme", appTheme);
-  }, [appTheme]);
-
-  const toggleTheme = () => {
-    setAppTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
 
   const logout = () => {
     signOut({ callbackUrl: "/login" });
@@ -129,29 +131,25 @@ export function AppWrapper({ children }) {
     user,
     status, // useful for checking if session is loading
     logout,
-    plan,
-    setPlan,
-    persona,
-    setPersona,
-    selectedTopic,
-    setSelectedTopic,
-    draft,
-    setDraft,
-    initialContent,
-    setInitialContent,
-    keepItems,
-    setKeepItems,
-    conceptCards,
-    setConceptCards,
-    assistHistory,
-    setAssistHistory,
-    appTheme,
-    toggleTheme,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
 export function useAppContent() {
-  return useContext(AppContext);
+  const context = useContext(AppContext);
+  const themeStore = useThemeStore();
+  const writingStore = useWritingStore();
+  const knowledgeStore = useKnowledgeStore();
+  const assistStore = useAssistStore();
+  const userStore = useUserStore();
+
+  return {
+    ...context,
+    ...themeStore,
+    ...writingStore,
+    ...knowledgeStore,
+    ...assistStore,
+    ...userStore,
+  };
 }
