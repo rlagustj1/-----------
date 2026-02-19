@@ -45,6 +45,7 @@ model User {
   reports       Report[]
   sessions      Session[]
   persona       String?   @db.Text
+  drafts        Draft[]
 }
 
 model Report {
@@ -63,29 +64,34 @@ model Report {
   @@index([userId])
 }
 
-// generateDraft() 결과를 저장하는 모델
+// Draft 모델: 리포트의 초안이거나, 독립된 '아이디어'로 존재 가능
 model Draft {
   id              String   @id @default(cuid())
-  reportId        String   @unique              // Report와 1:1
-  title           String                        // 보고서 주제/제목
+  userId          String                        // 작성자 (필수)
+  reportId        String?  @unique              // 연결된 리포트 (선택)
+  title           String                        // 주제/제목
+  subject         String   @default("기타")       // 과목분류
   difficulty      String   @default("중")       // 하/중/상
-  estimatedLength String?                       // 예상 분량 설명
-  evaluationPoints Json?                        // string[] — 평가 포인트 3개
-  tips            Json?                        // string[] — 작성 팁 2~3개
+  estimatedLength String?                       // 예상 분량
+  evaluationPoints Json?                        // 평가 포인트
+  tips            Json?                        // 작성 팁
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  report  Report            @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report  Report?            @relation(fields: [reportId], references: [id], onDelete: Cascade)
   outline DraftOutlineItem[]
+
+  @@index([userId])
+  @@index([reportId])
 }
 
-// Draft의 목차 항목 (outline 배열)
 model DraftOutlineItem {
   id      String @id @default(cuid())
   draftId String
-  order   Int                 // 목차 순서
-  heading String              // "h" 필드: "1. 서론: ..."
-  content String @db.Text     // "p" 필드: 섹션 가이드 내용
+  order   Int
+  heading String
+  content String @db.Text
 
   draft Draft @relation(fields: [draftId], references: [id], onDelete: Cascade)
 

@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
 import { createEmptyReport } from "@/app/onereport/_actions/report";
+import { createIdea } from "@/app/onereport/_actions/idea";
 import { getTopicRecommendations, generateDraft } from "@/lib/openai";
 import { SUBJECTS } from "@/lib/constants";
 
@@ -249,13 +250,35 @@ export default function ResearchPage() {
   };
 
   const handleConfirmDraft = async () => {
-    if (!user) return;
+    if (!user || !selectedForDraft) return;
     setDrafting(true);
 
-    // 1. AI 초안 생성
-    const draftResults = await generateDraft(selectedForDraft.title, persona);
+    let draftResults;
 
-    // 2. DB에 리포트 생성
+    // 1. 이미 데이터가 충분한 아이디어(Draft)인 경우 AI 호출 건너뜀
+    // (DB에서 불러온 아이디어는 outline이 객체 배열 형태임)
+    if (
+      selectedForDraft.difficulty &&
+      Array.isArray(selectedForDraft.outline) &&
+      selectedForDraft.outline.length > 0 &&
+      typeof selectedForDraft.outline[0] === "object"
+    ) {
+      console.log("Using existing draft data for:", selectedForDraft.title);
+      draftResults = {
+        ...selectedForDraft,
+        // createEmptyReport가 기대하는 {h, p} 형식으로 변환
+        outline: selectedForDraft.outline.map((item) => ({
+          h: item.heading || item.h,
+          p: item.content || item.p || "",
+        })),
+      };
+    } else {
+      // 2. 검색 결과에서 바로 생성하는 경우 (데이터가 부족하므로 AI 호출)
+      console.log("Generating new draft for:", selectedForDraft.title);
+      draftResults = await generateDraft(selectedForDraft.title, persona);
+    }
+
+    // 3. DB에 리포트 생성
     const { error, data: newReport } = await createEmptyReport(
       user.id || user.email,
       {
@@ -279,11 +302,32 @@ export default function ResearchPage() {
     setTopicToKeep(title);
   };
 
-  const handleConfirmKeep = () => {
-    setKeepItems((prev) => [
-      ...prev,
-      { subject: keepSubject, title: topicToKeep },
-    ]);
+  const handleConfirmKeep = async () => {
+    if (!user?.id || !topicToKeep) return;
+
+    // 1. 추천 목록에서 해당 주제의 상세 데이터 찾기
+    const topicData = topics.find((t) => t.title === topicToKeep);
+
+    if (topicData) {
+      // 2. DB에 저장
+      const { error, data: newIdea } = await createIdea(user.id, {
+        title: topicData.title,
+        subject: keepSubject,
+        difficulty: topicData.difficulty,
+        estimatedLength: topicData.estimatedLength,
+        evaluationPoints: topicData.evaluationPoints,
+        tips: topicData.tips,
+        outline: topicData.outline || [],
+      });
+
+      if (error) {
+        alert("아이디어 저장 실패: " + error);
+      } else if (newIdea) {
+        // 3. 로컬 상태 업데이트
+        setKeepItems([newIdea, ...keepItems]);
+      }
+    }
+
     setTopicToKeep(null);
   };
 
@@ -464,7 +508,7 @@ export default function ResearchPage() {
                             }}
                           >
                             {topic.outline.slice(0, 3).map((item, idx) => (
-                              <li key={idx}>{item}</li>
+                              <li key={idx}>{item.h || item}</li>
                             ))}
                           </ul>
                         </div>
@@ -553,10 +597,8 @@ export default function ResearchPage() {
             </h3>
             {keepItems.map((item, idx) => (
               <KeepItem
-                key={idx}
-                onClick={() =>
-                  handleTopicAction({ title: item.title, id: Date.now() })
-                }
+                key={item.id || idx}
+                onClick={() => handleTopicAction(item)}
               >
                 <span className="subject">{item.subject}</span>
                 {item.title}
