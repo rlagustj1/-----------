@@ -13,6 +13,7 @@ const GraphContainer = styled.div`
   position: relative;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   margin-top: 16px;
+  width: 100%;  
 `;
 
 export default function GraphingPage() {
