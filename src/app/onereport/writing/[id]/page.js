@@ -163,33 +163,6 @@ const EditorContainer = styled(Card)`
   }
 `;
 
-const ToggleContainer = styled.div`
-  position: relative;
-  width: 44px;
-  height: 24px;
-  background: ${(props) =>
-    props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.2)"};
-  border-radius: 99px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
-    background: white;
-    border-radius: 50%;
-    transform: ${(props) =>
-      props.$active ? "translateX(20px)" : "translateX(0)"};
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  }
-`;
-
 // Lexical Editor Dynamic Import
 const LexicalEditor = dynamic(
   () => import("@/components/editor/LexicalEditor"),
@@ -215,7 +188,7 @@ export default function WritingPage() {
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [realtimeSuggestions, setRealtimeSuggestions] = useState([]);
   const [isRealtimeLoading, setIsRealtimeLoading] = useState(false);
-  const [isInspectionOn, setIsInspectionOn] = useState(false);
+
   const editorRef = useRef(null);
   // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
   const hasLoaded = useRef(false);
@@ -266,7 +239,6 @@ export default function WritingPage() {
   const handleAnalyzeText = async () => {
     if (!content || !content.trim()) {
       alert("내용을 입력해주세요.");
-      setIsInspectionOn(false); // Reset toggle if empty
       return;
     }
 
@@ -277,19 +249,8 @@ export default function WritingPage() {
       setRealtimeSuggestions(list.slice(0, 3));
     } catch (e) {
       console.error("Realtime suggestions error:", e);
-      setIsInspectionOn(false); // Reset on error
     } finally {
       setIsRealtimeLoading(false);
-    }
-  };
-
-  const toggleInspection = () => {
-    if (isInspectionOn) {
-      setIsInspectionOn(false);
-      setRealtimeSuggestions([]);
-    } else {
-      setIsInspectionOn(true);
-      handleAnalyzeText();
     }
   };
 
@@ -412,6 +373,17 @@ export default function WritingPage() {
     }
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleSave]);
+
   const handleApplySuggestion = (item, idx) => {
     if (editorRef.current && editorRef.current.replaceText) {
       if (item.original_text && item.suggestion) {
@@ -472,28 +444,20 @@ export default function WritingPage() {
                     분석 중...
                   </span>
                 ) : (
-                  <div
+                  <ButtonOutline
+                    onClick={handleAnalyzeText}
                     style={{
+                      fontSize: "0.75rem",
+                      padding: "4px 10px",
+                      height: "auto",
+                      minHeight: "28px",
                       display: "flex",
                       alignItems: "center",
-                      gap: "8px",
                     }}
                   >
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        color: isInspectionOn
-                          ? "var(--primary-color)"
-                          : "var(--text-secondary)",
-                      }}
-                    >
-                      {isInspectionOn ? "ON" : "OFF"}
-                    </span>
-                    <ToggleContainer
-                      $active={isInspectionOn}
-                      onClick={toggleInspection}
-                    />
-                  </div>
+                    <Sparkles size={12} style={{ marginRight: 4 }} />
+                    분석하기
+                  </ButtonOutline>
                 )}
               </div>
 
@@ -505,7 +469,7 @@ export default function WritingPage() {
                     margin: 0,
                   }}
                 >
-                  스위치를 ON으로 켜면, AI가 첨삭 포인트를 분석해 드립니다.
+                  버튼을 누르면, AI가 첨삭 포인트를 분석해 드립니다.
                 </p>
               ) : (
                 <div

@@ -316,7 +316,7 @@ export default function AssignmentHelper() {
       messageCount: messages.filter((m) => m.role === "user").length,
     };
     setAssistHistory((prev) => [record, ...prev]);
-    alert("대화가 저장되었습니다!");
+    snackbar("대화가 저장되었습니다!");
   };
 
   const handleLoadHistory = (record) => {
