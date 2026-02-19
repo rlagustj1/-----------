@@ -276,10 +276,18 @@ export default function AiFeedbackPage() {
   };
 
   const handleLoadDoc = (doc) => {
-    // HTML을 마크다운으로 변환하여 토큰 및 구조 보존 최적화
-    const turndownService = new TurndownService();
-    const markdown = turndownService.turndown(doc.content || "");
-    setContent(markdown);
+    const rawContent = doc.content || "";
+    // 호환성 처리: 기존 데이터가 HTML인 경우에만 마크다운으로 변환
+    const isHtml = /<[a-z][\s\S]*>/i.test(rawContent);
+
+    if (isHtml) {
+      const turndownService = new TurndownService();
+      const markdown = turndownService.turndown(rawContent);
+      setContent(markdown);
+    } else {
+      // 이미 마크다운인 경우 그대로 사용
+      setContent(rawContent);
+    }
     setFeedbacks([]);
     setShowLoadModal(false);
   };

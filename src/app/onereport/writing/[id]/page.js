@@ -293,8 +293,10 @@ export default function WritingPage() {
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
-      editorRef.current.insertText(item.heading);
-      // TODO ## 제목, 콘텐츠까지 같이 넣자
+      // 마크다운 형식으로 삽입
+      const markdown = `## ${item.heading}\n\n${item.content}\n\n`;
+      // LexicalEditor의 insertText는 Selection이 있으면 그곳에, 없으면 끝에 삽입함
+      editorRef.current.insertText(markdown);
     }
   };
 
@@ -326,13 +328,28 @@ export default function WritingPage() {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+    // 간단한 마크다운 -> HTML 변환 (PDF용)
+    const renderMarkdownToHtml = (md) => {
+      return md
+        .replace(/^# (.*$)/gm, '<h1 style="font-size: 20pt; margin-top: 20px;">$1</h1>')
+        .replace(/^## (.*$)/gm, '<h2 style="font-size: 16pt; margin-top: 15px;">$1</h2>')
+        .replace(/^### (.*$)/gm, '<h3 style="font-size: 14pt; margin-top: 10px;">$1</h3>')
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>")
+        .replace(/^\- (.*$)/gm, "<li>$1</li>")
+        .replace(/\n\n/g, "</p><p>")
+        .replace(/\n/g, "<br>");
+    };
+
+    const htmlContent = renderMarkdownToHtml(sanitizedContent);
+
     // 제목과 내용 추가
     tempContainer.innerHTML = `
       <h1 style="font-size: 24px; margin-bottom: 30px; text-align: center; color: #111; word-break: break-word;">
         ${sanitizedTitle}
       </h1>
-      <div style="font-size: 11pt; line-height: 1.8; white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; text-align: justify;">
-        ${sanitizedContent}
+      <div style="font-size: 11pt; line-height: 1.8; word-break: break-word; overflow-wrap: break-word; text-align: justify;">
+        <p>${htmlContent}</p>
       </div>
     `;
 

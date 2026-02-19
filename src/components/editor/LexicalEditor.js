@@ -31,6 +31,10 @@ import { CodeNode, CodeHighlightNode } from "@lexical/code";
 import { TableNode, TableCellNode, TableRowNode } from "@lexical/table";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+import {
+  $convertFromMarkdownString,
+  $convertToMarkdownString,
+} from "@lexical/markdown";
 import { $getRoot, $insertNodes } from "lexical";
 
 import styled from "styled-components";
@@ -174,11 +178,21 @@ function InitialValuePlugin({ value }) {
   useEffect(() => {
     if (!hasInitialized.current && value) {
       editor.update(() => {
-        const parser = new DOMParser();
-        const dom = parser.parseFromString(value, "text/html");
-        const nodes = $generateNodesFromDOM(editor, dom);
-        $getRoot().clear();
-        $insertNodes(nodes);
+        // 호환성 처리: HTML인지 마크다운인지 감지
+        const isHtml = /<[a-z][\s\S]*>/i.test(value);
+
+        if (isHtml) {
+          // 기존 HTML 데이터 로딩
+          const parser = new DOMParser();
+          const dom = parser.parseFromString(value, "text/html");
+          const nodes = $generateNodesFromDOM(editor, dom);
+          $getRoot().clear();
+          $insertNodes(nodes);
+        } else {
+          // 마크다운 데이터 로딩
+          $getRoot().clear();
+          $convertFromMarkdownString(value, TRANSFORMERS);
+        }
       });
       hasInitialized.current = true;
     }
@@ -287,14 +301,11 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <OnChangePlugin
           onChange={(editorState, editor) => {
             editorState.read(() => {
-              const html = $generateHtmlFromNodes(editor);
-              // page-break 노드의 HTML을 제거하여 순수 콘텐츠만 전달
-              const cleanHtml = html.replace(
-                /<div data-lexical-page-break="true"[^>]*>.*?<\/div>/gs,
-                "",
-              );
-              if (onChange && cleanHtml !== value) {
-                onChange(cleanHtml);
+              // HTML 대신 마크다운으로 추출하여 저장 형식 통일
+              const markdown = $convertToMarkdownString(TRANSFORMERS);
+
+              if (onChange && markdown !== value) {
+                onChange(markdown);
               }
             });
           }}
