@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 
 /**
- * ID를 기반으로 단일 리포트 정보를 가져오는 서버 액션
+ * ID를 기반으로 단일 리포트(+ Draft, DraftOutlineItem 포함) 정보를 가져오는 서버 액션
  * @param {string} id - 리포트 ID
  */
 export async function getReportById(id) {
@@ -13,8 +13,13 @@ export async function getReportById(id) {
     }
 
     const report = await prisma.report.findUnique({
-      where: {
-        id: id,
+      where: { id },
+      include: {
+        draft: {
+          include: {
+            outline: { orderBy: { order: "asc" } },
+          },
+        },
       },
     });
 
@@ -30,13 +35,10 @@ export async function getReportById(id) {
 }
 
 /**
- * 새로운 빈 리포트를 생성하는 서버 액션
- * @param {string} userId - 사용자 ID
- */
-/**
  * 새 리포트를 생성하는 서버 액션
  * @param {string} userId - 사용자 ID
  * @param {object} initialData - 초기 데이터 (title, subject, draft 등, 선택 사항)
+ *   draft 구조: { title, difficulty, estimatedLength, evaluationPoints, tips, outline: [{h, p}] }
  */
 export async function createEmptyReport(userId, initialData = {}) {
   try {
@@ -46,14 +48,40 @@ export async function createEmptyReport(userId, initialData = {}) {
 
     const { title, subject, draft } = initialData;
 
+    // Report 생성 (draft 컬럼 없음 — 별도 Draft 모델 사용)
     const newReport = await prisma.report.create({
       data: {
-        userId: userId,
+        userId,
         title: title || "제목 없는 문서",
         content: "",
         subject: subject || "기타",
         date: new Date().toLocaleDateString(),
-        draft: draft || {},
+        // draft가 있으면 중첩 생성
+        ...(draft && {
+          draft: {
+            create: {
+              title: draft.title || title || "제목 없는 문서",
+              difficulty: draft.difficulty || "중",
+              estimatedLength: draft.estimatedLength || null,
+              evaluationPoints: draft.evaluationPoints || [],
+              tips: draft.tips || [],
+              outline: {
+                create: (draft.outline || []).map((item, idx) => ({
+                  order: idx,
+                  heading: item.h || "",
+                  content: item.p || "",
+                })),
+              },
+            },
+          },
+        }),
+      },
+      include: {
+        draft: {
+          include: {
+            outline: { orderBy: { order: "asc" } },
+          },
+        },
       },
     });
 
@@ -65,9 +93,10 @@ export async function createEmptyReport(userId, initialData = {}) {
 }
 
 /**
- * 리포트 내용을 업데이트하는 서버 액션
+ * 리포트 기본 정보(title, content, subject 등)를 업데이트하는 서버 액션
+ * draft 업데이트는 별도 upsertDraft 사용
  * @param {string} id - 리포트 ID
- * @param {object} updates - 업데이트할 필드들 (title, content, subject, draft 등)
+ * @param {object} updates - 업데이트할 필드들 (title, content, subject, date 등)
  */
 export async function updateReport(id, updates) {
   try {
@@ -75,15 +104,71 @@ export async function updateReport(id, updates) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
+    // draft 실수로 포함됐을 경우 제거 (별도 액션으로 처리)
+    const { draft: _draft, ...safeUpdates } = updates;
+
     const updatedReport = await prisma.report.update({
       where: { id },
-      data: updates,
+      data: safeUpdates,
     });
 
     return { error: null, data: updatedReport };
   } catch (error) {
     console.error("Error updating report:", error);
     return { error: "문서를 저장하는 중 오류가 발생했습니다.", data: null };
+  }
+}
+
+/**
+ * Draft를 생성하거나 업데이트하는 서버 액션 (upsert)
+ * @param {string} reportId - 연결할 Report ID
+ * @param {object} draftData - generateDraft() 반환 구조
+ */
+export async function upsertDraft(reportId, draftData) {
+  try {
+    if (!reportId) throw new Error("리포트 ID가 필요합니다.");
+    if (!draftData) throw new Error("드래프트 데이터가 필요합니다.");
+
+    const {
+      title,
+      difficulty = "중",
+      estimatedLength,
+      evaluationPoints = [],
+      tips = [],
+      outline = [],
+    } = draftData;
+
+    // 기존 draft 삭제 후 재생성 (outline 순서 유지를 위해)
+    const existing = await prisma.draft.findUnique({ where: { reportId } });
+    if (existing) {
+      await prisma.draft.delete({ where: { reportId } });
+    }
+
+    const draft = await prisma.draft.create({
+      data: {
+        reportId,
+        title: title || "제목 없는 문서",
+        difficulty,
+        estimatedLength: estimatedLength || null,
+        evaluationPoints,
+        tips,
+        outline: {
+          create: outline.map((item, idx) => ({
+            order: idx,
+            heading: item.h || "",
+            content: item.p || "",
+          })),
+        },
+      },
+      include: {
+        outline: { orderBy: { order: "asc" } },
+      },
+    });
+
+    return { error: null, data: draft };
+  } catch (error) {
+    console.error("Error upserting draft:", error);
+    return { error: "드래프트를 저장하는 중 오류가 발생했습니다.", data: null };
   }
 }
 
@@ -100,6 +185,9 @@ export async function getUserReports(userId) {
     const reports = await prisma.report.findMany({
       where: { userId },
       orderBy: { updatedAt: "desc" },
+      include: {
+        draft: { select: { title: true, difficulty: true } },
+      },
     });
 
     return { error: null, data: reports };
@@ -113,7 +201,7 @@ export async function getUserReports(userId) {
 }
 
 /**
- * 리포트를 삭제하는 서버 액션
+ * 리포트를 삭제하는 서버 액션 (연결된 Draft, DraftOutlineItem도 Cascade 삭제됨)
  * @param {string} id - 리포트 ID
  */
 export async function deleteReport(id) {
@@ -122,9 +210,7 @@ export async function deleteReport(id) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
-    await prisma.report.delete({
-      where: { id },
-    });
+    await prisma.report.delete({ where: { id } });
 
     return { error: null, success: true };
   } catch (error) {

@@ -19,6 +19,7 @@ import {
   getReportById,
   createEmptyReport,
   updateReport,
+  upsertDraft,
 } from "@/app/onereport/_actions/report";
 import { generateDraft, getRealtimeSuggestions } from "@/lib/openai";
 import html2canvas from "html2canvas";
@@ -183,7 +184,7 @@ const ToggleContainer = styled.div`
     background: white;
     border-radius: 50%;
     transform: ${(props) =>
-    props.$active ? "translateX(20px)" : "translateX(0)"};
+      props.$active ? "translateX(20px)" : "translateX(0)"};
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   }
@@ -250,6 +251,7 @@ export default function WritingPage() {
         setReport(data);
         setTitle(data.title || "");
         setContent(data.content || "");
+        // draft가 null인 경우(새 빈 문서)도 정상 처리
         setDraftState(data.draft || null);
       }
       setIsLoadingReport(false);
@@ -292,34 +294,46 @@ export default function WritingPage() {
   };
 
   const handleRegenerateDraft = async () => {
-    if (!title) return;
+    if (!title || !id) return;
     setIsRegenerating(true);
-    const newDraft = await generateDraft(title, persona);
-    setDraftState(newDraft);
-    setIsRegenerating(false);
+    try {
+      // 1. AI로 새 초안 생성
+      const newDraft = await generateDraft(title, persona);
+      // 2. DB에 저장 (draft가 없던 새 문서도 처음 생성됨)
+      const { error, data } = await upsertDraft(id, newDraft);
+      if (data) {
+        setDraftState(data); // DB 저장 후 로컬 상태 갱신
+      } else {
+        console.error("Draft 저장 실패:", error);
+        setDraftState(newDraft); // 저장 실패해도 로컬에는 반영
+      }
+    } catch (e) {
+      console.error("Draft 재생성 오류:", e);
+    } finally {
+      setIsRegenerating(false);
+    }
   };
 
   const handleSave = async () => {
-    const updates = {
+    // draft는 updateReport 대신 upsertDraft로 별도 관리
+    // (draft가 없는 새 문서는 draft 없이 저장)
+    const { error } = await updateReport(id, {
       title: title || "제목 없는 문서",
       content: content,
-      draft: draft,
       date: new Date().toLocaleDateString(),
-    };
-
-    const { error } = await updateReport(id, updates);
+    });
 
     if (error) {
       alert(error);
     } else {
       alert("문서가 저장되었습니다!");
-      router.push("/onereport/history");
     }
   };
 
-  const handleApplyGuide = (text) => {
+  const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
-      editorRef.current.insertText(text);
+      editorRef.current.insertText(item.heading);
+      // TODO ## 제목, 콘텐츠까지 같이 넣자
     }
   };
 
@@ -705,9 +719,9 @@ export default function WritingPage() {
 
             <div style={{ flex: 1 }}>
               {draft.outline.map((item, idx) => (
-                <GuideItem key={idx} onClick={() => handleApplyGuide(item.p)}>
-                  <h4>{item.h}</h4>
-                  <p>{item.p}</p>
+                <GuideItem key={idx} onClick={() => handleApplyGuide(item)}>
+                  <h4>{item.heading}</h4>
+                  <p>{item.content}</p>
                   <div className="apply-overlay">
                     <Check size={12} />
                     적용하기
