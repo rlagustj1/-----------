@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { UserCog, Save, Sparkles, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
+import { updateUserPersona } from "@/app/onereport/_actions/user";
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 import { Card } from "@/components/common/Card";
@@ -133,12 +134,21 @@ export default function PersonaPage() {
 
   if (status === "loading" || !user) return null;
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (!user?.id) return;
+
+    // 1. AppContext State 업데이트 (즉시 반영)
     setPersona(currentInput);
-    // Persist to localStorage manually since AppContext might not persist persona individually yet or to stay safe
-    localStorage.setItem("userPersona", currentInput);
-    alert("AI 페르소나가 설정되었습니다!");
-    router.push("/");
+
+    // 2. DB 저장
+    const { error } = await updateUserPersona(user.id, currentInput);
+
+    if (error) {
+      alert("저장 중 오류가 발생했습니다: " + error);
+    } else {
+      alert("AI 페르소나가 설정되었습니다!");
+      router.push("/");
+    }
   };
 
   return (

@@ -114,11 +114,11 @@ const FeedbackItem = styled(Card)`
   font-size: 0.85rem;
   border-left: 4px solid
     ${(props) =>
-    props.$type === "improve"
-      ? "var(--primary-color)"
-      : props.$type === "logic"
-        ? "var(--secondary-color)"
-        : "#ff6464"};
+      props.$type === "improve"
+        ? "var(--primary-color)"
+        : props.$type === "logic"
+          ? "var(--secondary-color)"
+          : "#ff6464"};
   cursor: pointer;
   transition: all 0.2s;
 
@@ -247,9 +247,7 @@ export default function AiFeedbackPage() {
   const [showLoadModal, setShowLoadModal] = useState(false);
   const [feedbacks, setFeedbacks] = useState([]);
   const [docHistory, setDocHistory] = useState([]);
-  const [content, setContent] = useState(
-    '최근 인공지능 기술의 급격한 발전으로 인한 창작 생태계의 변화가 두드러지고 있다.\n\n현행법상 저작물의 정의인 "인간의 사상 또는 감정을 표현한 창작물" 조항에 따르면 AI의 단독 창작물은 보호받기 어렵다.\n\n이에 따른 각 국가 및 기술의대응 전략은 상이하게 나타난다...',
-  );
+  const [content, setContent] = useState("");
 
   React.useEffect(() => {
     if (status === "unauthenticated") {
