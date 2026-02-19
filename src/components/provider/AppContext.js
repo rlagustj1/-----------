@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
+import { getUserPersona } from "@/app/onereport/_actions/user";
 
 const AppContext = createContext();
 
@@ -32,6 +33,17 @@ export function AppWrapper({ children }) {
     }
   }, [session, status]);
 
+  // Load persona from DB
+  useEffect(() => {
+    async function initPersona() {
+      if (user?.id) {
+        const { data } = await getUserPersona(user.id);
+        if (data) setPersona(data);
+      }
+    }
+    initPersona();
+  }, [user?.id]);
+
   useEffect(() => {
     const savedKeep = localStorage.getItem("keepItems");
     try {
@@ -55,8 +67,8 @@ export function AppWrapper({ children }) {
       console.error("Failed to parse saved topic:", e);
     }
 
-    const savedPersona = localStorage.getItem("userPersona");
-    if (savedPersona) setPersona(savedPersona);
+    // const savedPersona = localStorage.getItem("userPersona");
+    // if (savedPersona) setPersona(savedPersona);
 
     const savedConcepts = localStorage.getItem("conceptCards");
     try {

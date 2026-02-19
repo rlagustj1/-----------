@@ -509,7 +509,7 @@ export default function ResearchPage() {
                           const keyword =
                             topic.tags?.[0] || topic.title.split(" ")[0];
                           router.push(
-                            `/concept?q=${encodeURIComponent(keyword)}`,
+                            `/oneconcept?q=${encodeURIComponent(keyword)}`,
                           );
                         }}
                         onMouseEnter={(e) => {
