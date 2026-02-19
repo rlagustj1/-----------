@@ -42,9 +42,8 @@ model User {
   emailVerified DateTime?
   image         String?
   accounts      Account[]
-  Report        Report[]
-  sessions      Session[]
   reports       Report[]
+  sessions      Session[]
 }
 
 model Report {
@@ -54,7 +53,7 @@ model Report {
   content   String   @db.LongText
   subject   String   @default("기타")
   date      String
-  draft     Json?    // AI 드래프트 정보 (outline, difficulty, tips 등)를 JSON 형태로 저장
+  draft     Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -67,19 +66,4 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
-}
-
-model Report {
-  id        String   @id
-  userId    String
-  title     String
-  content   String   @db.LongText
-  subject   String   @default("기타")
-  date      String
-  draft     String?  @db.LongText
-  createdAt DateTime @default(now())
-  updatedAt DateTime
-  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId], map: "Report_userId_fkey")
 }

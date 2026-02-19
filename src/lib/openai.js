@@ -1,6 +1,5 @@
 "use server";
 
-
 const MODEL = "gpt-4o-mini";
 import OpenAI from "openai";
 
@@ -8,67 +7,115 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-const extractJSON = (text) => {
-  try {
-    const firstOpenBrace = text.indexOf("{");
-    const firstOpenBracket = text.indexOf("[");
-
-    let startIndex = -1;
-    let endIndex = -1;
-
-    if (
-      firstOpenBrace !== -1 &&
-      (firstOpenBracket === -1 || firstOpenBrace < firstOpenBracket)
-    ) {
-      startIndex = firstOpenBrace;
-      endIndex = text.lastIndexOf("}") + 1;
-    } else if (firstOpenBracket !== -1) {
-      startIndex = firstOpenBracket;
-      endIndex = text.lastIndexOf("]") + 1;
-    }
-
-    if (startIndex !== -1 && endIndex !== -1) {
-      return JSON.parse(text.substring(startIndex, endIndex));
-    }
-
-    return JSON.parse(text);
-  } catch (e) {
-    console.error("JSON Parse Error. Raw text:", text);
-    throw new Error("AI 응답을 해석하는 데 실패했습니다.");
-  }
-};
-
-// --- MOCK DATA GENERATORS ---
-// getTopicRecommendations 의 "구조화된 출력" 형태와 최대한 비슷하게 맞춘 목업 데이터
-const getMockTopics = (query) => [];
-
-const getMockDraft = (topic) => ({});
-
-const getMockFeedback = () => [];
-
-// 실시간 첨삭용 목업 데이터
-const getMockRealtimeSuggestions = () => [];
-
-// --- OPENAI CALLER (SERVER ACTION DIRECT CALL) ---
-const callAI = async (prompt) => {
+// --- OPENAI CALLER (Unified) ---
+const callAI = async (prompt, jsonMode = false, model = MODEL) => {
   try {
     const response = await openai.chat.completions.create({
-      model: MODEL,
+      model: model,
       messages: [
-        { role: "system", content: "You are a helpful assistant for report writing." },
+        {
+          role: "system",
+          content: jsonMode
+            ? "You are a helpful assistant. You must respond with valid JSON."
+            : "You are a helpful assistant for report writing.",
+        },
         { role: "user", content: prompt },
       ],
-      response_format: { type: "text" },
+      response_format: jsonMode ? { type: "json_object" } : { type: "text" },
     });
 
-    return response.choices[0].message.content;
+    const content = response.choices[0].message.content;
+
+    if (jsonMode) {
+      return JSON.parse(content);
+    }
+    return content;
   } catch (error) {
     console.error("OpenAI API Error:", error);
     throw new Error(error.message || "OpenAI API Error");
   }
 };
 
-// --- MAIN FUNCTIONS WITH FALLBACK ---
+// --- ONEASSIST FUNCTIONS (Unified) ---
+
+export const analyzeFileContent = async (fileContent, fileName, mode) => {
+  let systemPrompt = `당신은 학생의 수행평가를 돕는 친절한 AI 조교입니다. 
+사용자가 업로드한 파일을 기반으로 질문에 답변하고, 관련 내용을 설명해주세요.
+답변은 한국어로 작성하고, 필요하다면 수식을 LaTeX로 표현하세요.
+파일 내용을 꼼꼼히 분석하여 학생이 이해할 수 있도록 설명해주세요.`;
+
+  let userPrompt = "";
+  let jsonMode = false;
+
+  // --- MODE: SUMMARY (Structured Output) ---
+  if (mode === "summary") {
+    systemPrompt = `당신은 학술 논문 및 보고서 요약 전문가입니다.
+사용자가 업로드한 PDF 문서의 내용을 심층적으로 분석하여 구조화된 요약본을 제공해야 합니다.
+모든 내용은 한국어로 작성하고, 필요하다면 수식을 LaTeX 포맷($...$)으로 사용하세요.
+
+결과는 반드시 아래 JSON 형식으로만 응답해줘.
+
+{
+  "title": "논문의 제목",
+  "summary": "핵심 요약 (3줄 이내)",
+  "key_contents": {
+    "purpose": { "summary": "요약", "detail": "상세" },
+    "method": { "summary": "요약", "detail": "상세" },
+    "result": { "summary": "요약", "detail": "상세" },
+    "conclusion": { "summary": "요약", "detail": "상세" }
+  },
+  "keywords": ["키워드1", "키워드2", "키워드3", "키워드4", "키워드5"],
+  "application_point": "수행평가 활용 포인트"
+}`;
+
+    const truncated = fileContent.length > 50000 ? fileContent.substring(0, 50000) + "\n...(이하 생략)" : fileContent;
+    userPrompt = `다음 논문/파일 내용을 분석하여 요약해주세요:\n\n---\n${truncated}\n---`;
+    jsonMode = true;
+
+  } else {
+    // --- MODE: DEFAULT (Assignment Helper) ---
+    const truncated = fileContent.length > 30000 ? fileContent.substring(0, 30000) + "\n...(이하 생략)" : fileContent;
+    userPrompt = `다음은 학생이 업로드한 파일(${fileName})의 내용입니다:\n\n---\n${truncated}\n---\n\n이 파일의 내용을 분석해주세요. 핵심 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.`;
+  }
+
+  // Use callAI but we need to handle system prompt differently?
+  // Actually callAI supports simple prompt. For custom system prompt we might need to expose openai client or modify callAI.
+  // Let's reuse callAI logic here directly or extend callAI.
+  // Extending callAI is better.
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-2024-08-06", // Use specific model regarding original code
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ],
+      response_format: jsonMode ? { type: "json_object" } : { type: "text" }
+    });
+
+    const content = response.choices[0].message.content;
+    return jsonMode ? JSON.parse(content) : content;
+
+  } catch (error) {
+    console.error("Analyze Error:", error);
+    throw new Error(error.message || "분석 실패");
+  }
+};
+
+export const chatWithAI = async (messages) => {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages,
+    });
+    return response.choices[0].message.content;
+  } catch (error) {
+    console.error("Chat Error:", error);
+    throw new Error(error.message || "채팅 실패");
+  }
+};
+
+// --- MAIN FUNCTIONS ---
 
 export const getTopicRecommendations = async (query, persona) => {
   console.log(
@@ -76,7 +123,7 @@ export const getTopicRecommendations = async (query, persona) => {
     query,
     "with persona:",
     persona,
-    "using OpenAI (gpt-4o-mini)",
+    "using OpenAI (gpt-4o-mini)"
   );
   const prompt = `
     사용자 페르소나: ${persona}
@@ -85,28 +132,30 @@ export const getTopicRecommendations = async (query, persona) => {
     위 정보를 바탕으로 고등학생 수준에 적합하고 흥미로운 보고서 주제 3가지를 추천해줘.
     각 주제는 "보고서에 바로 쓸 수 있을 정도로" 구조화된 정보를 포함해야 한다.
 
-    결과는 반드시 아래의 JSON 형식으로만 응답해줘. 다른 텍스트는 포함하지 마.
+    결과는 반드시 아래의 JSON 형식(topics 배열)으로만 응답해줘.
     
-    [
-      {
-        "id": 1,
-        "title": "주제 제목",
-        "description": "주제에 대한 간단한 설명 (2문장 이내)",
-        "tags": ["태그1", "태그2"],
-        "subject": "국어/영어/수학/사회/역사/과학/기타 중 하나를 고르기",
-        "reason": "이 주제가 왜 이 페르소나(학생)에게 적합한지 한 문단 이내로 설명",
-        "difficulty": "하/중/상 중 하나",
-        "outline": [
-          "1번 소제목 또는 탐구 방향",
-          "2번 소제목 또는 탐구 방향",
-          "3번 소제목 또는 탐구 방향"
-        ]
-      }
-    ]
+    {
+      "topics": [
+        {
+          "id": 1,
+          "title": "주제 제목",
+          "description": "주제에 대한 간단한 설명 (2문장 이내)",
+          "tags": ["태그1", "태그2"],
+          "subject": "국어/영어/수학/사회/역사/과학/기타 중 하나를 고르기",
+          "reason": "이 주제가 왜 이 페르소나(학생)에게 적합한지 한 문단 이내로 설명",
+          "difficulty": "하/중/상 중 하나",
+          "outline": [
+            "1번 소제목 또는 탐구 방향",
+            "2번 소제목 또는 탐구 방향",
+            "3번 소제목 또는 탐구 방향"
+          ]
+        }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.topics || [];
 };
 
 export const generateDraft = async (topic, persona) => {
@@ -142,8 +191,7 @@ export const generateDraft = async (topic, persona) => {
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };
 
 export const getFeedback = async (content, persona) => {
@@ -152,19 +200,21 @@ export const getFeedback = async (content, persona) => {
     사용자 페르소나: ${persona}
     
     이 글에 대해 논리, 맞춤법, 표현 개선안을 분석해서 피드백을 줘.
-    결과는 반드시 아래의 JSON 형식으로만 응답해줘.
+    결과는 반드시 아래의 JSON 형식(feedbacks 배열)으로만 응답해줘.
     
-    [
-      {
-        "type": "improve | logic | grammar",
-        "text": "문제의 원문 부분",
-        "suggestion": "AI의 수정 제안"
-      }
-    ]
+    {
+      "feedbacks": [
+        {
+          "type": "improve | logic | grammar",
+          "text": "문제의 원문 부분",
+          "suggestion": "AI의 수정 제안"
+        }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.feedbacks || [];
 };
 
 // 실시간 첨삭용 함수
@@ -196,35 +246,24 @@ export const getRealtimeSuggestions = async (content, persona) => {
     - reason: 왜 이렇게 바꾸면 좋은지, 간단한 이유
     - severity: "low" | "medium" | "high" (우선순위)
 
-    응답은 반드시 아래 JSON 형식의 배열로만 반환하세요. 다른 설명 문장은 절대 포함하지 마세요.
-
-    [
-      {
-        "type": "grammar",
-        "original_text": "원래 문장",
-        "suggestion": "수정 제안 문장",
-        "reason": "수정 이유를 한두 문장으로",
-        "severity": "low"
-      }
-    ]
+    응답은 반드시 아래 JSON 형식(suggestions 배열)으로만 반환하세요.
+    
+    {
+      "suggestions": [
+        {
+          "type": "grammar",
+          "original_text": "원래 문장",
+          "suggestion": "수정 제안 문장",
+          "reason": "수정 이유를 한두 문장으로",
+          "severity": "low"
+        }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.suggestions || [];
 };
-
-// 단어 업그레이드 추천용 목업 데이터
-const getMockWordUpgrades = (word) => [
-  {
-    word: "비약적인 발전",
-    reason: "학술 보고서에 자주 쓰이는 격식 있는 표현입니다.",
-  },
-  {
-    word: "혁신적인 진보",
-    reason: "기술·사회 분야에서 권위 있는 어감을 줍니다.",
-  },
-  { word: "획기적인 성장", reason: "성과를 강조할 때 적합한 고급 표현입니다." },
-];
 
 // 선택된 텍스트를 고급 표현으로 변환 추천
 export const getWordUpgradeSuggestions = async (selectedText) => {
@@ -240,33 +279,22 @@ export const getWordUpgradeSuggestions = async (selectedText) => {
     - 보고서/논문에 적합한 어휘를 사용해주세요.
     - 각 추천에 왜 이 표현이 더 좋은지 한 문장으로 간단히 설명해주세요.
 
-    반드시 아래 JSON 형식으로만 응답하세요. 다른 설명은 포함하지 마세요.
-
-    [
-      { "word": "추천 표현", "reason": "이유를 한 문장으로" },
-      { "word": "추천 표현 2", "reason": "이유를 한 문장으로" },
-      { "word": "추천 표현 3", "reason": "이유를 한 문장으로" }
-    ]
+    반드시 아래 JSON 형식(suggestions 배열)으로만 응답하세요.
+    
+    {
+      "suggestions": [
+        { "word": "추천 표현", "reason": "이유를 한 문장으로" },
+        { "word": "추천 표현 2", "reason": "이유를 한 문장으로" },
+        { "word": "추천 표현 3", "reason": "이유를 한 문장으로" }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.suggestions || [];
 };
 
 // --- CONCEPT EXPLANATION (OneConcept) ---
-
-const getMockConceptExplanation = (concept, subject) => ({
-  summary: `${concept}은(는) ${subject} 분야의 핵심 개념으로, 학문적으로 매우 중요한 주제입니다. 이 개념을 이해하면 관련 현상들을 체계적으로 분석하고 설명할 수 있습니다. 기본 원리부터 응용까지 단계적으로 학습하면 깊은 이해에 도달할 수 있습니다.`,
-  keywords: [concept, `${subject}`, "핵심 원리", "분석 방법", "응용"],
-  steps: [
-    `${concept}의 기본 정의와 배경을 이해합니다.`,
-    `핵심 원리와 메커니즘을 파악합니다.`,
-    `구체적인 사례와 예시를 통해 개념을 적용해봅니다.`,
-    `관련 개념들과의 연결고리를 찾아 통합적으로 이해합니다.`,
-  ],
-  example: `일상생활에서 ${concept}의 원리를 찾아볼 수 있습니다. 예를 들어, 우리 주변의 다양한 현상들이 이 개념과 밀접하게 연관되어 있으며, 이를 이해하면 세상을 보는 시각이 넓어집니다.`,
-  relatedConcepts: ["에너지 보존", "시스템 분석", "과학적 방법론"],
-});
 
 export const getConceptExplanation = async (concept, subject) => {
   const prompt = `
@@ -283,8 +311,8 @@ export const getConceptExplanation = async (concept, subject) => {
     4. example: 실생활에서 이 개념이 어떻게 적용되는지 구체적인 예시 1가지 (3~4문장)
     5. relatedConcepts: 이 개념과 연관된 다른 중요 개념 3~4개 (배열, 개념명만)
 
-    반드시 아래 JSON 형식으로만 응답하세요. 다른 설명은 포함하지 마세요.
-
+    반드시 아래 JSON 형식으로만 응답하세요.
+    
     {
       "summary": "핵심 설명...",
       "keywords": ["키워드1", "키워드2", "키워드3", "키워드4", "키워드5"],
@@ -299,8 +327,7 @@ export const getConceptExplanation = async (concept, subject) => {
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -333,8 +360,7 @@ export const getConceptPreview = async (concept, subject) => {
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };
 
 // --- 3.3 Structure Analysis ---
@@ -355,7 +381,7 @@ export const getStructureAnalysis = async (concept, subject) => {
 
     4~6개의 구조 요소를 생성하세요.
 
-    반드시 아래 JSON 형식으로만 응답하세요.
+    반드시 아래 JSON 형식(components 배열을 포함한 객체)으로만 응답하세요.
 
     {
       "components": [
@@ -364,8 +390,7 @@ export const getStructureAnalysis = async (concept, subject) => {
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };
 
 // --- 3.4 Component-based Q&A (구조 요소별 질의응답) ---
@@ -392,20 +417,22 @@ ${compList}
 
     또한 각 질문에 사고를 도울 힌트 1줄을 포함하세요.
 
-    반드시 아래 JSON 형식으로만 응답하세요.
+    반드시 아래 JSON 형식(questions 배열을 포함한 객체)으로만 응답하세요.
 
-    [
-      {
-        "component_id": "c1",
-        "component_name": "요소 이름",
-        "question": "이 요소에 대한 질문",
-        "hint": "힌트 1줄"
-      }
-    ]
+    {
+      "questions": [
+        {
+          "component_id": "c1",
+          "component_name": "요소 이름",
+          "question": "이 요소에 대한 질문",
+          "hint": "힌트 1줄"
+        }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.questions || [];
 };
 
 // --- 3.4 Concept Q&A Chatbot ---
@@ -415,7 +442,7 @@ export const conceptChat = async (
   components,
   chatHistory,
   userMessage,
-  subject,
+  subject
 ) => {
   const subjectCtx = subject
     ? `\n    분야: ${subject} (반드시 이 분야의 맥락에서만 설명하세요)`
@@ -460,8 +487,7 @@ ${history || "(첫 대화)"}
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };
 
 // --- 3.5 AI Connection Recommendation ---
@@ -477,15 +503,17 @@ export const getRelatedConcepts = async (concept, subject) => {
     각 관계에 대해 다음 유형 중 하나를 지정하고, 그 이유를 1문장으로 설명하세요.
     유형: "inclusion"(포함), "cause"(인과), "application"(적용), "similarity"(유사), "contrast"(대조)
 
-    반드시 아래 JSON 배열 형식으로만 응답하세요.
+    반드시 아래 JSON 형식(relations 배열을 포함한 객체)으로만 응답하세요.
 
-    [
-      { "target": "관련 개념 이름", "type": "inclusion|cause|application|similarity|contrast", "reason": "관계에 대한 간단한 설명" }
-    ]
+    {
+      "relations": [
+        { "target": "관련 개념 이름", "type": "inclusion|cause|application|similarity|contrast", "reason": "관계에 대한 간단한 설명" }
+      ]
+    }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  const result = await callAI(prompt, true);
+  return result.relations || [];
 };
 
 // --- 3.6 Self Explanation Evaluation ---
@@ -524,6 +552,5 @@ export const evaluateSelfExplanation = async (concept, explanation, mode) => {
     }
   `;
 
-  const text = await callAI(prompt);
-  return extractJSON(text);
+  return await callAI(prompt, true);
 };

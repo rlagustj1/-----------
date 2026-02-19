@@ -20,7 +20,7 @@ import {
   createEmptyReport,
   updateReport,
 } from "@/app/onereport/_actions/report";
-import { generateDraft, getRealtimeSuggestions } from "@/lib/gemini";
+import { generateDraft, getRealtimeSuggestions } from "@/lib/openai";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
@@ -183,7 +183,7 @@ const ToggleContainer = styled.div`
     background: white;
     border-radius: 50%;
     transform: ${(props) =>
-      props.$active ? "translateX(20px)" : "translateX(0)"};
+    props.$active ? "translateX(20px)" : "translateX(0)"};
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   }
