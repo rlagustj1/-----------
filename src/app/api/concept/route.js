@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY?.trim(),
+  apiKey: process.env.OPENAI_API_KEY?.trim(),
 });
 
 // Phase 1: AI Curation & Resource Setup
@@ -117,98 +117,109 @@ You MUST respond in valid JSON:
 Respond ONLY with JSON, no markdown fences.`;
 
 export async function POST(req) {
-    try {
-        const { phase, messages, concept, explanation, nodeConcept, pastConcepts } = await req.json();
-        const apiKey = process.env.OPENAI_API_KEY?.trim();
+  try {
+    const { phase, messages, concept, explanation, nodeConcept, pastConcepts } =
+      await req.json();
+    const apiKey = process.env.OPENAI_API_KEY?.trim();
 
-        if (!apiKey) {
-            return NextResponse.json(
-                { error: "OpenAI API Key가 설정되지 않았습니다." },
-                { status: 500 }
-            );
-        }
-
-        let systemPrompt = "";
-        let userMessages = [];
-
-        switch (phase) {
-            case "curate":
-                systemPrompt = CURATION_SYSTEM;
-                userMessages = [{ role: "user", content: `Generate a learning roadmap for: "${concept}"` }];
-                break;
-
-            case "socratic":
-                systemPrompt = SOCRATIC_SYSTEM;
-                userMessages = messages || [];
-                break;
-
-            case "structure":
-                systemPrompt = STRUCTURE_SYSTEM;
-                userMessages = [{
-                    role: "user",
-                    content: `Analyze this conversation and generate a knowledge graph:\n\n${messages.map(m => `${m.role}: ${m.content}`).join('\n')}`
-                }];
-                break;
-
-            case "feynman":
-                systemPrompt = FEYNMAN_SYSTEM;
-                userMessages = [{
-                    role: "user",
-                    content: `Concept: "${nodeConcept}"\n\nUser's explanation:\n${explanation}`
-                }];
-                break;
-
-            case "link":
-                systemPrompt = LINKING_SYSTEM;
-                userMessages = [{
-                    role: "user",
-                    content: `Current concept: "${concept}"\n\nPreviously learned concepts:\n${pastConcepts.map(c => `- ${c.name}: ${c.summary}`).join('\n')}`
-                }];
-                break;
-
-            default:
-                return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
-        }
-
-        const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-                { role: "system", content: systemPrompt },
-                ...userMessages,
-            ],
-            temperature: phase === "socratic" ? 0.8 : 0.4,
-            max_tokens: phase === "curate" || phase === "structure" ? 3000 : 2000,
-        });
-
-        const content = response.choices[0].message.content;
-
-        // For JSON phases, parse and validate
-        if (["curate", "structure", "feynman", "link"].includes(phase)) {
-            try {
-                // Clean up potential markdown fences
-                const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                const parsed = JSON.parse(cleaned);
-                return NextResponse.json({ data: parsed });
-            } catch (parseError) {
-                console.error("JSON Parse Error:", parseError.message);
-                return NextResponse.json({
-                    data: content,
-                    parseError: true
-                });
-            }
-        }
-
-        // For socratic chat, return as text
-        return NextResponse.json({
-            response: content,
-            role: "assistant"
-        });
-
-    } catch (error) {
-        console.error("Concept API Error:", error);
-        return NextResponse.json(
-            { error: error.message || "Internal Server Error" },
-            { status: 500 }
-        );
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "OpenAI API Key가 설정되지 않았습니다." },
+        { status: 500 },
+      );
     }
+
+    let systemPrompt = "";
+    let userMessages = [];
+
+    switch (phase) {
+      case "curate":
+        systemPrompt = CURATION_SYSTEM;
+        userMessages = [
+          {
+            role: "user",
+            content: `Generate a learning roadmap for: "${concept}"`,
+          },
+        ];
+        break;
+
+      case "socratic":
+        systemPrompt = SOCRATIC_SYSTEM;
+        userMessages = messages || [];
+        break;
+
+      case "structure":
+        systemPrompt = STRUCTURE_SYSTEM;
+        userMessages = [
+          {
+            role: "user",
+            content: `Analyze this conversation and generate a knowledge graph:\n\n${messages.map((m) => `${m.role}: ${m.content}`).join("\n")}`,
+          },
+        ];
+        break;
+
+      case "feynman":
+        systemPrompt = FEYNMAN_SYSTEM;
+        userMessages = [
+          {
+            role: "user",
+            content: `Concept: "${nodeConcept}"\n\nUser's explanation:\n${explanation}`,
+          },
+        ];
+        break;
+
+      case "link":
+        systemPrompt = LINKING_SYSTEM;
+        userMessages = [
+          {
+            role: "user",
+            content: `Current concept: "${concept}"\n\nPreviously learned concepts:\n${pastConcepts.map((c) => `- ${c.name}: ${c.summary}`).join("\n")}`,
+          },
+        ];
+        break;
+
+      default:
+        return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
+    }
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "system", content: systemPrompt }, ...userMessages],
+      temperature: phase === "socratic" ? 0.8 : 0.4,
+      max_tokens: phase === "curate" || phase === "structure" ? 3000 : 2000,
+    });
+
+    const content = response.choices[0].message.content;
+
+    // For JSON phases, parse and validate
+    if (["curate", "structure", "feynman", "link"].includes(phase)) {
+      try {
+        // Clean up potential markdown fences
+        const cleaned = content
+          .replace(/```json\n?/g, "")
+          .replace(/```\n?/g, "")
+          .trim();
+        const parsed = JSON.parse(cleaned);
+        return NextResponse.json({ data: parsed });
+      } catch (parseError) {
+        console.error("JSON Parse Error:", parseError.message);
+        return NextResponse.json({
+          data: content,
+          parseError: true,
+        });
+      }
+    }
+
+    // For socratic chat, return as text
+    return NextResponse.json({
+      response: content,
+      role: "assistant",
+    });
+  } catch (error) {
+    console.error("Concept API Error:", error);
+    return NextResponse.json(
+      { error: error.message || "Internal Server Error" },
+      { status: 500 },
+    );
+  }
 }

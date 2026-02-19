@@ -2,29 +2,28 @@
 
 import { createGlobalStyle } from "styled-components";
 
-const GlobalStyle = createGlobalStyle`
-  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@dist/web/static/pretendard.css');
+const styled = { createGlobalStyle };
 
+const GlobalStyle = styled.createGlobalStyle`
   :root {
-    --bg-color: ${(props) => props.theme.colors.bg};
-    --surface-color: ${(props) => props.theme.colors.surface};
-    --surface-border: ${(props) => props.theme.colors.surfaceBorder};
-    --primary-color: ${(props) => props.theme.colors.primary};
-    --secondary-color: ${(props) => props.theme.colors.secondary};
-    --accent-color: ${(props) => props.theme.colors.accent};
-    --text-primary: ${(props) => props.theme.colors.textPrimary};
-    --text-secondary: ${(props) => props.theme.colors.textSecondary};
-    --glass-blur: blur(12px);
-    --box-shadow: ${(props) => props.theme.colors.shadow};
+    font-family:
+      "Pretendard Variable",
+      Pretendard,
+      -apple-system,
+      BlinkMacSystemFont,
+      system-ui,
+      Roboto,
+      "Helvetica Neue",
+      "Segoe UI",
+      "Apple SD Gothic Neo",
+      "Noto Sans KR",
+      "Malgun Gothic",
+      "Apple Color Emoji",
+      "Segoe UI Emoji",
+      "Segoe UI Symbol",
+      sans-serif;
 
-    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 
-    "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
-    line-height: 1.5;
-    font-weight: 400;
-
-    color-scheme: ${(props) => (props.theme.colors.textPrimary === "#ffffff" ? "dark" : "light")};
-    color: var(--text-primary);
-    background-color: var(--bg-color);
+    color-scheme: ${({ $theme }) => $theme || "light"};
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -37,29 +36,40 @@ const GlobalStyle = createGlobalStyle`
     margin: 0;
     padding: 0;
     letter-spacing: -0.02em;
+    font-weight: 400;
+
+    &:not(mdui-icon) {
+      line-height: 1.4;
+    }
   }
 
   body {
     min-height: 100vh;
-    background: ${(props) => props.theme.colors.bgGradient};
+    background: rgb(var(--mdui-color-surface));
     background-attachment: fixed;
     overflow-x: hidden;
-    color: var(--text-primary);
-    transition: background 0.3s ease, color 0.3s ease;
+    color: rgb(var(--mdui-color-on-surface));
   }
 
   button {
     cursor: pointer;
-    transition: 0.3s;
     font-family: inherit;
   }
 
   h1,
   h2,
-  h3, h4, h5, h6 {
+  h3,
+  h4,
+  h5,
+  h6 {
     font-size: inherit;
     font-weight: inherit;
     color: inherit;
+  }
+
+  a {
+    text-decoration: none;
+    color: currentColor;
   }
 
   ::-webkit-scrollbar {
@@ -71,12 +81,12 @@ const GlobalStyle = createGlobalStyle`
   }
 
   ::-webkit-scrollbar-thumb {
-    background: ${(props) => props.theme.colors.surfaceBorder};
+    background: rgb(var(--mdui-color-on-surface));
     border-radius: 10px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: ${(props) => props.theme.colors.primary}44;
+    background: rgb(var(--mdui-color-primary));
   }
 
   @keyframes spin {
@@ -90,10 +100,6 @@ const GlobalStyle = createGlobalStyle`
 
   .animate-spin {
     animation: spin 1s linear infinite;
-  }
-
-  a {
-    color: currentColor;
   }
 `;
 

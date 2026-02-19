@@ -1,7 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from "react";
-import { $getSelection, $isRangeSelection, $createTextNode, $createParagraphNode } from "lexical";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+} from "react";
+import {
+  $getSelection,
+  $isRangeSelection,
+  $createTextNode,
+  $createParagraphNode,
+} from "lexical";
 
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -75,7 +86,7 @@ const StyledContentEditable = styled(ContentEditable)`
   min-height: 297mm;
   height: fit-content;
   margin: 30px auto;
-  
+
   background-color: rgba(255, 255, 255, 0.03);
   color: #f0f0f0;
   padding: 15mm 25mm 25mm 25mm;
@@ -186,7 +197,10 @@ function EditorCapturePlugin({ onCapture }) {
 }
 
 // Plugin to expose editor to parent via ref
-const LexicalEditor = forwardRef(function LexicalEditor({ value, onChange, placeholder }, ref) {
+const LexicalEditor = forwardRef(function LexicalEditor(
+  { value, onChange, placeholder },
+  ref,
+) {
   const [editorInstance, setEditorInstance] = useState(null);
 
   const initialConfig = {
@@ -215,39 +229,43 @@ const LexicalEditor = forwardRef(function LexicalEditor({ value, onChange, place
     setEditorInstance(editor);
   }, []);
 
-  useImperativeHandle(ref, () => ({
-    insertText: (text) => {
-      if (editorInstance) {
-        editorInstance.update(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            selection.insertText(text);
-          } else {
-            const root = $getRoot();
-            const p = $createParagraphNode();
-            p.append($createTextNode(text));
-            root.append(p);
-          }
-        });
-      }
-    },
-    replaceText: (original, replacement) => {
-      if (editorInstance) {
-        editorInstance.update(() => {
-          const root = $getRoot();
-          const textNodes = root.getAllTextNodes();
-          for (const node of textNodes) {
-            const textContent = node.getTextContent();
-            if (textContent.includes(original)) {
-              const newText = textContent.replace(original, replacement);
-              node.setTextContent(newText);
-              return;
+  useImperativeHandle(
+    ref,
+    () => ({
+      insertText: (text) => {
+        if (editorInstance) {
+          editorInstance.update(() => {
+            const selection = $getSelection();
+            if ($isRangeSelection(selection)) {
+              selection.insertText(text);
+            } else {
+              const root = $getRoot();
+              const p = $createParagraphNode();
+              p.append($createTextNode(text));
+              root.append(p);
             }
-          }
-        });
-      }
-    }
-  }), [editorInstance]);
+          });
+        }
+      },
+      replaceText: (original, replacement) => {
+        if (editorInstance) {
+          editorInstance.update(() => {
+            const root = $getRoot();
+            const textNodes = root.getAllTextNodes();
+            for (const node of textNodes) {
+              const textContent = node.getTextContent();
+              if (textContent.includes(original)) {
+                const newText = textContent.replace(original, replacement);
+                node.setTextContent(newText);
+                return;
+              }
+            }
+          });
+        }
+      },
+    }),
+    [editorInstance],
+  );
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
@@ -271,7 +289,10 @@ const LexicalEditor = forwardRef(function LexicalEditor({ value, onChange, place
             editorState.read(() => {
               const html = $generateHtmlFromNodes(editor);
               // page-break 노드의 HTML을 제거하여 순수 콘텐츠만 전달
-              const cleanHtml = html.replace(/<div data-lexical-page-break="true"[^>]*>.*?<\/div>/gs, "");
+              const cleanHtml = html.replace(
+                /<div data-lexical-page-break="true"[^>]*>.*?<\/div>/gs,
+                "",
+              );
               if (onChange && cleanHtml !== value) {
                 onChange(cleanHtml);
               }
