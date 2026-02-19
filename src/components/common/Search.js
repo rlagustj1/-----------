@@ -83,7 +83,7 @@ export default function Search({
         <TrailingActions>
           {searchValue && (
             <mdui-button-icon
-              icon="close"
+              icon="close--outlined"
               onClick={handleClear}
               title="지우기"
             ></mdui-button-icon>

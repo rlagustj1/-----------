@@ -19,7 +19,7 @@ export const FeatureCard = ({
   description,
 }) => {
   const content = (
-    <CardBox variant={variant} clickable={!!link}>
+    <CardBox variant={variant} clickable={!!link} suppressHydrationWarning>
       <mdui-icon
         name={icon}
         style={{ fontSize: 40, color: `rgb(var(--mdui-color-${color}))` }}
