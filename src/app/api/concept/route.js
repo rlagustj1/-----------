@@ -72,7 +72,10 @@ You MUST respond in valid JSON with this exact structure:
 }
 Node types: "core" (main concept), "sub" (sub-concept), "prerequisite", "example", "application", "formula"
 Edge relations: "has_component", "requires", "exemplified_by", "applied_in", "derived_from", "related_to"
-Generate 6-15 nodes and appropriate edges. Respond ONLY with JSON, no markdown fences.`;
+Generate 6-15 nodes and appropriate edges.
+
+IMPORTANT RULE: YOU MUST WRITE ALL VALUES (labels, descriptions, relations) IN KOREAN (한국어).
+Respond ONLY with JSON, no markdown fences.`;
 
 // Phase 4: Feynman Reviewer
 const FEYNMAN_SYSTEM = `You are a Strict Technical Reviewer using the Feynman Technique for validation.
@@ -114,6 +117,8 @@ You MUST respond in valid JSON:
   "insights": ["cross-domain insight 1", "cross-domain insight 2"],
   "suggestedNext": ["next concept to learn 1", "next concept to learn 2"]
 }
+
+IMPORTANT RULE: YOU MUST WRITE ALL TEXT VALUES IN KOREAN (한국어).
 Respond ONLY with JSON, no markdown fences.`;
 
 export async function POST(req) {
