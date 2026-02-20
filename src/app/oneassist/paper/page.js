@@ -11,6 +11,8 @@ import SubscriptionModal from "@/components/SubscriptionModal";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { BookOpen, Lock, Save, ArrowLeft } from "lucide-react";
+import { alert } from "mdui/functions/alert.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 const UploadZone = styled.div`
   border: 2px dashed rgba(var(--mdui-color-outline), 0.5);
@@ -69,7 +71,7 @@ const DialogContent = styled.div`
   padding: 24px;
   line-height: 1.8;
   color: rgb(var(--mdui-color-on-surface));
-  
+
   h3 {
     margin-top: 0;
     margin-bottom: 16px;
@@ -99,7 +101,7 @@ export default function PaperSummarizerPage() {
 
     const updatedHistory = [newEntry, ...(assistHistory || [])];
     setAssistHistory(updatedHistory);
-    alert("논문 분석 결과가 저장되었습니다!");
+    snackbar({ message: "논문 분석 결과가 저장되었습니다!" });
   };
 
   const handleUpload = async (e) => {
@@ -142,7 +144,11 @@ export default function PaperSummarizerPage() {
       setSummaryData(parsedAnalysis);
     } catch (err) {
       console.error(err);
-      alert("요약 실패: " + err.message);
+      alert({
+        headline: "오류",
+        description: "요약 실패: " + err.message,
+        confirmText: "확인",
+      });
     } finally {
       setLoading(false);
       if (fileInputRef.current) {
@@ -167,7 +173,7 @@ export default function PaperSummarizerPage() {
       dialogRef.current.open = false;
     }
     setSelectedSection(null);
-  }
+  };
 
   const renderContent = () => {
     if (!summaryData) return null;
@@ -205,8 +211,15 @@ export default function PaperSummarizerPage() {
             </mdui-button>
           </div>
 
-          <mdui-card variant="filled" style={{ padding: "24px", width: "100%" }}>
-            <h3 style={{ marginTop: 0, color: "rgb(var(--mdui-color-primary))" }}>✨ 핵심 요약</h3>
+          <mdui-card
+            variant="filled"
+            style={{ padding: "24px", width: "100%" }}
+          >
+            <h3
+              style={{ marginTop: 0, color: "rgb(var(--mdui-color-primary))" }}
+            >
+              ✨ 핵심 요약
+            </h3>
             <p style={{ lineHeight: 1.6 }}>{summaryData.summary}</p>
           </mdui-card>
 
@@ -225,11 +238,30 @@ export default function PaperSummarizerPage() {
                 style={{ padding: "20px", cursor: "pointer" }}
                 onClick={() => openDialog(title, getDetail(key))}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-                  <h4 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>{title}</h4>
-                  {plan === "free" && <Lock size={16} style={{ opacity: 0.5 }} />}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: 12,
+                  }}
+                >
+                  <h4
+                    style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600 }}
+                  >
+                    {title}
+                  </h4>
+                  {plan === "free" && (
+                    <Lock size={16} style={{ opacity: 0.5 }} />
+                  )}
                 </div>
-                <p style={{ margin: 0, fontSize: "0.95rem", opacity: 0.8, lineHeight: 1.5 }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.95rem",
+                    opacity: 0.8,
+                    lineHeight: 1.5,
+                  }}
+                >
                   {getSummary(key)}
                 </p>
               </mdui-card>
@@ -250,16 +282,19 @@ export default function PaperSummarizerPage() {
               padding: "24px",
               width: "100%",
               backgroundColor: "rgba(var(--mdui-color-error), 0.05)",
-              color: "rgb(var(--mdui-color-on-surface))"
+              color: "rgb(var(--mdui-color-on-surface))",
             }}
           >
-            <h4 style={{ marginTop: 0, color: "rgb(var(--mdui-color-error))" }}>📌 활용 제안</h4>
+            <h4 style={{ marginTop: 0, color: "rgb(var(--mdui-color-error))" }}>
+              📌 활용 제안
+            </h4>
             <p>{summaryData.application_point}</p>
           </mdui-card>
 
           <div style={{ marginTop: 40, textAlign: "center" }}>
             <mdui-button variant="text" onClick={() => setSummaryData(null)}>
-              <ArrowLeft size={18} style={{ marginRight: 8 }} /> 다른 논문 요약하기
+              <ArrowLeft size={18} style={{ marginRight: 8 }} /> 다른 논문
+              요약하기
             </mdui-button>
           </div>
         </SummaryBox>
@@ -268,7 +303,10 @@ export default function PaperSummarizerPage() {
 
     return (
       <SummaryBox>
-        <mdui-card variant="outlined" style={{ padding: "30px", width: "100%" }}>
+        <mdui-card
+          variant="outlined"
+          style={{ padding: "30px", width: "100%" }}
+        >
           <div className="markdown-body">
             <ReactMarkdown
               remarkPlugins={[remarkMath]}
@@ -282,7 +320,8 @@ export default function PaperSummarizerPage() {
         </mdui-card>
         <div style={{ marginTop: 40, textAlign: "center" }}>
           <mdui-button variant="text" onClick={() => setSummaryData(null)}>
-            <ArrowLeft size={18} style={{ marginRight: 8 }} /> 다른 논문 요약하기
+            <ArrowLeft size={18} style={{ marginRight: 8 }} /> 다른 논문
+            요약하기
           </mdui-button>
         </div>
       </SummaryBox>
@@ -297,10 +336,18 @@ export default function PaperSummarizerPage() {
         {!summaryData && !loading && (
           <div style={{ maxWidth: "600px", margin: "0 auto" }}>
             <UploadZone onClick={() => fileInputRef.current?.click()}>
-              <mdui-icon name="book--outlined" style={{ fontSize: 48, color: "rgb(var(--mdui-color-primary))" }} />
+              <mdui-icon
+                name="book--outlined"
+                style={{
+                  fontSize: 48,
+                  color: "rgb(var(--mdui-color-primary))",
+                }}
+              />
               <div>
                 <h3 style={{ margin: "0 0 8px 0" }}>PDF 논문 업로드</h3>
-                <p style={{ margin: 0, opacity: 0.6 }}>클릭하여 파일을 선택하세요</p>
+                <p style={{ margin: 0, opacity: 0.6 }}>
+                  클릭하여 파일을 선택하세요
+                </p>
               </div>
               <input
                 ref={fileInputRef}
@@ -318,7 +365,9 @@ export default function PaperSummarizerPage() {
             <UploadZone style={{ cursor: "default" }}>
               <mdui-circular-progress />
               <div>
-                <h3 style={{ margin: "0 0 8px 0" }}>논문을 읽고 상세하게 분석하는 중...</h3>
+                <h3 style={{ margin: "0 0 8px 0" }}>
+                  논문을 읽고 상세하게 분석하는 중...
+                </h3>
                 <p style={{ margin: 0, opacity: 0.6 }}>잠시만 기다려주세요</p>
               </div>
             </UploadZone>
@@ -340,7 +389,9 @@ export default function PaperSummarizerPage() {
               {selectedSection?.content || ""}
             </ReactMarkdown>
           </DialogContent>
-          <mdui-button slot="action" variant="text" onClick={closeDialog}>닫기</mdui-button>
+          <mdui-button slot="action" variant="text" onClick={closeDialog}>
+            닫기
+          </mdui-button>
         </mdui-dialog>
 
         {showUpgradeModal && (

@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { ButtonPrimary } from "@/components/styles/SharedStyles";
 import { Card } from "@/components/common/Card";
+import { alert } from "mdui/functions/alert.js";
+import { confirm } from "mdui/functions/confirm.js";
 
 const PageContainer = styled.div`
   max-width: 1200px;
@@ -298,14 +300,25 @@ export default function HistoryPage() {
 
   const handleDelete = async (e, id) => {
     e.stopPropagation();
-    if (confirm("정말 이 문서를 삭제하시겠습니까?")) {
-      const { error, success } = await deleteReport(id);
-      if (success) {
-        setHistory((prev) => prev.filter((doc) => doc.id !== id));
-      } else {
-        alert(error || "삭제에 실패했습니다.");
-      }
-    }
+    confirm({
+      headline: "삭제 확인",
+      description: "정말 이 문서를 삭제하시겠습니까?",
+      confirmText: "예",
+      cancelText: "아니오",
+    })
+      .then(async () => {
+        const { error, success } = await deleteReport(id);
+        if (success) {
+          setHistory((prev) => prev.filter((doc) => doc.id !== id));
+        } else {
+          alert({
+            headline: "오류",
+            description: error || "삭제에 실패했습니다.",
+            confirmText: "확인",
+          });
+        }
+      })
+      .catch(() => {});
   };
 
   const handleEditClick = (e, realIndex) => {
@@ -328,7 +341,11 @@ export default function HistoryPage() {
       setHistory(newHistory);
       setEditIndex(null);
     } else {
-      alert(error || "과목 변경에 실패했습니다.");
+      alert({
+        headline: "오류",
+        description: error || "과목 변경에 실패했습니다.",
+        confirmText: "확인",
+      });
     }
   };
 

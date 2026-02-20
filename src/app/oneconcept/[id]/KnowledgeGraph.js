@@ -9,7 +9,6 @@ import ReactFlow, {
   useEdgesState,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import useConceptStore from "./ConceptStore";
 
 const NODE_COLORS = {
   core: { bg: "linear-gradient(135deg, #6c5ce7, #a29bfe)", border: "#6c5ce7" },
@@ -88,10 +87,8 @@ function CustomNode({ data }) {
 const nodeTypes = { custom: CustomNode };
 
 function arrangeNodes(rawNodes) {
-  // Simple force-directed-like layout
   const coreNodes = rawNodes.filter((n) => n.type === "core");
   const otherNodes = rawNodes.filter((n) => n.type !== "core");
-
   const positioned = [];
   const cx = 400,
     cy = 300;
@@ -118,15 +115,10 @@ function arrangeNodes(rawNodes) {
       data: { label: n.label, type: n.type, description: n.description },
     });
   });
-
   return positioned;
 }
 
-export default function KnowledgeGraph() {
-  const graphData = useConceptStore((s) => s.graphData);
-  const setFeynmanNode = useConceptStore((s) => s.setFeynmanNode);
-  const setPhase = useConceptStore((s) => s.setPhase);
-
+export default function KnowledgeGraph({ graphData, onNodeClick }) {
   const initialNodes = useMemo(() => {
     if (!graphData?.nodes) return [];
     return arrangeNodes(graphData.nodes);
@@ -156,14 +148,6 @@ export default function KnowledgeGraph() {
     setEdges(initialEdges);
   }, [initialNodes, initialEdges, setNodes, setEdges]);
 
-  const onNodeClick = useCallback(
-    (_, node) => {
-      setFeynmanNode(node.data);
-      setPhase("feynman");
-    },
-    [setFeynmanNode, setPhase],
-  );
-
   if (!graphData) return null;
 
   return (
@@ -173,7 +157,7 @@ export default function KnowledgeGraph() {
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        onNodeClick={onNodeClick}
+        onNodeClick={(_, node) => onNodeClick(node.data)}
         nodeTypes={nodeTypes}
         fitView
         proOptions={{ hideAttribution: true }}

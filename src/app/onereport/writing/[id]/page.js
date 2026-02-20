@@ -26,23 +26,19 @@ import {
 import { generateDraft, getRealtimeSuggestions } from "@/lib/openai";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { alert } from "mdui/functions/alert.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 import styled, { keyframes } from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
 
-const fadeInUp = keyframes`
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
-
 const WritingWorkspace = styled.div`
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 30px;
   height: calc(100vh - 180px);
-  animation: ${fadeInUp} 0.8s ease-out;
 
   @media (max-width: 1000px) {
     grid-template-columns: 1fr;
@@ -55,8 +51,6 @@ const AiGuideSidebar = styled(Card)`
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  background-color: #0c0c14;
-  border: 1px solid rgba(255, 255, 255, 0.06);
 
   h3 {
     font-size: 1.1rem;
@@ -72,7 +66,6 @@ const GuideItem = styled.div`
   cursor: pointer;
   padding: 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
   border: 1px solid transparent;
   transition: all 0.2s;
   position: relative;
@@ -153,8 +146,6 @@ const EditorContainer = styled(Card)`
   overflow: hidden; /* 내부 EditorRoot가 스크롤 처리 */
   display: flex;
   flex-direction: column;
-  background-color: #0c0c14;
-  border: 1px solid rgba(255, 255, 255, 0.06);
 
   /* Lexical Editor Styles */
   .editor-shell {
@@ -240,7 +231,7 @@ export default function WritingPage() {
   // 수동 첨삭 요청 핸들러
   const handleAnalyzeText = async () => {
     if (!content || !content.trim()) {
-      alert("내용을 입력해주세요.");
+      snackbar({ message: "내용을 입력해주세요." });
       return;
     }
 
@@ -287,9 +278,16 @@ export default function WritingPage() {
     });
 
     if (error) {
-      alert(error);
+      alert({
+        headline: "오류",
+        description:
+          typeof error === "string"
+            ? error
+            : error.message || "알 수 없는 오류가 발생했습니다.",
+        confirmText: "확인",
+      });
     } else {
-      alert("문서가 저장되었습니다!");
+      snackbar({ message: "문서가 저장되었습니다!" });
     }
   };
 
@@ -304,7 +302,7 @@ export default function WritingPage() {
 
   const handleExportPdf = async () => {
     if (!content) {
-      alert("내보낼 내용이 없습니다.");
+      snackbar({ message: "내보낼 내용이 없습니다." });
       return;
     }
 
@@ -333,9 +331,18 @@ export default function WritingPage() {
     // 간단한 마크다운 -> HTML 변환 (PDF용)
     const renderMarkdownToHtml = (md) => {
       return md
-        .replace(/^# (.*$)/gm, '<h1 style="font-size: 20pt; margin-top: 20px;">$1</h1>')
-        .replace(/^## (.*$)/gm, '<h2 style="font-size: 16pt; margin-top: 15px;">$1</h2>')
-        .replace(/^### (.*$)/gm, '<h3 style="font-size: 14pt; margin-top: 10px;">$1</h3>')
+        .replace(
+          /^# (.*$)/gm,
+          '<h1 style="font-size: 20pt; margin-top: 20px;">$1</h1>',
+        )
+        .replace(
+          /^## (.*$)/gm,
+          '<h2 style="font-size: 16pt; margin-top: 15px;">$1</h2>',
+        )
+        .replace(
+          /^### (.*$)/gm,
+          '<h3 style="font-size: 14pt; margin-top: 10px;">$1</h3>',
+        )
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/\*(.*?)\*/g, "<em>$1</em>")
         .replace(/^\- (.*$)/gm, "<li>$1</li>")
@@ -386,7 +393,11 @@ export default function WritingPage() {
       pdf.save(`${title || "report"}.pdf`);
     } catch (err) {
       console.error("PDF export failed:", err);
-      alert("PDF 내보내기에 실패했습니다.");
+      alert({
+        headline: "오류",
+        description: "PDF 내보내기에 실패했습니다.",
+        confirmText: "확인",
+      });
     } finally {
       document.body.removeChild(tempContainer);
     }
@@ -418,10 +429,7 @@ export default function WritingPage() {
   return (
     <WritingWorkspace key={pathname}>
       <AiGuideSidebar>
-        <h3>
-          <Sparkles size={18} style={{ color: "#ffbd39" }} />
-          AI Writing Guide
-        </h3>
+        <h3>AI Writing Guide</h3>
 
         {draft && draft.outline && Array.isArray(draft.outline) ? (
           <>
@@ -495,7 +503,8 @@ export default function WritingPage() {
                   style={{ display: "flex", flexDirection: "column", gap: 10 }}
                 >
                   {realtimeSuggestions.map((item, idx) => {
-                    const isLogicOrStructure = item.type === "logic" || item.type === "structure";
+                    const isLogicOrStructure =
+                      item.type === "logic" || item.type === "structure";
 
                     let headerText = "맞춤법";
                     let accentColor = "#ff6b6b";
@@ -511,8 +520,13 @@ export default function WritingPage() {
                       <div
                         key={idx}
                         onMouseEnter={() => {
-                          if (item.original_text && editorRef.current?.highlightAndScrollToText) {
-                            editorRef.current.highlightAndScrollToText(item.original_text);
+                          if (
+                            item.original_text &&
+                            editorRef.current?.highlightAndScrollToText
+                          ) {
+                            editorRef.current.highlightAndScrollToText(
+                              item.original_text,
+                            );
                           }
                         }}
                         style={{
@@ -530,32 +544,54 @@ export default function WritingPage() {
                         }}
                       >
                         {/* 헤더 */}
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
                           <CheckCircle2 size={16} color={accentColor} />
-                          <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#e6edf3" }}>
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: "0.95rem",
+                              color: "#e6edf3",
+                            }}
+                          >
                             {headerText}
                           </span>
                         </div>
 
                         {/* 기존 원문 (취소선) */}
                         {item.original_text && (
-                          <div style={{ color: "#7d8590", fontSize: "0.9rem", textDecoration: "line-through", wordBreak: "keep-all", lineHeight: 1.5 }}>
+                          <div
+                            style={{
+                              color: "#7d8590",
+                              fontSize: "0.9rem",
+                              textDecoration: "line-through",
+                              wordBreak: "keep-all",
+                              lineHeight: 1.5,
+                            }}
+                          >
                             기존: "{item.original_text}"
                           </div>
                         )}
 
                         {/* 추천 대치어 (점선 박스) */}
                         {item.suggestion && (
-                          <div style={{
-                            background: "rgba(31, 111, 235, 0.1)", // 은은한 파란색 배경 (사진과 유사)
-                            border: "1px dashed rgba(47, 129, 247, 0.4)",
-                            borderRadius: "6px",
-                            padding: "12px",
-                            color: isLogicOrStructure ? "#8b949e" : "#e6edf3",
-                            lineHeight: "1.5",
-                            fontSize: "0.9rem",
-                            wordBreak: "keep-all"
-                          }}>
+                          <div
+                            style={{
+                              background: "rgba(31, 111, 235, 0.1)", // 은은한 파란색 배경 (사진과 유사)
+                              border: "1px dashed rgba(47, 129, 247, 0.4)",
+                              borderRadius: "6px",
+                              padding: "12px",
+                              color: isLogicOrStructure ? "#8b949e" : "#e6edf3",
+                              lineHeight: "1.5",
+                              fontSize: "0.9rem",
+                              wordBreak: "keep-all",
+                            }}
+                          >
                             {item.suggestion}
                           </div>
                         )}
@@ -568,7 +604,14 @@ export default function WritingPage() {
                         )}
 
                         {/* 본문 적용 액션 (논리/구조가 아닐 때만) */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            marginTop: "4px",
+                          }}
+                        >
                           <ButtonOutline
                             style={{
                               padding: "4px 8px",
@@ -576,9 +619,13 @@ export default function WritingPage() {
                               borderRadius: "6px",
                               borderColor: "transparent",
                               background: "rgba(255, 255, 255, 0.05)",
-                              color: "#8b949e"
+                              color: "#8b949e",
                             }}
-                            onClick={() => setRealtimeSuggestions(prev => prev.filter((_, i) => i !== idx))}
+                            onClick={() =>
+                              setRealtimeSuggestions((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
                           >
                             무시
                           </ButtonOutline>
@@ -596,22 +643,30 @@ export default function WritingPage() {
                                 cursor: "pointer",
                                 padding: "4px 8px",
                                 borderRadius: "6px",
-                                transition: "background 0.2s"
+                                transition: "background 0.2s",
                               }}
-                              onMouseOver={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-                              onMouseOut={(e) => e.currentTarget.style.background = "transparent"}
+                              onMouseOver={(e) =>
+                                (e.currentTarget.style.background =
+                                  "rgba(255,255,255,0.1)")
+                              }
+                              onMouseOut={(e) =>
+                                (e.currentTarget.style.background =
+                                  "transparent")
+                              }
                             >
                               <Wand2 size={15} />
                               클릭하여 본문에 바로 적용
                             </div>
                           ) : (
-                            <div style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              color: "#ffbd39",
-                              fontSize: "0.8rem",
-                            }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                color: "#ffbd39",
+                                fontSize: "0.8rem",
+                              }}
+                            >
                               <Info size={14} />
                               추천 제안 (직접 수정 필요)
                             </div>

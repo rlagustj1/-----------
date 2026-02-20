@@ -46,6 +46,7 @@ model User {
   sessions      Session[]
   persona       String?   @db.Text
   drafts        Draft[]
+  conceptSessions ConceptSession[]
 }
 
 model Report {
@@ -60,6 +61,26 @@ model Report {
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   draft Draft?
+
+  @@index([userId])
+}
+
+// ConceptSession: oneConcept 서비스의 학습 세션을 저장
+model ConceptSession {
+  id           String   @id @default(cuid())
+  userId       String
+  concept      String
+  definition   String?  @db.Text
+  messageCount Int      @default(0)
+  hasGraph     Boolean  @default(false)
+  
+  // 전체 상태 스냅샷 (curation, messages, graphData, neuralLinks 등 포함)
+  snapshot     Json
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

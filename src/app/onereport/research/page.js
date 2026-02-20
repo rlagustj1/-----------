@@ -17,6 +17,7 @@ import { createEmptyReport } from "@/app/onereport/_actions/report";
 import { createIdea } from "@/app/onereport/_actions/idea";
 import { getTopicRecommendations, generateDraft } from "@/lib/openai";
 import { SUBJECTS } from "@/lib/constants";
+import { alert } from "mdui/functions/alert.js";
 
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
@@ -294,7 +295,11 @@ export default function ResearchPage() {
       // 3. 생성된 리포트 페이지로 이동
       router.push(`/onereport/writing/${newReport.id}`);
     } else {
-      alert(error || "문서 생성에 실패했습니다.");
+      alert({
+        headline: "오류",
+        description: error || "문서 생성에 실패했습니다.",
+        confirmText: "확인",
+      });
     }
   };
 
@@ -321,7 +326,11 @@ export default function ResearchPage() {
       });
 
       if (error) {
-        alert("아이디어 저장 실패: " + error);
+        alert({
+          headline: "오류",
+          description: "아이디어 저장 실패: " + error,
+          confirmText: "확인",
+        });
       } else if (newIdea) {
         // 3. 로컬 상태 업데이트
         setKeepItems([newIdea, ...keepItems]);

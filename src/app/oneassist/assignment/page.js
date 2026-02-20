@@ -15,6 +15,9 @@ import {
   Bot,
   User,
 } from "lucide-react";
+import { alert } from "mdui/functions/alert.js";
+import { confirm } from "mdui/functions/confirm.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 const ChatContainer = styled.div`
   display: flex;
@@ -148,7 +151,11 @@ export default function AssignmentHelperPage() {
       ]);
     } catch (error) {
       console.error("Upload Error:", error);
-      alert(`파일 업로드 실패: ${error.message}`);
+      alert({
+        headline: "오류",
+        description: `파일 업로드 실패: ${error.message}`,
+        confirmText: "확인",
+      });
       setFile(null);
     } finally {
       setIsUploading(false);
@@ -217,7 +224,7 @@ export default function AssignmentHelperPage() {
       messageCount: messages.filter((m) => m.role === "user").length,
     };
     setAssistHistory((prev) => [record, ...prev]);
-    alert("대화가 저장되었습니다!");
+    snackbar({ message: "대화가 저장되었습니다!" });
   };
 
   const handleNewChat = () => {
@@ -245,9 +252,16 @@ export default function AssignmentHelperPage() {
 
   const handleDeleteHistory = (e, idx) => {
     e.stopPropagation();
-    if (confirm("이 대화 기록을 삭제하시겠습니까?")) {
-      setAssistHistory((prev) => prev.filter((_, i) => i !== idx));
-    }
+    confirm({
+      headline: "삭제 확인",
+      description: "이 대화 기록을 삭제하시겠습니까?",
+      confirmText: "예",
+      cancelText: "아니오",
+    })
+      .then(() => {
+        setAssistHistory((prev) => prev.filter((_, i) => i !== idx));
+      })
+      .catch(() => {});
   };
 
   return (
@@ -391,7 +405,11 @@ export default function AssignmentHelperPage() {
                       opacity: 0.8,
                     }}
                   >
-                    {msg.role === "assistant" ? <Bot size={16} /> : <User size={16} />}
+                    {msg.role === "assistant" ? (
+                      <Bot size={16} />
+                    ) : (
+                      <User size={16} />
+                    )}
                     {msg.role === "assistant" ? "AI Assist" : "Me"}
                   </div>
                   <LatexRenderer text={msg.content} />

@@ -2,10 +2,30 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import styled from "styled-components";
-import { Upload, Bot, Send, Loader2, FileText, Sparkles, AlertCircle, X, Save, History, Trash2, ChevronRight, ArrowLeft } from "lucide-react";
+import {
+  Upload,
+  Bot,
+  Send,
+  Loader2,
+  FileText,
+  Sparkles,
+  AlertCircle,
+  X,
+  Save,
+  History,
+  Trash2,
+  ChevronRight,
+  ArrowLeft,
+} from "lucide-react";
 import LatexRenderer from "@/components/LatexRenderer";
 import { useAppContent } from "@/components/AppContext";
-import { chatWithFileAction, uploadAndAnalyzeFileAction } from "@/actions/assist";
+import {
+  chatWithFileAction,
+  uploadAndAnalyzeFileAction,
+} from "@/actions/assist";
+import { alert } from "mdui/functions/alert.js";
+import { confirm } from "mdui/functions/confirm.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 const Container = styled.div`
   display: flex;
@@ -113,13 +133,17 @@ const MessageBubble = styled.div`
   font-size: 0.95rem;
   line-height: 1.6;
   white-space: pre-wrap;
-  align-self: ${props => props.$isUser ? 'flex-end' : 'flex-start'};
-  background: ${props => props.$isUser ? 'linear-gradient(135deg, #6c5ce7, #a29bfe)' : 'rgba(255, 255, 255, 0.06)'};
-  color: ${props => props.$isUser ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
-  border-bottom-right-radius: ${props => props.$isUser ? '4px' : '18px'};
-  border-bottom-left-radius: ${props => props.$isUser ? '18px' : '4px'};
+  align-self: ${(props) => (props.$isUser ? "flex-end" : "flex-start")};
+  background: ${(props) =>
+    props.$isUser
+      ? "linear-gradient(135deg, #6c5ce7, #a29bfe)"
+      : "rgba(255, 255, 255, 0.06)"};
+  color: ${(props) => (props.$isUser ? "#ffffff" : "rgba(255, 255, 255, 0.9)")};
+  border-bottom-right-radius: ${(props) => (props.$isUser ? "4px" : "18px")};
+  border-bottom-left-radius: ${(props) => (props.$isUser ? "18px" : "4px")};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border: ${props => props.$isUser ? 'none' : '1px solid rgba(255, 255, 255, 0.05)'};
+  border: ${(props) =>
+    props.$isUser ? "none" : "1px solid rgba(255, 255, 255, 0.05)"};
 `;
 
 const InputSection = styled.div`
@@ -273,7 +297,11 @@ export default function AssignmentHelper() {
   const [fileContent, setFileContent] = useState("");
   const [fileName, setFileName] = useState("");
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요." }
+    {
+      role: "assistant",
+      content:
+        "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요.",
+    },
   ]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
@@ -292,10 +320,10 @@ export default function AssignmentHelper() {
       messages,
       date: new Date().toLocaleDateString("ko-KR"),
       timestamp: new Date().toISOString(),
-      messageCount: messages.filter(m => m.role === 'user').length,
+      messageCount: messages.filter((m) => m.role === "user").length,
     };
-    setAssistHistory(prev => [record, ...prev]);
-    alert("대화가 저장되었습니다!");
+    setAssistHistory((prev) => [record, ...prev]);
+    snackbar({ message: "대화가 저장되었습니다!" });
   };
 
   const handleLoadHistory = (record) => {
@@ -308,9 +336,16 @@ export default function AssignmentHelper() {
 
   const handleDeleteHistory = (e, idx) => {
     e.stopPropagation();
-    if (confirm("이 대화 기록을 삭제하시겠습니까?")) {
-      setAssistHistory(prev => prev.filter((_, i) => i !== idx));
-    }
+    confirm({
+      headline: "삭제 확인",
+      description: "이 대화 기록을 삭제하시겠습니까?",
+      confirmText: "예",
+      cancelText: "아니오",
+    })
+      .then(() => {
+        setAssistHistory((prev) => prev.filter((_, i) => i !== idx));
+      })
+      .catch(() => {});
   };
 
   const handleNewChat = () => {
@@ -318,7 +353,13 @@ export default function AssignmentHelper() {
     setFileReady(false);
     setFileContent("");
     setFileName("");
-    setMessages([{ role: 'assistant', content: "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요." }]);
+    setMessages([
+      {
+        role: "assistant",
+        content:
+          "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요.",
+      },
+    ]);
     setInput("");
   };
 
@@ -345,14 +386,20 @@ export default function AssignmentHelper() {
       // For now assume text/pdf returns content.
       setFileContent(result.fileContentRaw || result.analysis);
 
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: `📄 파일 "${result.fileName}" 분석이 완료되었습니다!\n\n${result.analysis}\n\n---\n궁금한 점이 있으면 자유롭게 질문해주세요!`
-      }]);
-
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: `📄 파일 "${result.fileName}" 분석이 완료되었습니다!\n\n${result.analysis}\n\n---\n궁금한 점이 있으면 자유롭게 질문해주세요!`,
+        },
+      ]);
     } catch (error) {
       console.error("Upload Error:", error);
-      alert(`파일 업로드 실패: ${error.message}`);
+      alert({
+        headline: "오류",
+        description: `파일 업로드 실패: ${error.message}`,
+        confirmText: "확인",
+      });
       setFile(null);
     } finally {
       setIsUploading(false);
@@ -364,7 +411,7 @@ export default function AssignmentHelper() {
 
     const userMsg = input;
     setInput("");
-    setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+    setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
     setIsThinking(true);
 
     try {
@@ -372,24 +419,33 @@ export default function AssignmentHelper() {
         userMsg,
         fileContent,
         fileName,
-        messages.filter(m => m.role !== 'system')
+        messages.filter((m) => m.role !== "system"),
       );
 
       if (result.error) {
         throw new Error(result.error);
       }
 
-      setMessages(prev => [...prev, { role: 'assistant', content: result.response }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: result.response },
+      ]);
     } catch (error) {
       console.error("Chat Error:", error);
-      setMessages(prev => [...prev, { role: 'assistant', content: "죄송합니다. 오류가 발생했습니다: " + error.message }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: "죄송합니다. 오류가 발생했습니다: " + error.message,
+        },
+      ]);
     } finally {
       setIsThinking(false);
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
@@ -402,9 +458,15 @@ export default function AssignmentHelper() {
           <UploadBox onClick={() => fileInputRef.current?.click()}>
             {isUploading ? (
               <>
-                <Loader2 size={48} className="animate-spin" style={{ color: "#a29bfe" }} />
+                <Loader2
+                  size={48}
+                  className="animate-spin"
+                  style={{ color: "#a29bfe" }}
+                />
                 <h3>AI가 자료를 분석하고 있어요...</h3>
-                <p>잠시만 기다려주세요 (파일 크기에 따라 시간이 걸릴 수 있습니다)</p>
+                <p>
+                  잠시만 기다려주세요 (파일 크기에 따라 시간이 걸릴 수 있습니다)
+                </p>
               </>
             ) : (
               <>
@@ -427,24 +489,66 @@ export default function AssignmentHelper() {
               <HistoryTitle>
                 <History size={18} color="#a29bfe" />
                 이전 대화 기록
-                <span style={{ fontSize: "0.8rem", fontWeight: 400, color: "rgba(255,255,255,0.6)" }}>({assistHistory.length}개)</span>
+                <span
+                  style={{
+                    fontSize: "0.8rem",
+                    fontWeight: 400,
+                    color: "rgba(255,255,255,0.6)",
+                  }}
+                >
+                  ({assistHistory.length}개)
+                </span>
               </HistoryTitle>
               <HistoryList>
                 {assistHistory.map((record, idx) => (
-                  <HistoryItem key={idx} onClick={() => handleLoadHistory(record)}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0 }}>
-                      <FileText size={16} color="#a29bfe" style={{ flexShrink: 0 }} />
+                  <HistoryItem
+                    key={idx}
+                    onClick={() => handleLoadHistory(record)}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        flex: 1,
+                        minWidth: 0,
+                      }}
+                    >
+                      <FileText
+                        size={16}
+                        color="#a29bfe"
+                        style={{ flexShrink: 0 }}
+                      />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, color: "#fff", fontSize: "0.9rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            color: "#fff",
+                            fontSize: "0.9rem",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
                           {record.fileName}
                         </div>
-                        <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.6)", marginTop: 2 }}>
+                        <div
+                          style={{
+                            fontSize: "0.75rem",
+                            color: "rgba(255,255,255,0.6)",
+                            marginTop: 2,
+                          }}
+                        >
                           {record.date} · 질문 {record.messageCount}개
                         </div>
                       </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <HistoryDeleteBtn onClick={(e) => handleDeleteHistory(e, idx)}>
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    >
+                      <HistoryDeleteBtn
+                        onClick={(e) => handleDeleteHistory(e, idx)}
+                      >
                         <Trash2 size={14} />
                       </HistoryDeleteBtn>
                       <ChevronRight size={16} color="rgba(255,255,255,0.6)" />
@@ -474,12 +578,21 @@ export default function AssignmentHelper() {
 
           <MessagesArea>
             {messages.map((msg, idx) => (
-              <MessageBubble key={idx} $isUser={msg.role === 'user'}>
+              <MessageBubble key={idx} $isUser={msg.role === "user"}>
                 <LatexRenderer text={msg.content} />
               </MessageBubble>
             ))}
             {isThinking && (
-              <div style={{ display: "flex", gap: "8px", alignItems: "center", color: "rgba(255,255,255,0.6)", fontSize: "0.85rem", paddingLeft: "10px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "8px",
+                  alignItems: "center",
+                  color: "rgba(255,255,255,0.6)",
+                  fontSize: "0.85rem",
+                  paddingLeft: "10px",
+                }}
+              >
                 <Loader2 size={14} className="animate-spin" /> 생각 중...
               </div>
             )}
@@ -493,7 +606,10 @@ export default function AssignmentHelper() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <SendButton onClick={handleSendMessage} disabled={!input.trim() || isThinking}>
+            <SendButton
+              onClick={handleSendMessage}
+              disabled={!input.trim() || isThinking}
+            >
               <Send size={20} />
             </SendButton>
           </InputSection>

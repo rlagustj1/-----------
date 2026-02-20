@@ -4,6 +4,8 @@ import React from "react";
 import styled, { keyframes, css } from "styled-components";
 import { Check, X, CreditCard, Crown, Lock, Globe } from "lucide-react";
 import { useAppContent } from "./provider/AppContext";
+import { confirm } from "mdui/functions/confirm.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 const fadeIn = keyframes`
   from { opacity: 0; }
@@ -251,15 +253,24 @@ export default function SubscriptionModal({ onClose }) {
 
   const handleUpgrade = () => {
     // Mock payment logic
-    if (
-      confirm("Originex Premium으로 업그레이드 하시겠습니까? (테스트 결제)")
-    ) {
-      setPlan("premium");
-      alert(
-        "성공적으로 업그레이드 되었습니다! 모든 프리미엄 기능을 이용하실 수 있습니다.",
-      );
-      onClose();
-    }
+    confirm({
+      headline: "업그레이드 확인",
+      description:
+        "Originex Premium으로 업그레이드 하시겠습니까? (테스트 결제)",
+      confirmText: "예",
+      cancelText: "아니오",
+    })
+      .then(() => {
+        setPlan("premium");
+        snackbar({
+          message:
+            "성공적으로 업그레이드 되었습니다! 모든 프리미엄 기능을 이용하실 수 있습니다.",
+        });
+        onClose();
+      })
+      .catch(() => {
+        // 취소된 경우
+      });
   };
 
   return (

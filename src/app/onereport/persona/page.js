@@ -8,6 +8,8 @@ import { updateUserPersona } from "@/app/onereport/_actions/user";
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 import { Card } from "@/components/common/Card";
+import { alert } from "mdui/functions/alert.js";
+import { snackbar } from "mdui/functions/snackbar.js";
 
 const PageContainer = styled.div`
   max-width: 800px;
@@ -144,9 +146,13 @@ export default function PersonaPage() {
     const { error } = await updateUserPersona(user.id, currentInput);
 
     if (error) {
-      alert("저장 중 오류가 발생했습니다: " + error);
+      alert({
+        headline: "오류",
+        description: "저장 중 오류가 발생했습니다: " + error,
+        confirmText: "확인",
+      });
     } else {
-      alert("AI 페르소나가 설정되었습니다!");
+      snackbar({ message: "AI 페르소나가 설정되었습니다!" });
       router.push("/");
     }
   };
