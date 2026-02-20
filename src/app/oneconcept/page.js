@@ -110,7 +110,7 @@ export default function ConceptLandingPage() {
 
   useEffect(() => {
     if (user?.id) {
-      getConceptSessions(user.id).then(({ data }) => {
+      getConceptSessions().then(({ data }) => {
         if (data) setSavedSessions(data);
       });
     }
@@ -141,7 +141,7 @@ export default function ConceptLandingPage() {
     };
 
     try {
-      const { data } = await saveConceptSession(user.id, initialData);
+      const { data } = await saveConceptSession(initialData);
       if (data) {
         // We don't need to refresh the list here because we are redirecting
         router.push(`/oneconcept/${data.id}`);
@@ -167,9 +167,9 @@ export default function ConceptLandingPage() {
       cancelText: "취소",
     })
       .then(async () => {
-        const { success } = await deleteConceptSession(sessionId, user.id);
+        const { success } = await deleteConceptSession(sessionId);
         if (success) {
-          const { data } = await getConceptSessions(user.id);
+          const { data } = await getConceptSessions();
           if (data) setSavedSessions(data);
           snackbar({ message: "세션이 삭제되었습니다" });
         }

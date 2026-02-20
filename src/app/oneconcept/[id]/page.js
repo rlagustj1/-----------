@@ -136,7 +136,7 @@ export default function ConceptSessionPage() {
     async function init() {
       if (!user?.id || !id) return;
       try {
-        const { data } = await getConceptSessionById(id, user.id);
+        const { data } = await getConceptSessionById(id);
         if (data) {
           loadSessionData(data);
           setIsReady(true);
@@ -172,7 +172,7 @@ export default function ConceptSessionPage() {
           setMessages([firstMsg]);
           setPhase("exploring");
           if (user?.id)
-            saveConceptSession(user.id, {
+            saveConceptSession({
               id,
               concept: targetConcept,
               snapshot: {
@@ -216,7 +216,7 @@ export default function ConceptSessionPage() {
           const snapshot = getSessionData();
           if (snapshot) {
             snapshot.snapshot.messages = finalMessages;
-            saveConceptSession(user.id, snapshot);
+            saveConceptSession(snapshot);
           }
         }
       }
@@ -246,7 +246,7 @@ export default function ConceptSessionPage() {
           if (snapshot) {
             snapshot.snapshot.graphData = data;
             snapshot.snapshot.messages = finalMsgs;
-            saveConceptSession(user.id, snapshot);
+            saveConceptSession(snapshot);
           }
         }
         setLeftTab("structure"); // 자동으로 그래프 탭으로 이동
@@ -271,7 +271,7 @@ export default function ConceptSessionPage() {
           const snapshot = getSessionData();
           if (snapshot) {
             snapshot.snapshot.feynmanResult = data;
-            saveConceptSession(user.id, snapshot);
+            saveConceptSession(snapshot);
           }
         }
       }
@@ -286,7 +286,7 @@ export default function ConceptSessionPage() {
     const snapshot = getSessionData();
     if (snapshot) {
       try {
-        await saveConceptSession(user.id, snapshot);
+        await saveConceptSession(snapshot);
         snackbar({ message: "세션이 안전하게 저장되었습니다" });
       } catch (err) {
         alert({

@@ -13,6 +13,7 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { BookOpen, Lock, Save, ArrowLeft } from "lucide-react";
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
+import { uploadAndAnalyzeFileAction } from "../_actions/assist";
 
 const UploadZone = styled.div`
   border: 2px dashed rgba(var(--mdui-color-outline), 0.5);
@@ -117,20 +118,13 @@ export default function PaperSummarizerPage() {
     formData.append("mode", "summary");
 
     try {
-      const res = await fetch("/api/assist/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const result = await uploadAndAnalyzeFileAction(formData);
 
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `업로드 실패: ${res.status}`);
+      if (result.error) {
+        throw new Error(result.error);
       }
 
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-
-      let parsedAnalysis = data.analysis;
+      let parsedAnalysis = result.analysis;
       try {
         if (
           typeof data.analysis === "string" &&

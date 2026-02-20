@@ -32,12 +32,12 @@ export function AppWrapper({ children }) {
     async function initUserData() {
       if (user?.id) {
         // Persona
-        getUserPersona(user.id).then(({ data }) => {
+        getUserPersona().then(({ data }) => {
           if (data) setPersona(data);
         });
 
         // Ideas (keepItems)
-        getIdeas(user.id).then(({ data }) => {
+        getIdeas().then(({ data }) => {
           if (data) useKnowledgeStore.getState().setKeepItems(data);
         });
       }

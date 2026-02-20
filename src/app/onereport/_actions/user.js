@@ -2,9 +2,15 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 
-export async function getUserPersona(userId) {
+export async function getUserPersona() {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { persona: true },
@@ -16,8 +22,12 @@ export async function getUserPersona(userId) {
   }
 }
 
-export async function updateUserPersona(userId, persona) {
+export async function updateUserPersona(persona) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     const user = await prisma.user.update({
       where: { id: userId },
       data: { persona },

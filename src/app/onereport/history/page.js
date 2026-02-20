@@ -264,10 +264,10 @@ export default function HistoryPage() {
 
   useEffect(() => {
     async function fetchHistory() {
-      if (status !== "authenticated" || !user) return;
+      if (status !== "authenticated") return;
 
       setIsLoading(true);
-      const { error, data } = await getUserReports(user.id || user.email);
+      const { data } = await getUserReports();
       if (data) {
         setHistory(data);
       }
@@ -277,7 +277,7 @@ export default function HistoryPage() {
     if (status === "authenticated") {
       fetchHistory();
     }
-  }, [status, user]);
+  }, [status]);
 
   if (status === "loading" || !user || isLoading) return null;
 

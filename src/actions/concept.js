@@ -1,9 +1,11 @@
 "use server";
 
 import OpenAI from "openai";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 
 const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
 // --- System Prompts ---
@@ -114,101 +116,161 @@ You MUST respond in valid JSON:
 }
 Respond ONLY with JSON, no markdown fences.`;
 
-
 // --- Helper Wrapper ---
-async function callOpenAI(messages, model = "gpt-4o", temperature = 0.4, max_tokens = 2000) {
-    if (!process.env.OPENAI_API_KEY) {
-        throw new Error("OpenAI API Key가 설정되지 않았습니다.");
-    }
-    const response = await openai.chat.completions.create({
-        model,
-        messages,
-        temperature,
-        max_tokens,
-    });
-    return response.choices[0].message.content;
+async function callOpenAI(
+  messages,
+  model = "gpt-4o",
+  temperature = 0.4,
+  max_tokens = 2000,
+) {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OpenAI API Key가 설정되지 않았습니다.");
+  }
+  const response = await openai.chat.completions.create({
+    model,
+    messages,
+    temperature,
+    max_tokens,
+  });
+  return response.choices[0].message.content;
 }
 
 function parseJSON(content) {
-    try {
-        const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error("JSON Parse Error:", error);
-        throw new Error("AI 응답을 JSON으로 변환하는데 실패했습니다.");
-    }
+  try {
+    const cleaned = content
+      .replace(/```json\n?/g, "")
+      .replace(/```\n?/g, "")
+      .trim();
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error("JSON Parse Error:", error);
+    throw new Error("AI 응답을 JSON으로 변환하는데 실패했습니다.");
+  }
 }
 
 // --- Server Actions ---
 
 export async function curateConceptAction(concept) {
-    try {
-        const content = await callOpenAI([
-            { role: "system", content: CURATION_SYSTEM },
-            { role: "user", content: `Generate a learning roadmap for: "${concept}"` }
-        ], "gpt-4o", 0.4, 3000);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
 
-        return { data: parseJSON(content) };
-    } catch (e) {
-        console.error(e);
-        return { error: e.message };
-    }
+    const content = await callOpenAI(
+      [
+        { role: "system", content: CURATION_SYSTEM },
+        {
+          role: "user",
+          content: `Generate a learning roadmap for: "${concept}"`,
+        },
+      ],
+      "gpt-4o",
+      0.4,
+      3000,
+    );
+
+    return { data: parseJSON(content) };
+  } catch (e) {
+    console.error(e);
+    return { error: e.message };
+  }
 }
 
 export async function socraticChatAction(messages) {
-    try {
-        const content = await callOpenAI([
-            { role: "system", content: SOCRATIC_SYSTEM },
-            ...messages
-        ], "gpt-4o", 0.8, 2000);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
 
-        return { response: content };
-    } catch (e) {
-        console.error(e);
-        return { error: e.message };
-    }
+    const content = await callOpenAI(
+      [{ role: "system", content: SOCRATIC_SYSTEM }, ...messages],
+      "gpt-4o",
+      0.8,
+      2000,
+    );
+
+    return { response: content };
+  } catch (e) {
+    console.error(e);
+    return { error: e.message };
+  }
 }
 
 export async function structureKnowledgeAction(messages) {
-    try {
-        const chatHistory = messages.map(m => `${m.role}: ${m.content}`).join('\n');
-        const content = await callOpenAI([
-            { role: "system", content: STRUCTURE_SYSTEM },
-            { role: "user", content: `Analyze this conversation and generate a knowledge graph:\n\n${chatHistory}` }
-        ], "gpt-4o", 0.4, 3000);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
 
-        return { data: parseJSON(content) };
-    } catch (e) {
-        console.error(e);
-        return { error: e.message };
-    }
+    const chatHistory = messages
+      .map((m) => `${m.role}: ${m.content}`)
+      .join("\n");
+    const content = await callOpenAI(
+      [
+        { role: "system", content: STRUCTURE_SYSTEM },
+        {
+          role: "user",
+          content: `Analyze this conversation and generate a knowledge graph:\n\n${chatHistory}`,
+        },
+      ],
+      "gpt-4o",
+      0.4,
+      3000,
+    );
+
+    return { data: parseJSON(content) };
+  } catch (e) {
+    console.error(e);
+    return { error: e.message };
+  }
 }
 
 export async function feynmanReviewAction(nodeConcept, explanation) {
-    try {
-        const content = await callOpenAI([
-            { role: "system", content: FEYNMAN_SYSTEM },
-            { role: "user", content: `Concept: "${nodeConcept}"\n\nUser's explanation:\n${explanation}` }
-        ], "gpt-4o", 0.4, 2000);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
 
-        return { data: parseJSON(content) };
-    } catch (e) {
-        console.error(e);
-        return { error: e.message };
-    }
+    const content = await callOpenAI(
+      [
+        { role: "system", content: FEYNMAN_SYSTEM },
+        {
+          role: "user",
+          content: `Concept: "${nodeConcept}"\n\nUser's explanation:\n${explanation}`,
+        },
+      ],
+      "gpt-4o",
+      0.4,
+      2000,
+    );
+
+    return { data: parseJSON(content) };
+  } catch (e) {
+    console.error(e);
+    return { error: e.message };
+  }
 }
 
 export async function linkConceptsAction(concept, pastConcepts) {
-    try {
-        const pastSummary = pastConcepts.map(c => `- ${c.name}: ${c.summary}`).join('\n');
-        const content = await callOpenAI([
-            { role: "system", content: LINKING_SYSTEM },
-            { role: "user", content: `Current concept: "${concept}"\n\nPreviously learned concepts:\n${pastSummary}` }
-        ], "gpt-4o", 0.4, 2000);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
 
-        return { data: parseJSON(content) };
-    } catch (e) {
-        console.error(e);
-        return { error: e.message };
-    }
+    const pastSummary = pastConcepts
+      .map((c) => `- ${c.name}: ${c.summary}`)
+      .join("\n");
+    const content = await callOpenAI(
+      [
+        { role: "system", content: LINKING_SYSTEM },
+        {
+          role: "user",
+          content: `Current concept: "${concept}"\n\nPreviously learned concepts:\n${pastSummary}`,
+        },
+      ],
+      "gpt-4o",
+      0.4,
+      2000,
+    );
+
+    return { data: parseJSON(content) };
+  } catch (e) {
+    console.error(e);
+    return { error: e.message };
+  }
 }

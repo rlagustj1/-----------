@@ -280,14 +280,11 @@ export default function ResearchPage() {
     }
 
     // 3. DB에 리포트 생성
-    const { error, data: newReport } = await createEmptyReport(
-      user.id || user.email,
-      {
-        title: selectedForDraft.title,
-        subject: selectedSubject,
-        draft: draftResults,
-      },
-    );
+    const { error, data: newReport } = await createEmptyReport({
+      title: selectedForDraft.title,
+      subject: selectedSubject,
+      draft: draftResults,
+    });
 
     setDrafting(false);
 
@@ -315,7 +312,7 @@ export default function ResearchPage() {
 
     if (topicData) {
       // 2. DB에 저장
-      const { error, data: newIdea } = await createIdea(user.id, {
+      const { error, data: newIdea } = await createIdea({
         title: topicData.title,
         subject: keepSubject,
         difficulty: topicData.difficulty,

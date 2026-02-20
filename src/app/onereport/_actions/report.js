@@ -1,6 +1,8 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 
 /**
  * ID를 기반으로 단일 리포트(+ Draft, DraftOutlineItem 포함) 정보를 가져오는 서버 액션
@@ -8,12 +10,16 @@ import { prisma } from "@/lib/prisma";
  */
 export async function getReportById(id) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     if (!id) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
-    const report = await prisma.report.findUnique({
-      where: { id },
+    const report = await prisma.report.findFirst({
+      where: { id, userId },
       include: {
         draft: {
           include: {
@@ -40,11 +46,11 @@ export async function getReportById(id) {
  * @param {object} initialData - 초기 데이터 (title, subject, draft 등, 선택 사항)
  *   draft 구조: { title, difficulty, estimatedLength, evaluationPoints, tips, outline: [{h, p}] }
  */
-export async function createEmptyReport(userId, initialData = {}) {
+export async function createEmptyReport(initialData = {}) {
   try {
-    if (!userId) {
-      throw new Error("사용자 ID가 필요합니다.");
-    }
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
 
     const { title, subject, draft } = initialData;
 
@@ -108,8 +114,12 @@ export async function updateReport(id, updates) {
     // draft 실수로 포함됐을 경우 제거 (별도 액션으로 처리)
     const { draft: _draft, ...safeUpdates } = updates;
 
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     const updatedReport = await prisma.report.update({
-      where: { id },
+      where: { id, userId },
       data: safeUpdates,
     });
 
@@ -139,24 +149,25 @@ export async function upsertDraft(reportId, draftData) {
       outline = [],
     } = draftData;
 
-    // 기존 draft 정보 확인 (userId를 얻기 위함)
-    const existing = await prisma.draft.findUnique({
-      where: { reportId },
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
+    // 기존 draft 정보 확인 (해당 리포트가 내 것인지 확인)
+    const existing = await prisma.draft.findFirst({
+      where: { reportId, userId },
       include: { report: true },
     });
 
-    let userId;
     if (existing) {
-      userId = existing.userId;
-      await prisma.draft.delete({ where: { reportId } });
+      await prisma.draft.delete({ where: { id: existing.id } });
     } else {
-      // 신규 생성이면 리포트에서 userId 가져오기
-      const report = await prisma.report.findUnique({
-        where: { id: reportId },
-        select: { userId: true },
+      // 신규 생성이면 리포트가 내 것인지 확인
+      const report = await prisma.report.findFirst({
+        where: { id: reportId, userId },
+        select: { id: true },
       });
-      if (!report) throw new Error("리포트를 찾을 수 없습니다.");
-      userId = report.userId;
+      if (!report) throw new Error("리포트를 찾을 수 없거나 권한이 없습니다.");
     }
 
     const draft = await prisma.draft.create({
@@ -192,11 +203,11 @@ export async function upsertDraft(reportId, draftData) {
  * 특정 사용자의 모든 리포트 목록을 가져오는 서버 액션
  * @param {string} userId - 사용자 ID
  */
-export async function getUserReports(userId) {
+export async function getUserReports() {
   try {
-    if (!userId) {
-      throw new Error("사용자 ID가 필요합니다.");
-    }
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
 
     const reports = await prisma.report.findMany({
       where: { userId },
@@ -222,11 +233,15 @@ export async function getUserReports(userId) {
  */
 export async function deleteReport(id) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     if (!id) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
-    await prisma.report.delete({ where: { id } });
+    await prisma.report.delete({ where: { id, userId } });
 
     return { error: null, success: true };
   } catch (error) {

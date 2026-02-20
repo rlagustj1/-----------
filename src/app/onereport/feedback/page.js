@@ -317,12 +317,12 @@ export default function AiFeedbackPage() {
 
   React.useEffect(() => {
     async function fetchDocs() {
-      if (status !== "authenticated" || !user) return;
-      const { data } = await getUserReports(user.id || user.email);
+      if (status !== "authenticated") return;
+      const { data } = await getUserReports();
       if (data) setDocHistory(data);
     }
     if (status === "authenticated") fetchDocs();
-  }, [status, user]);
+  }, [status]);
 
   if (status === "loading" || !user) return null;
 

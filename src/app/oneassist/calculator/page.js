@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
-import { Search } from "lucide-react";
+import Search from "@/components/common/Search";
+import { useAppContent } from "@/components/provider/AppContext";
+import { solveMathAction } from "@/actions/wolfram";
 import { alert } from "mdui/functions/alert.js";
 
 // Existing Components (Adapted for Page)
@@ -67,14 +69,12 @@ export default function CalculatorPage() {
     setLoading(true);
     setResult(null);
 
-    // Build query params
-    let apiUrl = `/api/assist/wolfram?input=${encodeURIComponent(query)}`;
-
     try {
-      const res = await fetch(apiUrl);
-      const data = await res.json();
+      const { data, error } = await solveMathAction(query);
 
-      if (data.error) throw new Error(data.error);
+      if (error) {
+        throw new Error(error);
+      }
 
       setResult(data);
     } catch (err) {

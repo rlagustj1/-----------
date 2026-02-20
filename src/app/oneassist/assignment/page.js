@@ -4,6 +4,10 @@ import React, { useState, useRef, useEffect } from "react";
 import styled from "styled-components";
 import { useAppContent } from "@/components/provider/AppContext";
 import LatexRenderer from "@/components/LatexRenderer";
+import {
+  uploadAndAnalyzeFileAction,
+  chatWithFileAction,
+} from "../_actions/assist";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import {
@@ -96,9 +100,11 @@ export default function AssignmentHelperPage() {
   const { assistHistory, setAssistHistory } = useAppContent();
   const [file, setFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [fileReady, setFileReady] = useState(false);
+  const [isFileReady, setIsFileReady] = useState(false); // Changed from fileReady
   const [fileContent, setFileContent] = useState("");
   const [fileName, setFileName] = useState("");
+  const [fileType, setFileType] = useState(""); // New state
+  const [initialAnalysis, setInitialAnalysis] = useState(""); // New state
   const [messages, setMessages] = useState([
     {
       role: "assistant",
@@ -127,28 +133,24 @@ export default function AssignmentHelperPage() {
       const formData = new FormData();
       formData.append("file", selectedFile);
 
-      const response = await fetch("/api/assist/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const {
+        analysis,
+        fileName: outFileName,
+        fileType: outFileType,
+        fileContentRaw,
+        error,
+      } = await uploadAndAnalyzeFileAction(formData);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "파일 업로드 실패");
+      if (error) {
+        throw new Error(error);
       }
 
-      setFileReady(true);
-      setFileName(data.fileName);
-      setFileContent(data.analysis);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: `📄 파일 "${data.fileName}" 분석이 완료되었습니다!\n\n${data.analysis}\n\n---\n궁금한 점이 있으면 자유롭게 질문해주세요!`,
-        },
-      ]);
+      setFileName(outFileName);
+      setFileType(outFileType);
+      setFileContent(fileContentRaw);
+      setInitialAnalysis(analysis);
+      setIsFileReady(true);
+      setMessages([{ role: "assistant", content: analysis }]);
     } catch (error) {
       console.error("Upload Error:", error);
       alert({
@@ -163,7 +165,7 @@ export default function AssignmentHelperPage() {
   };
 
   const handleSendMessage = async () => {
-    if (!input.trim() || !fileReady) return;
+    if (!input.trim() || !isFileReady) return;
 
     const userMsg = input;
     setInput("");
@@ -171,27 +173,19 @@ export default function AssignmentHelperPage() {
     setIsThinking(true);
 
     try {
-      const response = await fetch("/api/assist/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: userMsg,
-          fileContent,
-          fileName,
-          chatHistory: messages.filter((m) => m.role !== "system"),
-        }),
-      });
+      const { response, error } = await chatWithFileAction(
+        userMsg,
+        fileContent,
+        fileName,
+        messages,
+      );
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "응답 생성 실패");
+      if (error) {
+        throw new Error(error);
       }
 
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.response },
-      ]);
+      const assistantMsg = { role: "assistant", content: response };
+      setMessages((prev) => [...prev, assistantMsg]);
     } catch (error) {
       console.error("Chat Error:", error);
       setMessages((prev) => [

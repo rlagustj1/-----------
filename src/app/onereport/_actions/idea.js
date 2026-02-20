@@ -2,12 +2,18 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 
 /**
  * 리포트와 연결되지 않은 독립된 '아이디어'(Draft) 목록을 가져옵니다.
  */
-export async function getIdeas(userId) {
+export async function getIdeas() {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     const ideas = await prisma.draft.findMany({
       where: {
         userId,
@@ -26,8 +32,12 @@ export async function getIdeas(userId) {
 /**
  * 새로운 아이디어(독립 Draft)를 생성합니다.
  */
-export async function createIdea(userId, ideaData) {
+export async function createIdea(ideaData) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     const {
       title,
       subject,
@@ -72,8 +82,12 @@ export async function createIdea(userId, ideaData) {
 /**
  * 아이디어를 삭제합니다.
  */
-export async function deleteIdea(ideaId, userId) {
+export async function deleteIdea(ideaId) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+    const userId = session.user.id;
+
     await prisma.draft.delete({
       where: { id: ideaId, userId, reportId: null },
     });

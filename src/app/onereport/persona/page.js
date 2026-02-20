@@ -143,7 +143,7 @@ export default function PersonaPage() {
     setPersona(currentInput);
 
     // 2. DB 저장
-    const { error } = await updateUserPersona(user.id, currentInput);
+    const { error } = await updateUserPersona(currentInput);
 
     if (error) {
       alert({

@@ -15,9 +15,9 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import { useAppContent } from "../AppContext";
+import { useAppContent } from "../provider/AppContext";
 import SubscriptionModal from "../SubscriptionModal";
-import { uploadAndAnalyzeFileAction } from "@/actions/assist";
+import { uploadAndAnalyzeFileAction } from "../../app/oneassist/_actions/assist";
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
