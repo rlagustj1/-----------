@@ -22,12 +22,12 @@ COPY . .
 # Enable corepack for pnpm in builder stage too
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
-# Next.js collects completely anonymous telemetry data about general usage.
-# Learn more here: https://nextjs.org/telemetry
-# ENV NEXT_TELEMETRY_DISABLED 1
+# 빌드 시점에 DATABASE_URL이 제공되지 않을 경우를 대비한 가짜 주소 (기본값)
+# PrismaConfigEnvError를 방지하기 위함이며, 실제 런타임에는 환경 변수를 통해 실제 주소를 주입받습니다.
+ARG DATABASE_URL="mysql://placeholder:3306/db"
 
 # Generate Prisma Client
-RUN pnpm exec prisma generate
+RUN DATABASE_URL=$DATABASE_URL pnpm exec prisma generate
 
 # Build the application
 RUN pnpm run build
@@ -36,8 +36,8 @@ RUN pnpm run build
 FROM base AS runner
 WORKDIR /app
 
-ENV NODE_ENV production
-# ENV NEXT_TELEMETRY_DISABLED 1
+ENV NODE_ENV=production
+# ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
@@ -52,15 +52,15 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Optional: Copy prisma schema if you need it for runtime migrations (not recommended in Docker, but sometimes useful)
+# Optional: Copy prisma schema if you need it for runtime migrations
 # COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
 USER nextjs
 
 EXPOSE 3000
 
-ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
 
 # server.js is created by next build from the standalone output
 CMD ["node", "server.js"]
