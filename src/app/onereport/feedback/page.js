@@ -30,27 +30,31 @@ const FeedbackLayout = styled.div`
   display: grid;
   grid-template-columns: 1fr 350px;
   gap: 30px;
+  height: calc(100vh - 180px); /* 화면 높이에 맞게 제한하여 개별 스크롤 가능하도록 설정 */
 
-  @media (max-width: 900px) {
+  @media (max-width: 1000px) {
     grid-template-columns: 1fr;
+    height: auto;
   }
 `;
 
 const DocumentPreview = styled(Card)`
   padding: 0;
-  min-height: 600px;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden; /* 영역을 벗어나지 않게 고정 */
 
   .header {
-    padding: 40px;
+    padding: 25px 40px;
     border-bottom: 1px solid var(--surface-border);
+    flex-shrink: 0;
   }
 
   .editor-area {
     flex: 1;
     position: relative;
-    padding: 40px;
+    overflow: hidden;
   }
 `;
 
@@ -66,29 +70,56 @@ const AnalyzingOverlay = styled.div`
   text-align: center;
 `;
 
+const commonEditorStyles = `
+  padding: 40px;
+  font-size: 1.1rem;
+  line-height: 2;
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  box-sizing: border-box;
+`;
+
 const InvisibleEditor = styled.textarea`
+  ${commonEditorStyles}
   width: 100%;
   height: 100%;
   background: transparent;
   border: none;
-  color: white;
-  font-size: 1.1rem;
-  line-height: 2;
-  font-family: inherit;
+  color: ${(props) => (props.$hasFeedbacks ? "transparent" : "white")};
+  caret-color: white;
   resize: none;
   outline: none;
-  position: ${(props) => (props.$isHidden ? "absolute" : "relative")};
-  z-index: ${(props) => (props.$isHidden ? 1 : 2)};
-  opacity: ${(props) => (props.$isHidden ? 0 : 1)};
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
 `;
 
 const HighlightedContent = styled.div`
-  font-size: 1.1rem;
-  line-height: 2;
-  white-space: pre-wrap;
-  position: relative;
-  z-index: 2;
-  cursor: text;
+  ${commonEditorStyles}
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: ${(props) => (props.$isHovering ? "rgba(255, 255, 255, 0.3)" : "white")};
+  transition: color 0.3s ease;
+  pointer-events: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  
+  span {
+    color: white; /* 하이라이트된 글씨만 온전히 밝게 유지 */
+    transition: opacity 0.3s ease;
+  }
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 `;
 
 const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
@@ -111,20 +142,25 @@ const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
 `;
 
 const FeedbackItem = styled(Card)`
-  padding: 15px;
+  padding: 16px 20px;
   font-size: 0.85rem;
-  border-left: 4px solid
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 5px solid
     ${(props) =>
     props.$type === "improve"
       ? "var(--primary-color)"
       : props.$type === "logic"
-        ? "var(--secondary-color)"
-        : "#ff6464"};
+        ? "#ffbd39"
+        : "#ff6b6b"};
   cursor: pointer;
   transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 
   &:hover {
-    transform: translateX(5px);
+    transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.2);
   }
@@ -132,34 +168,52 @@ const FeedbackItem = styled(Card)`
   .type-header {
     display: flex;
     align-items: center;
-    gap: 5px;
-    margin-bottom: 8px;
-    font-weight: 600;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e6edf3;
   }
 
   .original-text {
-    color: var(--text-secondary);
-    margin-bottom: 8px;
+    color: #7d8590;
+    font-size: 0.9rem;
     text-decoration: line-through;
-    opacity: 0.6;
+    wordBreak: keep-all;
+    line-height: 1.5;
   }
 
   .suggestion {
-    color: white;
-    background: rgba(0, 210, 255, 0.1);
-    padding: 8px;
+    background: rgba(31, 111, 235, 0.1);
+    border: 1px dashed rgba(47, 129, 247, 0.4);
     border-radius: 6px;
-    border: 1px dashed rgba(0, 210, 255, 0.3);
+    padding: 12px;
+    color: ${(props) => (props.$type === "logic" ? "#8b949e" : "#e6edf3")};
+    line-height: 1.5;
+    font-size: 0.9rem;
+    word-break: keep-all;
+  }
+  
+  .reason {
+    font-size: 0.8rem;
+    color: #7d8590;
   }
 
   .apply-hint {
-    margin-top: 10px;
-    font-size: 0.75rem;
-    color: var(--primary-color);
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #e6edf3;
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-weight: 600;
+    gap: 6px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    width: fit-content;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
   }
 `;
 
@@ -249,6 +303,8 @@ export default function AiFeedbackPage() {
   const [feedbacks, setFeedbacks] = useState([]);
   const [docHistory, setDocHistory] = useState([]);
   const [content, setContent] = useState("");
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const highlightRef = React.useRef(null);
 
   React.useEffect(() => {
     if (status === "unauthenticated") {
@@ -304,9 +360,29 @@ export default function AiFeedbackPage() {
     setFeedbacks(newFeedbacks);
   };
 
+  const handleMouseEnter = (idx) => {
+    setHoveredIndex(idx);
+    setTimeout(() => {
+      const el = document.getElementById(`fb-highlight-${idx}`);
+      if (el && highlightRef.current) {
+        const container = highlightRef.current;
+        const targetTop = el.offsetTop;
+        const containerHalfHeight = container.clientHeight / 2;
+        const scrollPos = Math.max(0, targetTop - containerHalfHeight);
+
+        container.scrollTo({ top: scrollPos, behavior: 'smooth' });
+
+        const textarea = document.getElementById("invisible-editor");
+        if (textarea) {
+          textarea.scrollTo({ top: scrollPos, behavior: 'smooth' });
+        }
+      }
+    }, 50);
+  };
+
   const highlightContent = (text) => {
     let highlighted = text;
-    feedbacks.forEach((fb) => {
+    feedbacks.forEach((fb, idx) => {
       const color =
         fb.type === "improve"
           ? "rgba(0, 210, 255, 0.3)"
@@ -324,9 +400,14 @@ export default function AiFeedbackPage() {
       const escapedText = fb.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp(`(${escapedText})`, "g");
 
+      const isHovered = hoveredIndex === idx;
+      const isDimmed = hoveredIndex !== null && hoveredIndex !== idx;
+      const opacityStyle = isDimmed ? "opacity: 0.3;" : "opacity: 1;";
+      const hoverStyle = isHovered ? "box-shadow: 0 0 0 3px rgba(255,255,255,0.4); z-index: 10; position: relative;" : "";
+
       highlighted = highlighted.replace(
         regex,
-        `<span style="background: ${color}; border-bottom: 2px solid ${borderColor}; padding: 2px 0;">$1</span>`,
+        `<span id="fb-highlight-${idx}" style="background: ${color}; border-bottom: 2px solid ${borderColor}; padding: 2px 4px; border-radius: 4px; transition: all 0.3s ease; ${opacityStyle} ${hoverStyle}">$1</span>`,
       );
     });
     return highlighted;
@@ -386,29 +467,26 @@ export default function AiFeedbackPage() {
             ) : null}
 
             <InvisibleEditor
-              $isHidden={feedbacks.length > 0}
+              id="invisible-editor"
+              $hasFeedbacks={feedbacks.length > 0}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="여기에 분석할 내용을 입력하세요..."
+              spellCheck="false"
+              onScroll={(e) => {
+                if (highlightRef.current) {
+                  highlightRef.current.scrollTop = e.target.scrollTop;
+                  highlightRef.current.scrollLeft = e.target.scrollLeft;
+                }
+              }}
             />
 
             {feedbacks.length > 0 && !analyzing && (
               <HighlightedContent
+                ref={highlightRef}
+                $isHovering={hoveredIndex !== null}
                 dangerouslySetInnerHTML={{ __html: highlightContent(content) }}
-                onClick={() => setFeedbacks([])} // Click to re-edit
               />
-            )}
-
-            {feedbacks.length > 0 && (
-              <p
-                style={{
-                  marginTop: "20px",
-                  fontSize: "0.8rem",
-                  color: "var(--text-secondary)",
-                }}
-              >
-                * 하이라이트된 텍스트를 클릭하면 다시 편집할 수 있습니다.
-              </p>
             )}
           </div>
         </DocumentPreview>
@@ -437,28 +515,51 @@ export default function AiFeedbackPage() {
           )}
 
           <div className="items">
-            {feedbacks.map((item, idx) => (
-              <FeedbackItem
-                key={idx}
-                $type={item.type}
-                onClick={() => handleApplySuggestion(idx)}
-              >
-                <div className="type-header">
-                  <CheckCircle size={14} />
-                  {item.type === "improve"
-                    ? "표현 개선"
-                    : item.type === "logic"
-                      ? "논리 보완"
-                      : "맞춤법"}
-                </div>
-                <p className="original-text">기존: &quot;{item.text}&quot;</p>
-                <p className="suggestion">{item.suggestion}</p>
-                <div className="apply-hint">
-                  <Wand2 size={12} />
-                  클릭하여 본문에 바로 적용
-                </div>
-              </FeedbackItem>
-            ))}
+            {feedbacks.map((item, idx) => {
+              const isLogicOrStructure = item.type === "logic" || item.type === "structure";
+
+              let headerText = "맞춤법";
+              let accentColor = "#ff6b6b";
+              if (item.type === "logic") {
+                headerText = "논리 보완";
+                accentColor = "#ffbd39";
+              } else if (item.type === "improve") {
+                headerText = "표현 개선";
+                accentColor = "var(--primary-color)";
+              }
+
+              return (
+                <FeedbackItem
+                  key={idx}
+                  $type={item.type}
+                  onMouseEnter={() => handleMouseEnter(idx)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
+                  <div className="type-header">
+                    <CheckCircle size={14} color={accentColor} />
+                    {headerText}
+                  </div>
+                  <div className="original-text">기존: &quot;{item.text}&quot;</div>
+                  <div className="suggestion">{item.suggestion}</div>
+
+                  {item.reason && (
+                    <div className="reason">💡 {item.reason}</div>
+                  )}
+
+                  {!isLogicOrStructure ? (
+                    <div className="apply-hint" onClick={() => handleApplySuggestion(idx)}>
+                      <Wand2 size={12} />
+                      클릭하여 본문에 바로 적용
+                    </div>
+                  ) : (
+                    <div className="apply-hint" style={{ color: "#ffbd39", cursor: "default", background: "transparent" }}>
+                      <AlertCircle size={12} />
+                      추천 제안 (직접 수정 필요)
+                    </div>
+                  )}
+                </FeedbackItem>
+              );
+            })}
           </div>
         </FeedbackSidebar>
       </FeedbackLayout>

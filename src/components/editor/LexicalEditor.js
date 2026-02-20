@@ -277,6 +277,71 @@ const LexicalEditor = forwardRef(function LexicalEditor(
           });
         }
       },
+      highlightAndScrollToText: (targetText) => {
+        if (!editorInstance || !targetText) return;
+
+        const cleanTarget = targetText.trim();
+        // 분절된 마크다운을 대비하기 위해 검색 단어를 8글자로 짧게 잡아 선두 부분을 찾습니다.
+        const searchStr = cleanTarget.length > 8 ? cleanTarget.substring(0, 8) : cleanTarget;
+        if (!searchStr) return;
+
+        editorInstance.update(() => {
+          const root = $getRoot();
+          const textNodes = root.getAllTextNodes();
+
+          let foundNode = null;
+          let foundIndex = -1;
+
+          for (const node of textNodes) {
+            const textContent = node.getTextContent();
+            let index = textContent.indexOf(cleanTarget);
+
+            if (index !== -1) {
+              foundNode = node;
+              foundIndex = index;
+              break;
+            }
+
+            // 전체 일치 실패 시 선두 부분(8자) 검색
+            index = textContent.indexOf(searchStr);
+            if (index !== -1) {
+              foundNode = node;
+              foundIndex = index;
+              break;
+            }
+          }
+
+          if (foundNode && foundIndex !== -1) {
+            const textContent = foundNode.getTextContent();
+            let selectLength = cleanTarget.length;
+            if (foundIndex + selectLength > textContent.length) {
+              selectLength = textContent.length - foundIndex;
+            }
+
+            // 1. Lexical의 해당 텍스트 노드를 블록(Selection) 상태로 만듭니다.
+            foundNode.select(foundIndex, foundIndex + selectLength);
+
+            // 2. 에디터에 강제로 포커스를 주어, 블록 지정된 텍스트가 브라우저 선택 영역 하이라이트(보라색 기본 배경)로 화면에 활성화되도록 합니다.
+            editorInstance.focus();
+
+            // 3. 렌더링 후 해당 텍스트 엘리먼트를 화면 중앙으로 스크롤 합니다.
+            setTimeout(() => {
+              const domElement = editorInstance.getElementByKey(foundNode.getKey());
+              if (domElement) {
+                domElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              } else {
+                const parent = foundNode.getParent();
+                if (parent) {
+                  const parentDom = editorInstance.getElementByKey(parent.getKey());
+                  if (parentDom) {
+                    parentDom.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
+                }
+              }
+            }, 30);
+          }
+        });
+      },
     }),
     [editorInstance],
   );

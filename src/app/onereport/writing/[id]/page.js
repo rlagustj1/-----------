@@ -10,6 +10,8 @@ import {
   BookOpen,
   Info,
   Check,
+  CheckCircle2,
+  Wand2,
   AlertCircle,
   Download,
 } from "lucide-react";
@@ -492,124 +494,132 @@ export default function WritingPage() {
                 <div
                   style={{ display: "flex", flexDirection: "column", gap: 10 }}
                 >
-                  {realtimeSuggestions.map((item, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: "10px",
-                        background: "rgba(255, 255, 255, 0.02)",
-                        border: "1px solid rgba(255, 255, 255, 0.06)",
-                        fontSize: "0.8rem",
-                      }}
-                    >
+                  {realtimeSuggestions.map((item, idx) => {
+                    const isLogicOrStructure = item.type === "logic" || item.type === "structure";
+
+                    let headerText = "맞춤법";
+                    let accentColor = "#ff6b6b";
+                    if (item.type === "logic") {
+                      headerText = "논리/근거";
+                      accentColor = "#ffbd39";
+                    } else if (item.type === "structure") {
+                      headerText = "단락 구성";
+                      accentColor = "#4dabf7";
+                    }
+
+                    return (
                       <div
+                        key={idx}
+                        onMouseEnter={() => {
+                          if (item.original_text && editorRef.current?.highlightAndScrollToText) {
+                            editorRef.current.highlightAndScrollToText(item.original_text);
+                          }
+                        }}
                         style={{
+                          padding: "16px 20px",
+                          borderRadius: "12px",
+                          background: "#161b22", // 어두운 배경
+                          border: "1px solid rgba(255, 255, 255, 0.08)",
+                          borderLeft: `5px solid ${accentColor}`,
+                          fontSize: "0.85rem",
+                          transition: "all 0.2s ease-in-out",
+                          cursor: "pointer",
                           display: "flex",
-                          justifyContent: "space-between",
-                          marginBottom: "4px",
+                          flexDirection: "column",
+                          gap: "12px",
                         }}
                       >
-                        <span
-                          style={{
-                            fontWeight: 600,
-                            textTransform: "uppercase",
-                            fontSize: "0.72rem",
-                          }}
-                        >
-                          {item.type === "grammar"
-                            ? "표현/문법"
-                            : item.type === "logic"
-                              ? "논리"
-                              : "구성"}
-                        </span>
-                        {item.severity && (
-                          <span
-                            style={{
-                              fontSize: "0.7rem",
-                              padding: "2px 8px",
-                              borderRadius: "999px",
-                              background:
-                                item.severity === "high"
-                                  ? "rgba(255, 107, 107, 0.18)"
-                                  : item.severity === "medium"
-                                    ? "rgba(255, 189, 57, 0.18)"
-                                    : "rgba(144, 238, 144, 0.18)",
-                              color:
-                                item.severity === "high"
-                                  ? "#ff6b6b"
-                                  : item.severity === "medium"
-                                    ? "#ffbd39"
-                                    : "#9ae6b4",
-                            }}
-                          >
-                            {item.severity === "high"
-                              ? "우선 수정"
-                              : item.severity === "medium"
-                                ? "중요"
-                                : "가벼운 제안"}
+                        {/* 헤더 */}
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <CheckCircle2 size={16} color={accentColor} />
+                          <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#e6edf3" }}>
+                            {headerText}
                           </span>
+                        </div>
+
+                        {/* 기존 원문 (취소선) */}
+                        {item.original_text && (
+                          <div style={{ color: "#7d8590", fontSize: "0.9rem", textDecoration: "line-through", wordBreak: "keep-all", lineHeight: 1.5 }}>
+                            기존: "{item.original_text}"
+                          </div>
                         )}
-                      </div>
-                      {item.original_text && (
-                        <div
-                          style={{
-                            marginBottom: "4px",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
-                          <span style={{ opacity: 0.7 }}>원문: </span>
-                          <span>&quot;{item.original_text}&quot;</span>
-                        </div>
-                      )}
-                      {item.suggestion && (
-                        <div style={{ marginBottom: "4px" }}>
-                          <span style={{ opacity: 0.7 }}>제안: </span>
-                          <span>&quot;{item.suggestion}&quot;</span>
-                        </div>
-                      )}
-                      {item.reason && (
-                        <div
-                          style={{
-                            marginBottom: "6px",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
-                          <span style={{ opacity: 0.7 }}>이유: </span>
-                          <span>{item.reason}</span>
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          gap: 6,
-                          marginTop: 4,
-                        }}
-                      >
-                        <ButtonOutline
-                          style={{
-                            padding: "4px 8px",
-                            fontSize: "0.75rem",
+
+                        {/* 추천 대치어 (점선 박스) */}
+                        {item.suggestion && (
+                          <div style={{
+                            background: "rgba(31, 111, 235, 0.1)", // 은은한 파란색 배경 (사진과 유사)
+                            border: "1px dashed rgba(47, 129, 247, 0.4)",
                             borderRadius: "6px",
-                          }}
-                        >
-                          무시
-                        </ButtonOutline>
-                        <ButtonPrimary
-                          style={{
-                            padding: "4px 8px",
-                            fontSize: "0.75rem",
-                            borderRadius: "6px",
-                          }}
-                          onClick={() => handleApplySuggestion(item, idx)}
-                        >
-                          <Check size={12} />
-                          적용
-                        </ButtonPrimary>
+                            padding: "12px",
+                            color: isLogicOrStructure ? "#8b949e" : "#e6edf3",
+                            lineHeight: "1.5",
+                            fontSize: "0.9rem",
+                            wordBreak: "keep-all"
+                          }}>
+                            {item.suggestion}
+                          </div>
+                        )}
+
+                        {/* 도움말 */}
+                        {item.reason && (
+                          <div style={{ fontSize: "0.8rem", color: "#7d8590" }}>
+                            💡 {item.reason}
+                          </div>
+                        )}
+
+                        {/* 본문 적용 액션 (논리/구조가 아닐 때만) */}
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px" }}>
+                          <ButtonOutline
+                            style={{
+                              padding: "4px 8px",
+                              fontSize: "0.75rem",
+                              borderRadius: "6px",
+                              borderColor: "transparent",
+                              background: "rgba(255, 255, 255, 0.05)",
+                              color: "#8b949e"
+                            }}
+                            onClick={() => setRealtimeSuggestions(prev => prev.filter((_, i) => i !== idx))}
+                          >
+                            무시
+                          </ButtonOutline>
+
+                          {!isLogicOrStructure ? (
+                            <div
+                              onClick={() => handleApplySuggestion(item, idx)}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                color: "#e6edf3",
+                                fontSize: "0.85rem",
+                                fontWeight: 500,
+                                cursor: "pointer",
+                                padding: "4px 8px",
+                                borderRadius: "6px",
+                                transition: "background 0.2s"
+                              }}
+                              onMouseOver={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
+                              onMouseOut={(e) => e.currentTarget.style.background = "transparent"}
+                            >
+                              <Wand2 size={15} />
+                              클릭하여 본문에 바로 적용
+                            </div>
+                          ) : (
+                            <div style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              color: "#ffbd39",
+                              fontSize: "0.8rem",
+                            }}>
+                              <Info size={14} />
+                              추천 제안 (직접 수정 필요)
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
