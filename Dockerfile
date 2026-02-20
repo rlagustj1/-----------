@@ -25,12 +25,13 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 # 빌드 시점에 DATABASE_URL이 제공되지 않을 경우를 대비한 가짜 주소 (기본값)
 # PrismaConfigEnvError를 방지하기 위함이며, 실제 런타임에는 환경 변수를 통해 실제 주소를 주입받습니다.
 ARG DATABASE_URL="mysql://placeholder:3306/db"
+ARG OPENAI_API_KEY="sk-placeholder-api-key-for-build-purposes"
 
 # Generate Prisma Client
 RUN DATABASE_URL=$DATABASE_URL pnpm exec prisma generate
 
 # Build the application
-RUN pnpm run build
+RUN OPENAI_API_KEY=$OPENAI_API_KEY pnpm run build
 
 # 3. Production image, copy all the files and run next
 FROM base AS runner

@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY?.trim(),
-});
-
 // Phase 1: AI Curation & Resource Setup
 const CURATION_SYSTEM = `You are an AI learning curator for Korean students. Given a concept, generate a comprehensive learning roadmap.
 You MUST respond in valid JSON with this exact structure:
@@ -133,6 +129,10 @@ export async function POST(req) {
         { status: 500 },
       );
     }
+
+    const openai = new OpenAI({
+      apiKey: apiKey,
+    });
 
     let systemPrompt = "";
     let userMessages = [];
