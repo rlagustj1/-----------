@@ -223,7 +223,7 @@ export default function AssignmentHelperPage() {
 
   const handleNewChat = () => {
     setFile(null);
-    setFileReady(false);
+    setIsFileReady(false);
     setFileContent("");
     setFileName("");
     setMessages([
@@ -241,7 +241,7 @@ export default function AssignmentHelperPage() {
     setFileName(record.fileName);
     setFileContent(record.fileContent);
     setMessages(record.messages);
-    setFileReady(true);
+    setIsFileReady(true);
   };
 
   const handleDeleteHistory = (e, idx) => {
@@ -263,7 +263,7 @@ export default function AssignmentHelperPage() {
       <Content>
         <PageTitle>과제 도우미</PageTitle>
 
-        {!fileReady ? (
+        {!isFileReady ? (
           <div
             style={{
               display: "flex",
