@@ -29,7 +29,7 @@ const Overlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: ${fadeIn} 0.3s ease-out;
+  /* animation: ${fadeIn} 0.3s ease-out; */
   padding: 20px;
 `;
 
@@ -43,7 +43,7 @@ const ModalContent = styled.div`
   overflow-y: auto;
   position: relative;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-  animation: ${slideUp} 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  /* animation: ${slideUp} 0.4s cubic-bezier(0.16, 1, 0.3, 1); */
   display: flex;
   flex-direction: column;
 `;
@@ -59,6 +59,7 @@ const Header = styled.div`
     margin: 0 0 10px;
     background: linear-gradient(135deg, #fff, #a0aec0);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 

@@ -143,7 +143,7 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  animation: fadeIn 0.2s ease-out;
+  /* animation: fadeIn 0.2s ease-out; */
 
   @keyframes fadeIn {
     from {
@@ -166,7 +166,7 @@ const ModalContent = styled.div`
   position: relative;
   overflow-y: auto;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.3s ease-out;
+  /* animation: slideUp 0.3s ease-out; */
 
   @keyframes slideUp {
     from {

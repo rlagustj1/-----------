@@ -55,7 +55,7 @@ export default function WritingIndexPage() {
         size={40}
         style={{
           color: "var(--primary-color)",
-          animation: "spin 1s linear infinite",
+          /* animation: "spin 1s linear infinite", */
         }}
       />
       <p>새 문서를 준비하는 중...</p>

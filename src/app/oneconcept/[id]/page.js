@@ -149,7 +149,7 @@ export default function ConceptSessionPage() {
       }
     }
     init();
-  }, [id, user?.id, loadSessionData, router]);
+  }, [id, user, loadSessionData, router]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -187,12 +187,15 @@ export default function ConceptSessionPage() {
       }
       setIsLoading(false);
     },
-    [id, user?.id],
+    [id, user],
   );
 
   useEffect(() => {
     if (isReady && conceptInput && !curation && phase === "idle") {
-      handleCurate(conceptInput);
+      const timer = setTimeout(() => {
+        handleCurate(conceptInput);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isReady, conceptInput, curation, phase, handleCurate]);
 

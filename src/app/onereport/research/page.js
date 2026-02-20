@@ -123,7 +123,7 @@ const DraftTriggerModal = styled.div`
     max-width: 500px;
     width: 90%;
     text-align: center;
-    animation: slideUp 0.3s ease;
+    /* animation: slideUp 0.3s ease; */
   }
 
   @keyframes slideUp {

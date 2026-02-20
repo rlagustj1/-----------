@@ -207,7 +207,7 @@ const SuggestionsView = styled.div`
   box-shadow: var(--mdui-shadow-2);
   padding: 8px 0 16px 0;
   z-index: 100;
-  animation: ${fadeIn} 0.2s cubic-bezier(0.2, 0, 0, 1);
+  /* animation: ${fadeIn} 0.2s cubic-bezier(0.2, 0, 0, 1); */
   overflow: hidden;
 `;
 

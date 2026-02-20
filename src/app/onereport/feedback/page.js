@@ -30,7 +30,9 @@ const FeedbackLayout = styled.div`
   display: grid;
   grid-template-columns: 1fr 350px;
   gap: 30px;
-  height: calc(100vh - 180px); /* 화면 높이에 맞게 제한하여 개별 스크롤 가능하도록 설정 */
+  height: calc(
+    100vh - 180px
+  ); /* 화면 높이에 맞게 제한하여 개별 스크롤 가능하도록 설정 */
 
   @media (max-width: 1000px) {
     grid-template-columns: 1fr;
@@ -104,17 +106,18 @@ const HighlightedContent = styled.div`
   position: absolute;
   inset: 0;
   z-index: 1;
-  color: ${(props) => (props.$isHovering ? "rgba(255, 255, 255, 0.3)" : "white")};
+  color: ${(props) =>
+    props.$isHovering ? "rgba(255, 255, 255, 0.3)" : "white"};
   transition: color 0.3s ease;
   pointer-events: none;
   overflow-y: auto;
   overflow-x: hidden;
-  
+
   span {
     color: white; /* 하이라이트된 글씨만 온전히 밝게 유지 */
     transition: opacity 0.3s ease;
   }
-  
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -148,11 +151,11 @@ const FeedbackItem = styled(Card)`
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 5px solid
     ${(props) =>
-    props.$type === "improve"
-      ? "var(--primary-color)"
-      : props.$type === "logic"
-        ? "#ffbd39"
-        : "#ff6b6b"};
+      props.$type === "improve"
+        ? "var(--primary-color)"
+        : props.$type === "logic"
+          ? "#ffbd39"
+          : "#ff6b6b"};
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -178,7 +181,7 @@ const FeedbackItem = styled(Card)`
     color: #7d8590;
     font-size: 0.9rem;
     text-decoration: line-through;
-    wordBreak: keep-all;
+    word-break: keep-all;
     line-height: 1.5;
   }
 
@@ -192,7 +195,7 @@ const FeedbackItem = styled(Card)`
     font-size: 0.9rem;
     word-break: keep-all;
   }
-  
+
   .reason {
     font-size: 0.8rem;
     color: #7d8590;
@@ -244,7 +247,7 @@ const ModalContent = styled(Card)`
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.3s ease;
+  /* animation: slideUp 0.3s ease; */
 
   @keyframes slideUp {
     from {
@@ -370,11 +373,11 @@ export default function AiFeedbackPage() {
         const containerHalfHeight = container.clientHeight / 2;
         const scrollPos = Math.max(0, targetTop - containerHalfHeight);
 
-        container.scrollTo({ top: scrollPos, behavior: 'smooth' });
+        container.scrollTo({ top: scrollPos, behavior: "smooth" });
 
         const textarea = document.getElementById("invisible-editor");
         if (textarea) {
-          textarea.scrollTo({ top: scrollPos, behavior: 'smooth' });
+          textarea.scrollTo({ top: scrollPos, behavior: "smooth" });
         }
       }
     }, 50);
@@ -403,7 +406,9 @@ export default function AiFeedbackPage() {
       const isHovered = hoveredIndex === idx;
       const isDimmed = hoveredIndex !== null && hoveredIndex !== idx;
       const opacityStyle = isDimmed ? "opacity: 0.3;" : "opacity: 1;";
-      const hoverStyle = isHovered ? "box-shadow: 0 0 0 3px rgba(255,255,255,0.4); z-index: 10; position: relative;" : "";
+      const hoverStyle = isHovered
+        ? "box-shadow: 0 0 0 3px rgba(255,255,255,0.4); z-index: 10; position: relative;"
+        : "";
 
       highlighted = highlighted.replace(
         regex,
@@ -516,7 +521,8 @@ export default function AiFeedbackPage() {
 
           <div className="items">
             {feedbacks.map((item, idx) => {
-              const isLogicOrStructure = item.type === "logic" || item.type === "structure";
+              const isLogicOrStructure =
+                item.type === "logic" || item.type === "structure";
 
               let headerText = "맞춤법";
               let accentColor = "#ff6b6b";
@@ -539,7 +545,9 @@ export default function AiFeedbackPage() {
                     <CheckCircle size={14} color={accentColor} />
                     {headerText}
                   </div>
-                  <div className="original-text">기존: &quot;{item.text}&quot;</div>
+                  <div className="original-text">
+                    기존: &quot;{item.text}&quot;
+                  </div>
                   <div className="suggestion">{item.suggestion}</div>
 
                   {item.reason && (
@@ -547,12 +555,22 @@ export default function AiFeedbackPage() {
                   )}
 
                   {!isLogicOrStructure ? (
-                    <div className="apply-hint" onClick={() => handleApplySuggestion(idx)}>
+                    <div
+                      className="apply-hint"
+                      onClick={() => handleApplySuggestion(idx)}
+                    >
                       <Wand2 size={12} />
                       클릭하여 본문에 바로 적용
                     </div>
                   ) : (
-                    <div className="apply-hint" style={{ color: "#ffbd39", cursor: "default", background: "transparent" }}>
+                    <div
+                      className="apply-hint"
+                      style={{
+                        color: "#ffbd39",
+                        cursor: "default",
+                        background: "transparent",
+                      }}
+                    >
                       <AlertCircle size={12} />
                       추천 제안 (직접 수정 필요)
                     </div>

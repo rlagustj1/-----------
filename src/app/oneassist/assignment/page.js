@@ -395,23 +395,6 @@ export default function AssignmentHelperPage() {
             <MessagesArea>
               {messages.map((msg, idx) => (
                 <MessageBubble key={idx} $isUser={msg.role === "user"}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 4,
-                      fontSize: "0.8rem",
-                      opacity: 0.8,
-                    }}
-                  >
-                    {msg.role === "assistant" ? (
-                      <Bot size={16} />
-                    ) : (
-                      <User size={16} />
-                    )}
-                    {msg.role === "assistant" ? "AI Assist" : "Me"}
-                  </div>
                   <LatexRenderer text={msg.content} />
                 </MessageBubble>
               ))}

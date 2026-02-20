@@ -26,7 +26,7 @@ const FloatingToolbar = styled.div`
   padding: 4px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(16px);
-  animation: wuFadeIn 0.18s ease;
+  /* animation: wuFadeIn 0.18s ease; */
 
   @keyframes wuFadeIn {
     from {
@@ -78,7 +78,7 @@ const SuggestionsPanel = styled.div`
   backdrop-filter: blur(20px);
   min-width: 260px;
   max-width: 340px;
-  animation: wuFadeIn 0.2s ease;
+  /* animation: wuFadeIn 0.2s ease; */
 `;
 
 const PanelHeader = styled.div`
@@ -182,14 +182,14 @@ const LoadingBox = styled.div`
     margin-top: 10px;
   }
 
-  @keyframes spin {
+  /* @keyframes spin {
     to {
       transform: rotate(360deg);
     }
-  }
+  } */
 
   .spinner {
-    animation: spin 1s linear infinite;
+    /* animation: spin 1s linear infinite; */
     display: inline-block;
   }
 `;
@@ -249,8 +249,8 @@ export default function WordUpgradePlugin() {
           timeoutRef.current = setTimeout(handleSelectionChange, 250);
           return false;
         },
-        COMMAND_PRIORITY_LOW
-      )
+        COMMAND_PRIORITY_LOW,
+      ),
     );
   }, [editor, handleSelectionChange]);
 
@@ -340,7 +340,10 @@ export default function WordUpgradePlugin() {
           <PanelHeader>
             <div className="title">
               <Sparkles size={12} />
-              <span className="selected-text">"{selectedText}"</span> 대체 추천
+              <span className="selected-text">
+                &quot;{selectedText}&quot;
+              </span>{" "}
+              대체 추천
             </div>
             <button className="close-btn" onClick={handleClose}>
               <X size={14} />
