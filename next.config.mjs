@@ -6,6 +6,7 @@ const nextConfig = {
   },
   reactCompiler: true,
   serverExternalPackages: ["@prisma/client"],
+  output: "standalone",
 };
 
 export default nextConfig;
