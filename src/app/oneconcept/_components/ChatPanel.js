@@ -63,11 +63,11 @@ const MisconceptionCard = styled.div`
     font-weight: 700;
     letter-spacing: 0.08em;
     color: ${(p) =>
-      p.$sev === "critical"
-        ? "#ff7675"
-        : p.$sev === "major"
-          ? "#fdcb6e"
-          : "#81ecec"};
+    p.$sev === "critical"
+      ? "#ff7675"
+      : p.$sev === "major"
+        ? "#fdcb6e"
+        : "#81ecec"};
   }
 `;
 
@@ -727,6 +727,15 @@ export default function ChatPanel() {
           {messages.length >= 4 && !graphData && (
             <ActionButton onClick={handleStructure} disabled={isLoading}>
               <Network size={13} /> 지식 구조화
+            </ActionButton>
+          )}
+          {messages.length >= 4 && graphData && (
+            <ActionButton
+              onClick={handleStructure}
+              disabled={isLoading}
+              title="새로운 대화 내용을 반영하여 지식 지도를 다시 그립니다."
+            >
+              <RotateCcw size={13} /> 그래프 갱신
             </ActionButton>
           )}
           <ActionButton
