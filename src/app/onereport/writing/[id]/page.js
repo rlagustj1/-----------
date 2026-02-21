@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import dynamic from "next/dynamic";
 import {
   Sparkles,
@@ -33,128 +39,6 @@ import styled, { keyframes } from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
-
-const WritingWorkspace = styled.div`
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 30px;
-  height: calc(100vh - 180px);
-
-  @media (max-width: 1000px) {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
-`;
-
-const AiGuideSidebar = styled(Card)`
-  padding: 25px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-
-  h3 {
-    font-size: 1.1rem;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-`;
-
-const GuideItem = styled.div`
-  margin-bottom: 25px;
-  cursor: pointer;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  transition: all 0.2s;
-  position: relative;
-  overflow: hidden;
-
-  &:hover {
-    background: rgba(0, 210, 255, 0.05);
-    border-color: rgba(0, 210, 255, 0.2);
-
-    .apply-overlay {
-      opacity: 1;
-    }
-  }
-
-  h4 {
-    font-size: 0.95rem;
-    color: var(--primary-color);
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-
-  p {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
-
-  .apply-overlay {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: var(--primary-color);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-`;
-
-const EditorArea = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  height: 100%;
-`;
-
-const EditorHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  input {
-    background: transparent;
-    border: none;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: white;
-    flex: 1;
-    margin-right: 20px;
-    outline: none;
-
-    &::placeholder {
-      opacity: 0.3;
-    }
-  }
-`;
-
-const EditorContainer = styled(Card)`
-  flex: 1;
-  margin-bottom: 40px;
-  padding: 0; /* 패딩 제거 (내부 스크롤 사용) */
-  overflow: hidden; /* 내부 EditorRoot가 스크롤 처리 */
-  display: flex;
-  flex-direction: column;
-
-  /* Lexical Editor Styles */
-  .editor-shell {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-`;
 
 // Lexical Editor Dynamic Import
 const LexicalEditor = dynamic(
@@ -268,7 +152,7 @@ export default function WritingPage() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = useCallback(async () => {
     // draft는 updateReport 대신 upsertDraft로 별도 관리
     // (draft가 없는 새 문서는 draft 없이 저장)
     const { error } = await updateReport(id, {
@@ -289,7 +173,7 @@ export default function WritingPage() {
     } else {
       snackbar({ message: "문서가 저장되었습니다!" });
     }
-  };
+  }, [id, title, content]);
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
@@ -574,7 +458,7 @@ export default function WritingPage() {
                               lineHeight: 1.5,
                             }}
                           >
-                            기존: "{item.original_text}"
+                            기존: &quot;{item.original_text}&quot;
                           </div>
                         )}
 
@@ -865,3 +749,125 @@ export default function WritingPage() {
     </WritingWorkspace>
   );
 }
+
+const WritingWorkspace = styled.div`
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 30px;
+  height: calc(100vh - 180px);
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+`;
+
+const AiGuideSidebar = styled(Card)`
+  padding: 25px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+
+  h3 {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+`;
+
+const GuideItem = styled.div`
+  margin-bottom: 25px;
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    background: rgba(0, 210, 255, 0.05);
+    border-color: rgba(0, 210, 255, 0.2);
+
+    .apply-overlay {
+      opacity: 1;
+    }
+  }
+
+  h4 {
+    font-size: 0.95rem;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .apply-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--primary-color);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+`;
+
+const EditorArea = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+`;
+
+const EditorHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  input {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    flex: 1;
+    margin-right: 20px;
+    outline: none;
+
+    &::placeholder {
+      opacity: 0.3;
+    }
+  }
+`;
+
+const EditorContainer = styled(Card)`
+  flex: 1;
+  margin-bottom: 40px;
+  padding: 0; /* 패딩 제거 (내부 스크롤 사용) */
+  overflow: hidden; /* 내부 EditorRoot가 스크롤 처리 */
+  display: flex;
+  flex-direction: column;
+
+  /* Lexical Editor Styles */
+  .editor-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+`;

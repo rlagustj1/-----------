@@ -9,54 +9,6 @@ import { useAppContent } from "@/components/provider/AppContext";
 import { solveMathAction } from "@/actions/wolfram";
 import { alert } from "mdui/functions/alert.js";
 
-// Existing Components (Adapted for Page)
-const ResultArea = styled.div`
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-`;
-
-const PodCard = styled("mdui-card")`
-  padding: 20px;
-  width: 100%;
-`;
-
-const PodTitle = styled.h4`
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-  border-left: 4px solid rgb(var(--mdui-color-primary));
-  padding-left: 10px;
-  color: rgb(var(--mdui-color-on-surface));
-`;
-
-const SubPod = styled.div`
-  margin-bottom: 16px;
-
-  img {
-    max-width: 100%;
-    border-radius: 8px;
-    background: white; /* Wolfram images often have transparent bg which looks bad on dark mode */
-    padding: 8px;
-  }
-`;
-
-const Placeholder = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 400px;
-  color: rgb(var(--mdui-color-on-surface-variant));
-  gap: 16px;
-  opacity: 0.6;
-
-  p {
-    font-size: 1rem;
-  }
-`;
-
 export default function CalculatorPage() {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState(null);
@@ -160,3 +112,51 @@ export default function CalculatorPage() {
     </PageLayout>
   );
 }
+
+// Existing Components (Adapted for Page)
+const ResultArea = styled.div`
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+`;
+
+const PodCard = styled("mdui-card")`
+  padding: 20px;
+  width: 100%;
+`;
+
+const PodTitle = styled.h4`
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  border-left: 4px solid rgb(var(--mdui-color-primary));
+  padding-left: 10px;
+  color: rgb(var(--mdui-color-on-surface));
+`;
+
+const SubPod = styled.div`
+  margin-bottom: 16px;
+
+  img {
+    max-width: 100%;
+    border-radius: 8px;
+    background: white; /* Wolfram images often have transparent bg which looks bad on dark mode */
+    padding: 8px;
+  }
+`;
+
+const Placeholder = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  color: rgb(var(--mdui-color-on-surface-variant));
+  gap: 16px;
+  opacity: 0.6;
+
+  p {
+    font-size: 1rem;
+  }
+`;

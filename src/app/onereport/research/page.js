@@ -24,199 +24,6 @@ import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
 
-const SearchSection = styled.div`
-  text-align: center;
-  max-width: 800px;
-  margin: 0 auto 60px;
-`;
-
-const SearchContainer = styled(Card)`
-  display: flex;
-  padding: 8px;
-  margin-top: 30px;
-  border-radius: 16px;
-
-  &:focus-within {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
-  }
-`;
-
-const SearchInput = styled.input`
-  flex: 1;
-  background: transparent;
-  border: none;
-  padding: 15px 25px;
-  color: white;
-  font-size: 1.1rem;
-  outline: none;
-
-  &::placeholder {
-    color: var(--text-secondary);
-  }
-`;
-
-const ResultsLayout = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 30px;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const TopicRecommendation = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const KeepWidget = styled(Card)`
-  padding: 25px;
-  height: fit-content;
-
-  h3 {
-    font-size: 1rem;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-`;
-
-const KeepItem = styled.div`
-  padding: 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  margin-bottom: 10px;
-  font-size: 0.9rem;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--surface-border);
-  }
-
-  .subject {
-    font-size: 0.75rem;
-    color: var(--primary-color);
-    font-weight: 600;
-    margin-bottom: 4px;
-    display: block;
-  }
-`;
-
-const DraftTriggerModal = styled.div`
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(8px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-
-  .content {
-    max-width: 500px;
-    width: 90%;
-    text-align: center;
-    /* animation: slideUp 0.3s ease; */
-  }
-
-  @keyframes slideUp {
-    from {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-`;
-
-const ActionCard = styled(Card)`
-  padding: 30px 32px;
-  text-align: left;
-  cursor: pointer;
-
-  h3 {
-    font-size: 1.35rem;
-    margin-bottom: 10px;
-  }
-
-  p {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-  }
-`;
-
-const SectionTitle = styled.h2`
-  font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 25px;
-  font-weight: 600;
-`;
-
-const SubjectGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 20px;
-  max-height: 320px;
-  overflow-y: auto;
-  padding-right: 4px;
-
-  /* 커스텀 스크롤바 */
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-  }
-
-  @media (max-width: 700px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const SubjectItem = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 10px 16px;
-  background: ${(props) =>
-    props.$active ? "rgba(0, 210, 255, 0.12)" : "rgba(255, 255, 255, 0.03)"};
-  border: 1px solid
-    ${(props) =>
-      props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.08)"};
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
-  font-size: 0.9rem;
-  font-weight: ${(props) => (props.$active ? "600" : "400")};
-  color: ${(props) =>
-    props.$active ? "var(--primary-color)" : "var(--text-secondary)"};
-
-  &:hover {
-    background: ${(props) =>
-      props.$active ? "rgba(0, 210, 255, 0.15)" : "rgba(255, 255, 255, 0.06)"};
-    border-color: ${(props) =>
-      props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.2)"};
-    color: white;
-  }
-`;
-
 export default function ResearchPage() {
   const router = useRouter();
   const { user, status, persona, keepItems, setKeepItems } = useAppContent();
@@ -749,3 +556,196 @@ export default function ResearchPage() {
     </div>
   );
 }
+
+const SearchSection = styled.div`
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 60px;
+`;
+
+const SearchContainer = styled(Card)`
+  display: flex;
+  padding: 8px;
+  margin-top: 30px;
+  border-radius: 16px;
+
+  &:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+  }
+`;
+
+const SearchInput = styled.input`
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 15px 25px;
+  color: white;
+  font-size: 1.1rem;
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-secondary);
+  }
+`;
+
+const ResultsLayout = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 30px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const TopicRecommendation = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+`;
+
+const KeepWidget = styled(Card)`
+  padding: 25px;
+  height: fit-content;
+
+  h3 {
+    font-size: 1rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+`;
+
+const KeepItem = styled.div`
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--surface-border);
+  }
+
+  .subject {
+    font-size: 0.75rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+  }
+`;
+
+const DraftTriggerModal = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  .content {
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    /* animation: slideUp 0.3s ease; */
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+`;
+
+const ActionCard = styled(Card)`
+  padding: 30px 32px;
+  text-align: left;
+  cursor: pointer;
+
+  h3 {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+`;
+
+const SectionTitle = styled.h2`
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  font-weight: 600;
+`;
+
+const SubjectGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  /* 커스텀 스크롤바 */
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const SubjectItem = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 16px;
+  background: ${(props) =>
+    props.$active ? "rgba(0, 210, 255, 0.12)" : "rgba(255, 255, 255, 0.03)"};
+  border: 1px solid
+    ${(props) =>
+      props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.08)"};
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: ${(props) => (props.$active ? "600" : "400")};
+  color: ${(props) =>
+    props.$active ? "var(--primary-color)" : "var(--text-secondary)"};
+
+  &:hover {
+    background: ${(props) =>
+      props.$active ? "rgba(0, 210, 255, 0.15)" : "rgba(255, 255, 255, 0.06)"};
+    border-color: ${(props) =>
+      props.$active ? "var(--primary-color)" : "rgba(255, 255, 255, 0.2)"};
+    color: white;
+  }
+`;

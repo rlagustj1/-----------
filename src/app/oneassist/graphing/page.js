@@ -5,17 +5,6 @@ import styled from "styled-components";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 
-const GraphContainer = styled.div`
-  height: calc(100vh - 180px);
-  background: white;
-  border-radius: 20px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-top: 16px;
-  width: 100%;  
-`;
-
 export default function GraphingPage() {
   const calculatorRef = useRef(null);
   const elementRef = useRef(null);
@@ -30,7 +19,7 @@ export default function GraphingPage() {
           settingsMenu: true,
           zoomButtons: true,
           lockViewport: false,
-        }
+        },
       );
       return;
     }
@@ -49,7 +38,7 @@ export default function GraphingPage() {
             settingsMenu: true,
             zoomButtons: true,
             lockViewport: false,
-          }
+          },
         );
       }
     };
@@ -73,3 +62,14 @@ export default function GraphingPage() {
     </PageLayout>
   );
 }
+
+const GraphContainer = styled.div`
+  height: calc(100vh - 180px);
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 16px;
+  width: 100%;
+`;

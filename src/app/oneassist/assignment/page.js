@@ -23,79 +23,6 @@ import { alert } from "mdui/functions/alert.js";
 import { confirm } from "mdui/functions/confirm.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
-const ChatContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 200px);
-  min-height: 600px;
-  gap: 16px;
-`;
-
-const MessagesArea = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  background: rgb(var(--mdui-color-surface-container-low));
-  border-radius: 24px;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: rgba(var(--mdui-color-on-surface), 0.1);
-    border-radius: 3px;
-  }
-`;
-
-const MessageBubble = styled.div`
-  max-width: 80%;
-  padding: 16px 20px;
-  border-radius: 20px;
-  font-size: 1rem;
-  line-height: 1.6;
-  position: relative;
-  align-self: ${(props) => (props.$isUser ? "flex-end" : "flex-start")};
-  background-color: ${(props) =>
-    props.$isUser
-      ? "rgb(var(--mdui-color-primary))"
-      : "rgb(var(--mdui-color-surface-container-highest))"};
-  color: ${(props) =>
-    props.$isUser
-      ? "rgb(var(--mdui-color-on-primary))"
-      : "rgb(var(--mdui-color-on-surface))"};
-  border-bottom-right-radius: ${(props) => (props.$isUser ? "4px" : "20px")};
-  border-bottom-left-radius: ${(props) => (props.$isUser ? "20px" : "4px")};
-`;
-
-const InputArea = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: rgb(var(--mdui-color-surface-container));
-  border-radius: 28px;
-`;
-
-const HiddenInput = styled.input`
-  display: none;
-`;
-
-const HistorySection = styled.div`
-  margin-top: 40px;
-`;
-
-const HistoryList = styled("mdui-list")`
-  background: rgb(var(--mdui-color-surface-container));
-  border-radius: 16px;
-  overflow: hidden;
-`;
-
 export default function AssignmentHelperPage() {
   const { assistHistory, setAssistHistory } = useAppContent();
   const [file, setFile] = useState(null);
@@ -431,3 +358,76 @@ export default function AssignmentHelperPage() {
     </PageLayout>
   );
 }
+
+const ChatContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  min-height: 600px;
+  gap: 16px;
+`;
+
+const MessagesArea = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: rgb(var(--mdui-color-surface-container-low));
+  border-radius: 24px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(var(--mdui-color-on-surface), 0.1);
+    border-radius: 3px;
+  }
+`;
+
+const MessageBubble = styled.div`
+  max-width: 80%;
+  padding: 16px 20px;
+  border-radius: 20px;
+  font-size: 1rem;
+  line-height: 1.6;
+  position: relative;
+  align-self: ${(props) => (props.$isUser ? "flex-end" : "flex-start")};
+  background-color: ${(props) =>
+    props.$isUser
+      ? "rgb(var(--mdui-color-primary))"
+      : "rgb(var(--mdui-color-surface-container-highest))"};
+  color: ${(props) =>
+    props.$isUser
+      ? "rgb(var(--mdui-color-on-primary))"
+      : "rgb(var(--mdui-color-on-surface))"};
+  border-bottom-right-radius: ${(props) => (props.$isUser ? "4px" : "20px")};
+  border-bottom-left-radius: ${(props) => (props.$isUser ? "20px" : "4px")};
+`;
+
+const InputArea = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgb(var(--mdui-color-surface-container));
+  border-radius: 28px;
+`;
+
+const HiddenInput = styled.input`
+  display: none;
+`;
+
+const HistorySection = styled.div`
+  margin-top: 40px;
+`;
+
+const HistoryList = styled("mdui-list")`
+  background: rgb(var(--mdui-color-surface-container));
+  border-radius: 16px;
+  overflow: hidden;
+`;

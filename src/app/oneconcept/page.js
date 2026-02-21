@@ -16,91 +16,6 @@ import { useAppContent } from "@/components/provider/AppContext";
 import { snackbar } from "mdui/functions/snackbar.js";
 import { confirm } from "mdui/functions/confirm.js";
 
-const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-`;
-
-const HistorySection = styled.div`
-  width: 100%;
-  max-width: 720px;
-  /* animation: ${fadeIn} 0.5s ease 0.2s both; */
-`;
-
-const HistoryHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 8px;
-  margin-left: 8px;
-`;
-
-const SessionCard = styled("mdui-card")`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 16px;
-  margin-bottom: 12px;
-  cursor: pointer;
-
-  .sc-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .sc-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sc-meta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
-  }
-
-  .sc-delete {
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    &:hover {
-      color: #ff7675;
-      background: rgba(255, 118, 117, 0.1);
-    }
-  }
-
-  .sc-badge {
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 600;
-    background: rgba(0, 206, 201, 0.1);
-    color: #00cec9;
-    border: 1px solid rgba(0, 206, 201, 0.15);
-  }
-`;
-
 // Page level state instead of global store
 export default function ConceptLandingPage() {
   const router = useRouter();
@@ -241,3 +156,88 @@ export default function ConceptLandingPage() {
     </PageLayout>
   );
 }
+
+const fadeIn = keyframes`
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+`;
+
+const HistorySection = styled.div`
+  width: 100%;
+  max-width: 720px;
+  /* animation: ${fadeIn} 0.5s ease 0.2s both; */
+`;
+
+const HistoryHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  margin-left: 8px;
+`;
+
+const SessionCard = styled("mdui-card")`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+
+  .sc-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .sc-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sc-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .sc-delete {
+    padding: 10px;
+    border-radius: 10px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    &:hover {
+      color: #ff7675;
+      background: rgba(255, 118, 117, 0.1);
+    }
+  }
+
+  .sc-badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    background: rgba(0, 206, 201, 0.1);
+    color: #00cec9;
+    border: 1px solid rgba(0, 206, 201, 0.15);
+  }
+`;

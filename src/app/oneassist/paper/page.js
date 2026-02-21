@@ -15,70 +15,6 @@ import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 import { uploadAndAnalyzeFileAction } from "../_actions/assist";
 
-const UploadZone = styled.div`
-  border: 2px dashed rgba(var(--mdui-color-outline), 0.5);
-  border-radius: 20px;
-  padding: 60px 40px;
-  text-align: center;
-  cursor: pointer;
-  background: rgb(var(--mdui-color-surface-container-low));
-  transition: all 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-
-  &:hover {
-    border-color: rgb(var(--mdui-color-primary));
-    background: rgb(var(--mdui-color-surface-container));
-  }
-`;
-
-const SummaryBox = styled.div`
-  margin-top: 24px;
-`;
-
-const ContentGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin-top: 24px;
-`;
-
-const SectionTitle = styled.h3`
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-top: 32px;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: rgb(var(--mdui-color-on-surface));
-`;
-
-const KeywordTag = styled.span`
-  background: rgba(var(--mdui-color-primary), 0.1);
-  color: rgb(var(--mdui-color-primary));
-  padding: 6px 12px;
-  border-radius: 16px;
-  font-size: 0.9rem;
-  margin-right: 8px;
-  margin-bottom: 8px;
-  display: inline-block;
-  border: 1px solid rgba(var(--mdui-color-primary), 0.2);
-`;
-
-const DialogContent = styled.div`
-  padding: 24px;
-  line-height: 1.8;
-  color: rgb(var(--mdui-color-on-surface));
-
-  h3 {
-    margin-top: 0;
-    margin-bottom: 16px;
-  }
-`;
-
 export default function PaperSummarizerPage() {
   const { assistHistory, setAssistHistory, plan } = useAppContent();
   const [loading, setLoading] = useState(false);
@@ -395,3 +331,67 @@ export default function PaperSummarizerPage() {
     </PageLayout>
   );
 }
+
+const UploadZone = styled.div`
+  border: 2px dashed rgba(var(--mdui-color-outline), 0.5);
+  border-radius: 20px;
+  padding: 60px 40px;
+  text-align: center;
+  cursor: pointer;
+  background: rgb(var(--mdui-color-surface-container-low));
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  &:hover {
+    border-color: rgb(var(--mdui-color-primary));
+    background: rgb(var(--mdui-color-surface-container));
+  }
+`;
+
+const SummaryBox = styled.div`
+  margin-top: 24px;
+`;
+
+const ContentGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+`;
+
+const SectionTitle = styled.h3`
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 32px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--mdui-color-on-surface));
+`;
+
+const KeywordTag = styled.span`
+  background: rgba(var(--mdui-color-primary), 0.1);
+  color: rgb(var(--mdui-color-primary));
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  display: inline-block;
+  border: 1px solid rgba(var(--mdui-color-primary), 0.2);
+`;
+
+const DialogContent = styled.div`
+  padding: 24px;
+  line-height: 1.8;
+  color: rgb(var(--mdui-color-on-surface));
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+  }
+`;

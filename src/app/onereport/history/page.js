@@ -25,215 +25,6 @@ import { Card } from "@/components/common/Card";
 import { alert } from "mdui/functions/alert.js";
 import { confirm } from "mdui/functions/confirm.js";
 
-const PageContainer = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  width: 100%;
-`;
-
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-
-  h1 {
-    font-size: 2rem;
-    font-weight: 500;
-  }
-`;
-
-const SearchBarContainer = styled.div`
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 24px;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 400px;
-  border: 1px solid transparent;
-  transition: all 0.2s;
-
-  &:focus-within {
-    border-color: var(--primary-color);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  input {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 1rem;
-    flex: 1;
-    outline: none;
-
-    &::placeholder {
-      color: var(--text-secondary);
-    }
-  }
-`;
-
-const FilterSection = styled.div`
-  display: flex;
-  gap: 10px;
-  margin-bottom: 30px;
-  flex-wrap: wrap;
-`;
-
-const FilterChip = styled.button`
-  background: ${(props) =>
-    props.$active ? "rgba(0, 210, 255, 0.2)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${(props) => (props.$active ? "#00d2ff" : "var(--text-secondary)")};
-  border: 1px solid ${(props) => (props.$active ? "#00d2ff" : "transparent")};
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  &:hover {
-    background: rgba(0, 210, 255, 0.1);
-    color: white;
-  }
-`;
-
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-`;
-
-const EmptyState = styled.div`
-  text-align: center;
-  padding: 80px 0;
-  color: var(--text-secondary);
-  grid-column: 1 / -1;
-
-  p {
-    margin-top: 10px;
-    font-size: 1.1rem;
-  }
-`;
-
-const NotebookCard = styled.div`
-  background: #1e1e1e;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.2s;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  height: 280px;
-  position: relative;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    border-color: var(--surface-border);
-  }
-
-  .cover {
-    height: 120px;
-    background: ${(props) =>
-      props.color || "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  .content {
-    padding: 20px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  h3 {
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-
-  .meta {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .delete-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
-    color: white;
-    padding: 6px;
-    border-radius: 50%;
-    cursor: pointer;
-    opacity: 0;
-    transition: 0.2s;
-
-    &:hover {
-      background: #ff4d4d;
-    }
-  }
-
-  &:hover .delete-btn {
-    opacity: 1;
-  }
-`;
-
-const SubjectModalOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-`;
-
-const SubjectGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 30px 0;
-`;
-
-const SubjectButton = styled.button`
-  padding: 15px 0;
-  border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: ${(props) =>
-    props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${(props) => (props.$selected ? "#00d2ff" : "white")};
-  border-color: ${(props) =>
-    props.$selected ? "#00d2ff" : "var(--surface-border)"};
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 500;
-
-  &:hover {
-    background: rgba(0, 210, 255, 0.15);
-    border-color: #00d2ff;
-  }
-`;
-
 // 임의의 커버 색상 생성기
 const getCoverColor = (index) => {
   const gradients = [
@@ -513,3 +304,212 @@ export default function HistoryPage() {
     </PageContainer>
   );
 }
+
+const PageContainer = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  width: 100%;
+`;
+
+const Header = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 500;
+  }
+`;
+
+const SearchBarContainer = styled.div`
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 400px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+
+  &:focus-within {
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  input {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1rem;
+    flex: 1;
+    outline: none;
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+  }
+`;
+
+const FilterSection = styled.div`
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+`;
+
+const FilterChip = styled.button`
+  background: ${(props) =>
+    props.$active ? "rgba(0, 210, 255, 0.2)" : "rgba(255, 255, 255, 0.05)"};
+  color: ${(props) => (props.$active ? "#00d2ff" : "var(--text-secondary)")};
+  border: 1px solid ${(props) => (props.$active ? "#00d2ff" : "transparent")};
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  &:hover {
+    background: rgba(0, 210, 255, 0.1);
+    color: white;
+  }
+`;
+
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+`;
+
+const EmptyState = styled.div`
+  text-align: center;
+  padding: 80px 0;
+  color: var(--text-secondary);
+  grid-column: 1 / -1;
+
+  p {
+    margin-top: 10px;
+    font-size: 1.1rem;
+  }
+`;
+
+const NotebookCard = styled.div`
+  background: #1e1e1e;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    border-color: var(--surface-border);
+  }
+
+  .cover {
+    height: 120px;
+    background: ${(props) =>
+      props.color || "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .content {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    color: white;
+    padding: 6px;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0;
+    transition: 0.2s;
+
+    &:hover {
+      background: #ff4d4d;
+    }
+  }
+
+  &:hover .delete-btn {
+    opacity: 1;
+  }
+`;
+
+const SubjectModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const SubjectGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 30px 0;
+`;
+
+const SubjectButton = styled.button`
+  padding: 15px 0;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: ${(props) =>
+    props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
+  color: ${(props) => (props.$selected ? "#00d2ff" : "white")};
+  border-color: ${(props) =>
+    props.$selected ? "#00d2ff" : "var(--surface-border)"};
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+
+  &:hover {
+    background: rgba(0, 210, 255, 0.15);
+    border-color: #00d2ff;
+  }
+`;
