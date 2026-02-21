@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
 import { Content, PageLayout } from "@/components/common/PageLayout";

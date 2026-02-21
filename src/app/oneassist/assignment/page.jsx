@@ -10,15 +10,6 @@ import {
 } from "../_actions/assist";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
-import {
-  FileText,
-  Save,
-  Trash2,
-  ChevronRight,
-  ArrowLeft,
-  Bot,
-  User,
-} from "lucide-react";
 import { alert } from "mdui/functions/alert.js";
 import { confirm } from "mdui/functions/confirm.js";
 import { snackbar } from "mdui/functions/snackbar.js";
@@ -30,8 +21,8 @@ export default function AssignmentHelperPage() {
   const [isFileReady, setIsFileReady] = useState(false); // Changed from fileReady
   const [fileContent, setFileContent] = useState("");
   const [fileName, setFileName] = useState("");
-  const [fileType, setFileType] = useState(""); // New state
-  const [initialAnalysis, setInitialAnalysis] = useState(""); // New state
+  // const [fileType, setFileType] = useState(""); // 미사용 삭제
+  // const [initialAnalysis, setInitialAnalysis] = useState(""); // 미사용 삭제
   const [messages, setMessages] = useState([
     {
       role: "assistant",
@@ -63,7 +54,6 @@ export default function AssignmentHelperPage() {
       const {
         analysis,
         fileName: outFileName,
-        fileType: outFileType,
         fileContentRaw,
         error,
       } = await uploadAndAnalyzeFileAction(formData);
@@ -73,9 +63,9 @@ export default function AssignmentHelperPage() {
       }
 
       setFileName(outFileName);
-      setFileType(outFileType);
+      // setFileType(outFileType);
       setFileContent(fileContentRaw);
-      setInitialAnalysis(analysis);
+      // setInitialAnalysis(analysis);
       setIsFileReady(true);
       setMessages([{ role: "assistant", content: analysis }]);
     } catch (error) {

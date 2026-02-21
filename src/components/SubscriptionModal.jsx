@@ -2,7 +2,7 @@
 
 import React from "react";
 import styled, { keyframes, css } from "styled-components";
-import { Check, X, CreditCard, Crown, Lock, Globe } from "lucide-react";
+import { Check, X, Crown, Lock, Globe } from "lucide-react";
 import { useAppContent } from "./provider/AppContext";
 import { confirm } from "mdui/functions/confirm.js";
 import { snackbar } from "mdui/functions/snackbar.js";

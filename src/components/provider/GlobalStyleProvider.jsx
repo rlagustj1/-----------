@@ -1,20 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { ThemeProvider } from "styled-components";
+import React, { useState } from "react";
 import GlobalStyle from "@/components/styles/GlobalStyle";
-import styled from "styled-components";
-
-import { ButtonOutline } from "@/components/styles/SharedStyles";
 import { useAppContent } from "@/components/provider/AppContext";
 import SubscriptionModal from "@/components/SubscriptionModal";
-import { Settings, Crown, Gem } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 export default function ThemeClientProvider({ children }) {
-  const { appTheme, plan } = useAppContent();
-  const pathname = usePathname();
+  const { appTheme } = useAppContent();
+  // const pathname = usePathname(); 삭제됨 (미사용)
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (

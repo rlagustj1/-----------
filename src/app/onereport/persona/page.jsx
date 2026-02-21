@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { UserCog, Save, Sparkles, CheckCircle2 } from "lucide-react";
+import { UserCog, Save, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
 import { updateUserPersona } from "@/app/onereport/_actions/user";

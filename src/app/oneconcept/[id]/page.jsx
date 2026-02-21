@@ -1,14 +1,8 @@
 "use client";
 
-import React, {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
-  useMemo,
-} from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import styled, { keyframes, css } from "styled-components";
+import styled from "styled-components";
 import dynamic from "next/dynamic";
 import {
   BrainCircuit,
@@ -16,34 +10,18 @@ import {
   Video,
   FileText,
   ScrollText,
-  MapPin,
   Sparkles,
-  ExternalLink,
   MessageSquare,
   Send,
   Network,
   Brain,
   RotateCcw,
   ArrowLeft,
-  Save,
-  // Link2,
-  Loader,
-  CheckCircle2,
-  Info,
 } from "lucide-react";
 import { useAppContent } from "@/components/provider/AppContext";
-import { snackbar } from "mdui/functions/snackbar.js";
-import { confirm } from "mdui/functions/confirm.js";
-import { alert } from "mdui/functions/alert.js";
 
 // -- Actions --
-import {
-  getConceptSessionById,
-  saveConceptSession,
-  getConceptSessions,
-  deleteConceptSession,
-  getPastConcepts,
-} from "../_actions/concept";
+import { getConceptSessionById, saveConceptSession } from "../_actions/concept";
 import {
   curateConceptAction,
   socraticChatAction,
@@ -144,7 +122,7 @@ export default function ConceptSessionPage() {
         } else {
           router.push("/oneconcept");
         }
-      } catch (err) {
+      } catch {
         router.push("/oneconcept");
       }
     }
@@ -182,7 +160,7 @@ export default function ConceptSessionPage() {
               },
             });
         }
-      } catch (err) {
+      } catch {
         setPhase("idle");
       }
       setIsLoading(false);
@@ -220,8 +198,8 @@ export default function ConceptSessionPage() {
           }
         }
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // console.error(err);
     }
     setChatLoading(false);
   };
@@ -251,7 +229,7 @@ export default function ConceptSessionPage() {
         }
         setLeftTab("structure"); // 자동으로 그래프 탭으로 이동
       }
-    } catch (err) {
+    } catch {
       setPhase("exploring");
     }
     setIsLoading(false);
@@ -275,28 +253,13 @@ export default function ConceptSessionPage() {
           }
         }
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // console.error(err);
     }
     setIsLoading(false);
   };
 
-  const handleSave = async () => {
-    if (!user?.id) return;
-    const snapshot = getSessionData();
-    if (snapshot) {
-      try {
-        await saveConceptSession(snapshot);
-        snackbar({ message: "세션이 안전하게 저장되었습니다" });
-      } catch (err) {
-        alert({
-          headline: "오류",
-          description: "저장에 실패했습니다: " + err.message,
-          confirmText: "확인",
-        });
-      }
-    }
-  };
+  // const handleSave 삭제됨 (미사용)
 
   const handleResourceClick = (res, e) => {
     if (e && (e.ctrlKey || e.metaKey)) {

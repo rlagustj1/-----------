@@ -1,6 +1,5 @@
 "use server";
 
-import OpenAI from "openai";
 import { createRequire } from "module";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
@@ -25,7 +24,12 @@ if (typeof Promise.withResolvers === "undefined") {
 if (typeof DOMMatrix === "undefined") {
   global.DOMMatrix = class DOMMatrix {
     constructor(init) {
-      this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.e = 0; this.f = 0;
+      this.a = 1;
+      this.b = 0;
+      this.c = 0;
+      this.d = 1;
+      this.e = 0;
+      this.f = 0;
       if (init && init.length === 6) {
         [this.a, this.b, this.c, this.d, this.e, this.f] = init;
       }
@@ -38,11 +42,11 @@ global.AbortException = function AbortException(message) {
     return new AbortException(message);
   }
   const error = new Error(message);
-  error.name = 'AbortException';
+  error.name = "AbortException";
   Object.assign(this, error); // Copy properties
   this.message = message;
   this.stack = error.stack;
-}
+};
 global.AbortException.prototype = Object.create(Error.prototype);
 global.AbortException.prototype.constructor = global.AbortException;
 
@@ -92,7 +96,8 @@ export async function uploadAndAnalyzeFileAction(formData) {
 
     return {
       success: true,
-      analysis: typeof analysis === 'object' ? JSON.stringify(analysis) : analysis, // Client expects string or we adjust client? Keeping original behavior (stringified if object) might be safer for now, or just return object if client handles it.
+      analysis:
+        typeof analysis === "object" ? JSON.stringify(analysis) : analysis, // Client expects string or we adjust client? Keeping original behavior (stringified if object) might be safer for now, or just return object if client handles it.
       // Actually original code returned string (OpenAI content). But if we use json mode in openai.js, it returns object.
       // Let's check client usage. Assuming client expects string for display or object for parsing.
       // Ideally we should return structured data. But let's check if client parses it again.
@@ -102,12 +107,12 @@ export async function uploadAndAnalyzeFileAction(formData) {
       // But we need to make sure component handles it.
       // For now, let's keep it consistent.
 
-      analysis: typeof analysis === 'string' ? analysis : JSON.stringify(analysis),
+      analysis:
+        typeof analysis === "string" ? analysis : JSON.stringify(analysis),
       fileName,
-      fileType: isImage ? "image" : (isPdf ? "pdf" : "text"),
-      fileContentRaw: isImage ? null : fileContent
+      fileType: isImage ? "image" : isPdf ? "pdf" : "text",
+      fileContentRaw: isImage ? null : fileContent,
     };
-
   } catch (error) {
     console.error("Upload Action Error:", error);
     return { error: error.message || "파일 업로드 실패" };
@@ -117,7 +122,12 @@ export async function uploadAndAnalyzeFileAction(formData) {
 // ---------------------------------------------------------
 // 2. Chat with File Action
 // ---------------------------------------------------------
-export async function chatWithFileAction(message, fileContent, fileName, chatHistory) {
+export async function chatWithFileAction(
+  message,
+  fileContent,
+  fileName,
+  chatHistory,
+) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
@@ -135,7 +145,7 @@ export async function chatWithFileAction(message, fileContent, fileName, chatHis
 ${fileContent || "(파일 내용 없음)"}
 ---
 
-위 파일 내용을 참고하여 사용자의 질문에 답변해주세요. 파일 내용에 기반한 정확한 답변을 제공하되, 학생이 이해하기 쉽게 설명해주세요.`
+위 파일 내용을 참고하여 사용자의 질문에 답변해주세요. 파일 내용에 기반한 정확한 답변을 제공하되, 학생이 이해하기 쉽게 설명해주세요.`,
     };
 
     const messages = [systemMessage];
@@ -155,7 +165,6 @@ ${fileContent || "(파일 내용 없음)"}
     const responseContent = await chatWithAI(messages);
 
     return { response: responseContent };
-
   } catch (error) {
     console.error("Chat Action Error:", error);
     return { error: error.message || "채팅 오류" };
@@ -182,11 +191,11 @@ export async function solveMathAction(input, clientAppId) {
 
     // Server-side fetch
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`Wolfram API Error: ${response.statusText}`);
+    if (!response.ok)
+      throw new Error(`Wolfram API Error: ${response.statusText}`);
 
     const data = await response.json();
     return { data };
-
   } catch (error) {
     console.error("Wolfram Action Error:", error);
     return { error: error.message };

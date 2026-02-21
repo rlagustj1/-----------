@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Wand2,
   AlertCircle,
@@ -20,7 +20,7 @@ import TurndownService from "turndown";
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
-import { Card, ClickableCard } from "@/components/common/Card";
+import { Card } from "@/components/common/Card";
 
 export default function AiFeedbackPage() {
   const router = useRouter();

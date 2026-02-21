@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import styled, { css, keyframes } from "styled-components";
+import React, { useState, useRef } from "react";
+import styled, { css } from "styled-components";
 
 /**
  * Material Design 3 Search Component
@@ -41,12 +41,6 @@ export default function Search({
       inputRef.current?.blur();
       setIsFocused(false);
     }
-  };
-
-  const handleSuggestionClick = (text) => {
-    setSearchValue(text);
-    onSearch?.(text);
-    setIsFocused(false);
   };
 
   return (
@@ -112,11 +106,6 @@ export default function Search({
     </SearchWrapper>
   );
 }
-
-const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
 
 const SearchWrapper = styled.div`
   position: relative;
@@ -195,58 +184,4 @@ const TrailingActions = styled.div`
   display: flex;
   align-items: center;
   gap: 0px;
-`;
-
-const SuggestionsView = styled.div`
-  position: absolute;
-  top: 56px;
-  left: 0;
-  right: 0;
-  background: rgb(var(--mdui-color-surface-container-highest));
-  border-radius: 0 0 28px 28px;
-  box-shadow: var(--mdui-shadow-2);
-  padding: 8px 0 16px 0;
-  z-index: 100;
-  /* animation: ${fadeIn} 0.2s cubic-bezier(0.2, 0, 0, 1); */
-  overflow: hidden;
-`;
-
-const SuggestionHeader = styled.div`
-  padding: 12px 24px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgb(var(--mdui-color-primary));
-  letter-spacing: 0.1px;
-`;
-
-const SuggestionItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 24px;
-  height: 56px; /* M3 standard item height */
-  cursor: pointer;
-  color: rgb(var(--mdui-color-on-surface));
-  transition: background 0.15s;
-
-  &:hover {
-    background: rgba(var(--mdui-color-on-surface), 0.08);
-  }
-
-  mdui-icon {
-    font-size: 24px; /* M3 standard icon size */
-    color: rgb(var(--mdui-color-on-surface-variant));
-  }
-`;
-
-const SuggestionText = styled.span`
-  font-size: 16px; /* Body Large */
-  font-weight: 400;
-`;
-
-const Divider = styled.div`
-  height: 1px;
-  background: rgb(var(--mdui-color-outline-variant));
-  margin: 8px 16px;
-  opacity: 0.3;
 `;

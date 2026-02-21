@@ -5,7 +5,6 @@ import styled from "styled-components";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import Search from "@/components/common/Search";
-import { useAppContent } from "@/components/provider/AppContext";
 import { solveMathAction } from "@/actions/wolfram";
 import { alert } from "mdui/functions/alert.js";
 

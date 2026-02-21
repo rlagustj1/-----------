@@ -1,6 +1,5 @@
 "use server";
 
-import OpenAI from "openai";
 import { createRequire } from "module";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";

@@ -22,7 +22,7 @@ import { alert } from "mdui/functions/alert.js";
 import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
-import { Card, ClickableCard } from "@/components/common/Card";
+import { Card } from "@/components/common/Card";
 
 export default function ResearchPage() {
   const router = useRouter();

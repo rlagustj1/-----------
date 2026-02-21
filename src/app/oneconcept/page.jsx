@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect } from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { useRouter } from "next/navigation";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
 import Search from "@/components/common/Search";
-import { FolderOpen, Trash2, Clock } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
   saveConceptSession,
   getConceptSessions,
@@ -21,7 +21,7 @@ export default function ConceptLandingPage() {
   const router = useRouter();
   const { user } = useAppContent();
   const [savedSessions, setSavedSessions] = React.useState([]);
-  const [isLoading, setIsLoading] = React.useState(false);
+  // const [isLoading, setIsLoading] = React.useState(false); // 미사용 삭제
 
   useEffect(() => {
     if (user?.id) {
@@ -39,7 +39,7 @@ export default function ConceptLandingPage() {
     }
 
     const targetConcept = text.trim();
-    setIsLoading(true);
+    // setIsLoading(true); 미사용 삭제
 
     const initialData = {
       concept: targetConcept,
@@ -66,7 +66,7 @@ export default function ConceptLandingPage() {
       }
     } catch (err) {
       console.error(err);
-      setIsLoading(false);
+      // setIsLoading(false);
       snackbar({ message: "오류가 발생했습니다." });
     }
   };

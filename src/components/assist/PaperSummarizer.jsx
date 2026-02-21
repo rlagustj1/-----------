@@ -2,15 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import styled from "styled-components";
-import {
-  Upload,
-  FileText,
-  Loader2,
-  Link as LinkIcon,
-  BookOpen,
-  Save,
-  Lock,
-} from "lucide-react";
+import { Loader2, BookOpen, Save, Lock } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -121,14 +113,6 @@ const KeywordTag = styled.span`
   margin-bottom: 8px;
   display: inline-block;
   border: 1px solid rgba(0, 206, 201, 0.2);
-`;
-
-const SectionTitle = styled.h2`
-  color: #fff;
-  font-size: 1.4rem;
-  margin-bottom: 20px;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 10px;
 `;
 
 const ModalOverlay = styled.div`

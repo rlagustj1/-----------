@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";

@@ -14,8 +14,7 @@ export async function POST(req) {
 
     const openai = new OpenAI({ apiKey });
 
-    const { message, fileContent, fileName, fileType, chatHistory } =
-      await req.json();
+    const { message, fileContent, fileName, chatHistory } = await req.json();
 
     if (!message) {
       return NextResponse.json(

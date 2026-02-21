@@ -4,24 +4,16 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
-import {
-  getUserReports,
-  deleteReport,
-  updateReport,
-} from "@/app/onereport/_actions/report";
+import { getUserReports, deleteReport } from "@/app/onereport/_actions/report";
 import {
   Search,
-  Filter,
-  MoreVertical,
   FileText,
-  Calendar,
   Clock,
   Trash2,
   BookMarked,
   FolderPen,
 } from "lucide-react";
 import { ButtonPrimary } from "@/components/styles/SharedStyles";
-import { Card } from "@/components/common/Card";
 import { alert } from "mdui/functions/alert.js";
 import { confirm } from "mdui/functions/confirm.js";
 
@@ -45,7 +37,7 @@ export default function HistoryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("전체");
-  const [editIndex, setEditIndex] = useState(null);
+  // const [editIndex, setEditIndex] = useState(null); 삭제됨 (미사용)
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -112,33 +104,12 @@ export default function HistoryPage() {
       .catch(() => {});
   };
 
-  const handleEditClick = (e, realIndex) => {
+  const handleEditClick = (e, _realIndex) => {
     e.stopPropagation();
-    setEditIndex(realIndex);
+    // setEditIndex(realIndex); 삭제됨 (미사용)
   };
 
-  const handleChangeSubject = async (newSubject) => {
-    if (editIndex === null) return;
-    const targetDoc = history[editIndex];
-    if (!targetDoc) return;
-
-    const { error, data } = await updateReport(targetDoc.id, {
-      subject: newSubject,
-    });
-
-    if (data) {
-      const newHistory = [...history];
-      newHistory[editIndex].subject = newSubject;
-      setHistory(newHistory);
-      setEditIndex(null);
-    } else {
-      alert({
-        headline: "오류",
-        description: error || "과목 변경에 실패했습니다.",
-        confirmText: "확인",
-      });
-    }
-  };
+  // const handleChangeSubject 삭제됨 (미사용)
 
   const handleOpen = (doc) => {
     router.push(`/onereport/writing/${doc.id}`);
@@ -477,39 +448,6 @@ const NotebookCard = styled.div`
   }
 `;
 
-const SubjectModalOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-`;
-
-const SubjectGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 30px 0;
-`;
-
-const SubjectButton = styled.button`
-  padding: 15px 0;
-  border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: ${(props) =>
-    props.$selected ? "rgba(0, 210, 255, 0.1)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${(props) => (props.$selected ? "#00d2ff" : "white")};
-  border-color: ${(props) =>
-    props.$selected ? "#00d2ff" : "var(--surface-border)"};
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 500;
-
-  &:hover {
-    background: rgba(0, 210, 255, 0.15);
-    border-color: #00d2ff;
-  }
-`;
+// const SubjectModalOverlay 삭제됨
+// const SubjectGrid 삭제됨
+// const SubjectButton 삭제됨

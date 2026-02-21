@@ -74,7 +74,7 @@ export function AppWrapper({ children }) {
       try {
         const draft = JSON.parse(oldDraft);
         if (draft) useWritingStore.getState().setDraft(draft);
-      } catch (e) {}
+      } catch {}
       localStorage.removeItem("currentDraft");
     }
 
@@ -83,7 +83,7 @@ export function AppWrapper({ children }) {
       try {
         const topic = JSON.parse(oldTopic);
         if (topic) useWritingStore.getState().setSelectedTopic(topic);
-      } catch (e) {}
+      } catch {}
       localStorage.removeItem("currentTopic");
     }
 
@@ -95,7 +95,7 @@ export function AppWrapper({ children }) {
         if (Array.isArray(items) && items.length > 0) {
           useKnowledgeStore.getState().setKeepItems(items);
         }
-      } catch (e) {}
+      } catch {}
       localStorage.removeItem("keepItems");
     }
 
@@ -106,7 +106,7 @@ export function AppWrapper({ children }) {
         if (Array.isArray(cards) && cards.length > 0) {
           useKnowledgeStore.getState().setConceptCards(cards);
         }
-      } catch (e) {}
+      } catch {}
       localStorage.removeItem("conceptCards");
     }
 
@@ -118,7 +118,7 @@ export function AppWrapper({ children }) {
         if (Array.isArray(history) && history.length > 0) {
           useAssistStore.getState().setAssistHistory(history);
         }
-      } catch (e) {}
+      } catch {}
       localStorage.removeItem("assistHistory");
     }
   }, []);

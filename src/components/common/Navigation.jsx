@@ -5,7 +5,7 @@ import styled, { css } from "styled-components";
 import { useAppContent } from "../provider/AppContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signIn, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import Logo from "@/assets/Logo";
 
 export default function Navigation() {

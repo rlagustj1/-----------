@@ -1,12 +1,6 @@
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useRef,
-  useCallback,
-} from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import {
   Sparkles,
@@ -35,10 +29,10 @@ import jsPDF from "jspdf";
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
-import { Card, ClickableCard } from "@/components/common/Card";
+import { Card } from "@/components/common/Card";
 
 // Lexical Editor Dynamic Import
 const LexicalEditor = dynamic(
@@ -55,7 +49,7 @@ export default function WritingPage() {
   const { user, status, persona } = useAppContent();
 
   const { id } = useParams();
-  const [report, setReport] = useState(null);
+  // const [report, setReport] = useState(null); 삭제됨 (미사용)
   const [isLoadingReport, setIsLoadingReport] = useState(true);
 
   const [title, setTitle] = useState("");
@@ -92,13 +86,14 @@ export default function WritingPage() {
         const { error: createError, data: newReport } = await createEmptyReport(
           user.id,
         );
+        console.error("New report creation error (if any):", createError);
         if (newReport) {
           router.replace(`/onereport/writing/${newReport.id}`);
         } else {
           hasLoaded.current = false; // 생성 실패 시 재시도 허용
         }
       } else {
-        setReport(data);
+        // setReport(data); 삭제됨 (미사용)
         setTitle(data.title || "");
         setContent(data.content || "");
         // draft가 null인 경우(새 빈 문서)도 정상 처리

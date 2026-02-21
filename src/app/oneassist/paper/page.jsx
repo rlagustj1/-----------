@@ -10,7 +10,7 @@ import { useAppContent } from "@/components/provider/AppContext";
 import SubscriptionModal from "@/components/SubscriptionModal";
 import { PageLayout, Content } from "@/components/common/PageLayout";
 import { PageTitle } from "@/components/common/PageTitle";
-import { BookOpen, Lock, Save, ArrowLeft } from "lucide-react";
+import { Lock, ArrowLeft } from "lucide-react";
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 import { uploadAndAnalyzeFileAction } from "../_actions/assist";

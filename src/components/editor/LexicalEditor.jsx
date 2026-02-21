@@ -30,7 +30,7 @@ import { LinkNode, AutoLinkNode } from "@lexical/link";
 import { CodeNode, CodeHighlightNode } from "@lexical/code";
 import { TableNode, TableCellNode, TableRowNode } from "@lexical/table";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
-import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+import { $generateNodesFromDOM } from "@lexical/html";
 import {
   $convertFromMarkdownString,
   $convertToMarkdownString,
@@ -282,7 +282,8 @@ const LexicalEditor = forwardRef(function LexicalEditor(
 
         const cleanTarget = targetText.trim();
         // 분절된 마크다운을 대비하기 위해 검색 단어를 8글자로 짧게 잡아 선두 부분을 찾습니다.
-        const searchStr = cleanTarget.length > 8 ? cleanTarget.substring(0, 8) : cleanTarget;
+        const searchStr =
+          cleanTarget.length > 8 ? cleanTarget.substring(0, 8) : cleanTarget;
         if (!searchStr) return;
 
         editorInstance.update(() => {
@@ -326,15 +327,25 @@ const LexicalEditor = forwardRef(function LexicalEditor(
 
             // 3. 렌더링 후 해당 텍스트 엘리먼트를 화면 중앙으로 스크롤 합니다.
             setTimeout(() => {
-              const domElement = editorInstance.getElementByKey(foundNode.getKey());
+              const domElement = editorInstance.getElementByKey(
+                foundNode.getKey(),
+              );
               if (domElement) {
-                domElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                domElement.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
               } else {
                 const parent = foundNode.getParent();
                 if (parent) {
-                  const parentDom = editorInstance.getElementByKey(parent.getKey());
+                  const parentDom = editorInstance.getElementByKey(
+                    parent.getKey(),
+                  );
                   if (parentDom) {
-                    parentDom.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    parentDom.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
                   }
                 }
               }
@@ -364,7 +375,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <WordUpgradePlugin />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
         <OnChangePlugin
-          onChange={(editorState, editor) => {
+          onChange={(editorState, _editor) => {
             editorState.read(() => {
               // HTML 대신 마크다운으로 추출하여 저장 형식 통일
               const markdown = $convertToMarkdownString(TRANSFORMERS);

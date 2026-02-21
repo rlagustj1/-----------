@@ -4,13 +4,9 @@ import React, { useState, useRef, useEffect } from "react";
 import styled from "styled-components";
 import {
   Upload,
-  Bot,
   Send,
   Loader2,
   FileText,
-  Sparkles,
-  AlertCircle,
-  X,
   Save,
   History,
   Trash2,

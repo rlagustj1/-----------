@@ -13,16 +13,12 @@ import {
   $getSelection,
   $isRangeSelection,
 } from "lexical";
-import { $getNearestNodeOfType, mergeRegister } from "@lexical/utils";
+import { mergeRegister } from "@lexical/utils";
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
-  REMOVE_LIST_COMMAND,
-  $isListNode,
 } from "@lexical/list";
-import {
-  $createHeadingNode,
-} from "@lexical/rich-text";
+import { $createHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import {
   Bold,
@@ -33,7 +29,6 @@ import {
   Redo,
   List,
   ListOrdered,
-  Type,
   AlignLeft,
   AlignCenter,
   AlignRight,
