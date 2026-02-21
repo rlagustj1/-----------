@@ -157,15 +157,9 @@ export default function ConceptLandingPage() {
   );
 }
 
-const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-`;
-
 const HistorySection = styled.div`
   width: 100%;
   max-width: 720px;
-  /* animation: ${fadeIn} 0.5s ease 0.2s both; */
 `;
 
 const HistoryHeader = styled.div`
