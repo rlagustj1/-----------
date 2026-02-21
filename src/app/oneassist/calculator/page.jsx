@@ -9,12 +9,10 @@ import { solveMathAction } from "@/actions/wolfram";
 import { alert } from "mdui/functions/alert.js";
 
 export default function CalculatorPage() {
-  const [query, setQuery] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSearch = async (e) => {
-    e?.preventDefault();
+  const handleSearch = async (query) => {
     if (!query.trim()) return;
 
     setLoading(true);
@@ -45,64 +43,36 @@ export default function CalculatorPage() {
       <Content>
         <PageTitle>공학용 계산 (WolframAlpha)</PageTitle>
 
-        <div style={{ maxWidth: "800px", margin: "0 auto" }}>
-          <form
-            onSubmit={handleSearch}
-            style={{ display: "flex", gap: 10, alignItems: "center" }}
-          >
-            <mdui-text-field
-              icon="calculate--outlined"
-              placeholder="계산할 수식 입력 (예: integrate x^2 sin x dx)"
-              value={query}
-              onInput={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch(e)}
-              style={{ flex: 1 }}
-            ></mdui-text-field>
-            <mdui-button
-              onClick={handleSearch}
-              loading={loading}
-              icon="search--outlined"
-            >
-              Calculate
-            </mdui-button>
-          </form>
-
+        <Placeholder>
+          <Search placeholder="수식을 입력하세요" onSearch={handleSearch} />
+        </Placeholder>
+        {result && (
           <ResultArea>
-            {result ? (
+            {loading ? (
+              <mdui-progress-circular indeterminate></mdui-progress-circular>
+            ) : (
               result.queryresult?.pods?.map((pod, i) => (
-                <PodCard key={i} variant="outlined">
+                <PodCard key={i} variant="filled">
                   <PodTitle>{pod.title}</PodTitle>
+
                   {pod.subpods?.map((sub, j) => (
-                    <SubPod key={j}>
-                      <img
+                    <>
+                      <PodImage
                         src={sub.img.src}
                         alt={sub.img.alt}
                         title={sub.img.title}
                       />
-                      {sub.plaintext && (
-                        <div
-                          style={{
-                            fontSize: "0.9rem",
-                            marginTop: 8,
-                            opacity: 0.8,
-                            whiteSpace: "pre-wrap",
-                          }}
-                        >
-                          {sub.plaintext}
-                        </div>
-                      )}
-                    </SubPod>
+
+                      {sub.plaintext && <div>{sub.plaintext}</div>}
+
+                      {j !== pod.subpods.length - 1 && <mdui-divider />}
+                    </>
                   ))}
                 </PodCard>
               ))
-            ) : (
-              <Placeholder>
-                <Search size={64} />
-                <p>수식을 입력하면 결과가 여기에 표시됩니다.</p>
-              </Placeholder>
             )}
           </ResultArea>
-        </div>
+        )}
       </Content>
     </PageLayout>
   );
@@ -110,35 +80,34 @@ export default function CalculatorPage() {
 
 // Existing Components (Adapted for Page)
 const ResultArea = styled.div`
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   gap: 24px;
+  width: 100%;
 `;
 
 const PodCard = styled("mdui-card")`
   padding: 20px;
   width: 100%;
+  background-color: rgb(var(--mdui-color-surface-container));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+`;
+
+const PodImage = styled.img`
+  background: white;
+  max-width: 100%;
+  background-color: white;
+  padding: 4px 16px;
+  border-radius: 8px;
 `;
 
 const PodTitle = styled.h4`
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-  border-left: 4px solid rgb(var(--mdui-color-primary));
-  padding-left: 10px;
-  color: rgb(var(--mdui-color-on-surface));
-`;
-
-const SubPod = styled.div`
-  margin-bottom: 16px;
-
-  img {
-    max-width: 100%;
-    border-radius: 8px;
-    background: white; /* Wolfram images often have transparent bg which looks bad on dark mode */
-    padding: 8px;
-  }
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(var(--mdui-color-primary));
 `;
 
 const Placeholder = styled.div`
@@ -146,12 +115,7 @@ const Placeholder = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 400px;
   color: rgb(var(--mdui-color-on-surface-variant));
   gap: 16px;
-  opacity: 0.6;
-
-  p {
-    font-size: 1rem;
-  }
+  width: 100%;
 `;
