@@ -99,10 +99,6 @@ export default function CalculatorPage() {
               <Placeholder>
                 <Search size={64} />
                 <p>수식을 입력하면 결과가 여기에 표시됩니다.</p>
-                <p style={{ fontSize: "0.8rem", opacity: 0.5 }}>
-                  (API Key가 서버에 설정되어 있지 않으면 오류가 발생할 수
-                  있습니다)
-                </p>
               </Placeholder>
             )}
           </ResultArea>
