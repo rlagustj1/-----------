@@ -55,7 +55,7 @@ export default function GraphingPage() {
 
   return (
     <PageLayout>
-      <Content>
+      <Content $maxWidth={"calc(100% - 32px)"}>
         <PageTitle>그래프 (Desmos)</PageTitle>
         <GraphContainer ref={elementRef} />
       </Content>
@@ -66,10 +66,8 @@ export default function GraphingPage() {
 const GraphContainer = styled.div`
   height: calc(100vh - 180px);
   background: white;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   position: relative;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-top: 16px;
   width: 100%;
 `;

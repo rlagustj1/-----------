@@ -11,7 +11,7 @@ export const PageLayout = styled.div`
 
 export const Content = styled.main`
   width: 100%;
-  max-width: 1128px;
+  max-width: ${({ $maxWidth }) => $maxWidth || "1128px"};
   display: flex;
   flex-direction: column;
   gap: ${({ $gap }) => $gap || 32}px;
