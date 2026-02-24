@@ -12,7 +12,10 @@ export async function POST(req) {
       );
     }
 
-    const openai = new OpenAI({ apiKey });
+    const openai = new OpenAI({
+      apiKey,
+      baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+    });
 
     const { message, fileContent, fileName, fileType, chatHistory } =
       await req.json();
@@ -59,9 +62,23 @@ ${fileContent || "(파일 내용 없음)"}
       content: message,
     });
 
+    // Sanitize for vLLM/Gemma 3 strict role alternation
+    const sanitized = [];
+    let lastRole = null;
+    for (const msg of messages) {
+      if (msg.role === "system") { sanitized.push(msg); continue; }
+      if (lastRole === null && msg.role === "assistant") continue; // skip leading assistant
+      if (msg.role === lastRole) {
+        sanitized[sanitized.length - 1] = { ...sanitized[sanitized.length - 1], content: sanitized[sanitized.length - 1].content + "\n\n" + msg.content };
+      } else {
+        sanitized.push(msg);
+        lastRole = msg.role;
+      }
+    }
+
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages,
+      model: process.env.AI_MODEL || "gpt-4o-mini",
+      messages: sanitized,
     });
 
     const responseText = response.choices[0].message.content;

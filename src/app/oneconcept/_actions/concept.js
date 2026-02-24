@@ -57,7 +57,8 @@ export async function saveConceptSession(sessionData) {
       },
     });
 
-    revalidatePath("/oneconcept");
+    // revalidatePath는 제거 — 세션 저장 시 호출하면 /oneconcept/[id] 페이지의
+    // 클라이언트 상태가 리셋되어 파인만 결과 등이 사라지는 버그 발생
     return { data: conceptSession };
   } catch (error) {
     console.error("Error saving concept session:", error);

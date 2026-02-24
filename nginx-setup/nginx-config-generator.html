@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nginx Config Generator (Windows)</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #242836;
+      --border: #2e3347;
+      --text: #e4e6f0;
+      --text-dim: #8b8fa3;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.25);
+      --green: #00d68f;
+      --red: #ff6b6b;
+      --yellow: #feca57;
+      --code-bg: #12141c;
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .subtitle span {
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .input-group input[type="text"] {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toggle-label small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--border);
+      border-radius: 24px;
+      transition: 0.3s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--text);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .switch input:checked+.slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked+.slider::before {
+      transform: translateX(20px);
+    }
+
+    .warn {
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .warn.show {
+      display: block;
+    }
+
+    .warn a {
+      color: var(--yellow);
+    }
+
+    .steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .steps h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: var(--green);
+    }
+
+    .steps ol {
+      padding-left: 20px;
+      line-height: 2;
+      font-size: 14px;
+    }
+
+    .steps code {
+      background: var(--code-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--yellow);
+      margin: 0 4px;
+    }
+
+    .config-output {
+      position: relative;
+    }
+
+    .config-output .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      z-index: 2;
+    }
+
+    .config-output .copy-btn:hover {
+      opacity: 0.85;
+    }
+
+    .config-output .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .config-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .config-block pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .config-block .comment {
+      color: #636e88;
+    }
+
+    .config-block .directive {
+      color: #6c5ce7;
+    }
+
+    .config-block .value {
+      color: #00d68f;
+    }
+
+    .config-block .variable {
+      color: #feca57;
+    }
+
+    @media (max-width: 600px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container" id="app">
+    <h1>🪟 Nginx Config Generator</h1>
+    <p class="subtitle">Windows Edition — 원본: <span>codepen/ppapman1</span></p>
+
+    <!-- 입력 필드 -->
+    <div class="card">
+      <div class="card-title">📋 서버 설정</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>서버 IP</label>
+          <input type="text" id="ip" placeholder="xxx.xxx.xxx.xxx" value="123.123.123.123">
+        </div>
+        <div class="input-group">
+          <label>도메인</label>
+          <input type="text" id="domain" placeholder="example.com" value="example.com">
+        </div>
+        <div class="input-group">
+          <label>리버스 프록시 대상</label>
+          <input type="text" id="reverseaddr" placeholder="http://localhost:3000" value="http://localhost:3000">
+        </div>
+        <div class="input-group">
+          <label>Nginx 설치 경로</label>
+          <input type="text" id="nginxpath" placeholder="C:\nginx"
+            value="C:\Users\raon\AppData\Local\Microsoft\WinGet\Packages\nginxinc.nginx_Microsoft.Winget.Source_8wekyb3d8bbwe\nginx-1.29.4">
+        </div>
+      </div>
+    </div>
+
+    <!-- 토글 옵션 -->
+    <div class="card">
+      <div class="card-title">⚙️ 옵션</div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Reverse Proxy
+          <small>활성화하면 proxy_pass 설정 생성</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="isreverse" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Cloudflare
+          <small>실제 클라이언트 IP 복원 (set_real_ip_from)</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="cloudflare">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Security Headers
+          <small>X-Frame-Options, XSS-Protection 등 추가</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="security">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Cloudflare 경고 -->
+    <div class="warn" id="cfWarn">
+      ⚠️ 이 설정은 <strong>ngx_http_realip_module</strong> 모듈이 필요합니다.
+      <a href="https://support.cloudflare.com/hc/articles/200170786" target="_blank">자세히 보기</a>
+    </div>
+
+    <!-- 적용 방법 (Windows) -->
+    <div class="steps">
+      <h3>📝 Windows에서 적용하는 방법</h3>
+      <ol>
+        <li>위 옵션을 세팅하고 아래에서 config 복사</li>
+        <li>Cloudflare에서 DNS 세팅 (A 레코드 → 서버 IP)</li>
+        <li>설정 파일 저장:<br>
+          <code id="step-savepath">C:\nginx\conf\sites-available\example.com.conf</code>
+        </li>
+        <li>
+          <code>nginx.conf</code> 의 <code>http { }</code> 블록 안에 include 추가:<br>
+          <code id="step-include">include C:\nginx\conf\sites-available\*.conf;</code>
+        </li>
+        <li>설정 테스트:<br>
+          <code>nginx -t</code><br>
+          "successful"이 뜨면 성공 👍
+        </li>
+        <li>인증서 발급 (관리자 PowerShell):<br>
+          <code id="step-certbot">certbot certonly --standalone -d example.com</code><br>
+          <small style="color: var(--text-dim);">※ Windows에서는 --standalone 또는 --webroot 사용 권장</small>
+        </li>
+        <li>Nginx 재시작:<br>
+          <code>nginx -s reload</code>
+        </li>
+      </ol>
+    </div>
+
+    <!-- 생성된 Config -->
+    <div class="config-output">
+      <button class="copy-btn" onclick="copyConfig()">📋 복사</button>
+      <div class="config-block">
+        <pre id="configOutput"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const inputs = ['ip', 'domain', 'reverseaddr', 'nginxpath', 'isreverse', 'cloudflare', 'security'];
+
+    // Bind all inputs to re-render
+    inputs.forEach(id => {
+      const el = $(id);
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', render);
+    });
+
+    function getValues() {
+      return {
+        ip: $('ip').value || '123.123.123.123',
+        domain: $('domain').value || 'example.com',
+        reverseaddr: $('reverseaddr').value || 'http://localhost:3000',
+        nginxpath: $('nginxpath').value.replace(/\\+$/, '') || 'C:\\nginx',
+        isreverse: $('isreverse').checked,
+        cloudflare: $('cloudflare').checked,
+        security: $('security').checked,
+      };
+    }
+
+    function buildConfig(v) {
+      // Use forward slashes for nginx paths on Windows (nginx accepts both)
+      const np = v.nginxpath.replace(/\\/g, '/');
+      const domain = v.domain;
+
+      let config = '';
+      config += `server {\n`;
+      config += `    server_name ${domain};\n`;
+      config += `    root ${np}/html/${domain};\n`;
+      config += `    index index.html index.htm index.php;\n`;
+      config += `    access_log ${np}/logs/${domain}_access.log;\n`;
+      config += `    error_log ${np}/logs/${domain}_error.log;\n`;
+      config += `\n`;
+
+      if (v.isreverse) {
+        config += `    location / {\n`;
+        config += `        proxy_pass ${v.reverseaddr};\n`;
+        config += `        proxy_set_header Host            $host;\n`;
+        config += `        proxy_set_header X-Forwarded-For $remote_addr;\n`;
+        config += `    }\n`;
+      } else {
+        config += `    location / {\n`;
+        config += `        try_files $uri $uri/ /index.html;\n`;
+        config += `    }\n`;
+      }
+
+      if (v.cloudflare) {
+        config += `\n`;
+        config += `    # Cloudflare Real IP Restoration\n`;
+        config += `    set_real_ip_from 103.21.244.0/22;\n`;
+        config += `    set_real_ip_from 103.22.200.0/22;\n`;
+        config += `    set_real_ip_from 103.31.4.0/22;\n`;
+        config += `    set_real_ip_from 104.16.0.0/12;\n`;
+        config += `    set_real_ip_from 108.162.192.0/18;\n`;
+        config += `    set_real_ip_from 131.0.72.0/22;\n`;
+        config += `    set_real_ip_from 141.101.64.0/18;\n`;
+        config += `    set_real_ip_from 162.158.0.0/15;\n`;
+        config += `    set_real_ip_from 172.64.0.0/13;\n`;
+        config += `    set_real_ip_from 173.245.48.0/20;\n`;
+        config += `    set_real_ip_from 188.114.96.0/20;\n`;
+        config += `    set_real_ip_from 190.93.240.0/20;\n`;
+        config += `    set_real_ip_from 197.234.240.0/22;\n`;
+        config += `    set_real_ip_from 198.41.128.0/17;\n`;
+        config += `    set_real_ip_from 2400:cb00::/32;\n`;
+        config += `    set_real_ip_from 2606:4700::/32;\n`;
+        config += `    set_real_ip_from 2803:f800::/32;\n`;
+        config += `    set_real_ip_from 2405:b500::/32;\n`;
+        config += `    set_real_ip_from 2405:8100::/32;\n`;
+        config += `    set_real_ip_from 2c0f:f248::/32;\n`;
+        config += `    set_real_ip_from 2a06:98c0::/29;\n`;
+        config += `\n`;
+        config += `    # use any of the following two\n`;
+        config += `    real_ip_header CF-Connecting-IP;\n`;
+        config += `    #real_ip_header X-Forwarded-For;\n`;
+      }
+
+      if (v.security) {
+        config += `\n`;
+        config += `    # Security Headers\n`;
+        config += `    add_header X-Frame-Options "SAMEORIGIN";\n`;
+        config += `    add_header X-XSS-Protection "1; mode=block";\n`;
+        config += `    add_header Referrer-Policy "same-origin";\n`;
+        config += `    add_header X-Content-Type-Options nosniff;\n`;
+      }
+
+      config += `}\n`;
+      return config;
+    }
+
+    function render() {
+      const v = getValues();
+      const config = buildConfig(v);
+
+      // Update config output
+      $('configOutput').textContent = config;
+
+      // Update instruction steps
+      const safePath = v.nginxpath.replace(/\\/g, '\\');
+      $('step-savepath').textContent = `${safePath}\\conf\\sites-available\\${v.domain}.conf`;
+      $('step-include').textContent = `include ${v.nginxpath.replace(/\\/g, '/')}/conf/sites-available/*.conf;`;
+      $('step-certbot').textContent = `certbot certonly --standalone -d ${v.domain}`;
+
+      // Cloudflare warning
+      $('cfWarn').classList.toggle('show', v.cloudflare);
+    }
+
+    function copyConfig() {
+      const config = $('configOutput').textContent;
+      navigator.clipboard.writeText(config).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = '✅ 복사됨!';
+        setTimeout(() => { btn.textContent = '📋 복사'; }, 1500);
+      });
+    }
+
+    // Initial render
+    render();
+  </script>
+
+</body>
+
+</html>

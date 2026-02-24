@@ -18,14 +18,15 @@ export async function POST(req) {
 
     const openai = new OpenAI({
       apiKey: apiKey,
+      baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
     });
 
     const response = await openai.chat.completions.create({
-      model: model || "gpt-4o-mini",
+      model: model || process.env.AI_MODEL || "gpt-4o-mini",
       messages: [
         {
           role: "system",
-          content: "You are a helpful assistant for report writing.",
+          content: "당신은 보고서 작성을 돕는 유능한 AI 조수입니다. 반드시 한국어로 응답하세요.",
         },
         { role: "user", content: prompt },
       ],

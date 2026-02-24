@@ -1,10 +1,11 @@
 "use server";
 
-const MODEL = "gpt-4o-mini";
+const MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
 });
 
 // --- OPENAI CALLER (Unified) ---
@@ -16,8 +17,8 @@ const callAI = async (prompt, jsonMode = false, model = MODEL) => {
         {
           role: "system",
           content: jsonMode
-            ? "You are a helpful assistant. You must respond with valid JSON."
-            : "You are a helpful assistant for report writing.",
+            ? "당신은 유능한 AI 조수입니다. 반드시 유효한 JSON으로 응답하세요."
+            : "당신은 보고서 작성을 돕는 유능한 AI 조수입니다. 반드시 한국어로 응답하세요.",
         },
         { role: "user", content: prompt },
       ],
@@ -90,7 +91,7 @@ export const analyzeFileContent = async (fileContent, fileName, mode) => {
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-2024-08-06", // Use specific model regarding original code
+      model: process.env.AI_MODEL_HEAVY || "gpt-4o-2024-08-06",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
@@ -109,7 +110,7 @@ export const analyzeFileContent = async (fileContent, fileName, mode) => {
 export const chatWithAI = async (messages) => {
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: MODEL,
       messages,
     });
     return response.choices[0].message.content;

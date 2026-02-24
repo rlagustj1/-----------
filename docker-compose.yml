@@ -1,0 +1,48 @@
+services:
+  # ================================================================
+  #  Next.js Application
+  #  - Internal port 3000 (nginx handles external access)
+  #  - Connects to maria-bridge for DB access
+  #  - Connects to originex-net for nginx reverse proxy
+  # ================================================================
+  app:
+    build: .
+    image: ppapman/originex
+    container_name: originex-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    expose:
+      - "3000"
+    networks:
+      - originex-net
+      - maria-bridge
+
+  # ================================================================
+  #  Nginx Reverse Proxy + Security Headers + Cloudflare
+  #  SSL handled by Cloudflare Tunnel (HTTP only here)
+  # ================================================================
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: originex-nginx
+    restart: unless-stopped
+    ports:
+      - "3100:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/cloudflare:/etc/nginx/cloudflare:ro
+    depends_on:
+      - app
+    networks:
+      - originex-net
+
+networks:
+  originex-net:
+    driver: bridge
+  maria-bridge:
+    external: true

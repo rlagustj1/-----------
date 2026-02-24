@@ -6,9 +6,10 @@ import { authOptions } from "@/lib/authOptions";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY?.trim(),
+  baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
 });
 
-export async function generateTextAction(prompt, model = "gpt-4o-mini") {
+export async function generateTextAction(prompt, model = process.env.AI_MODEL || "gpt-4o-mini") {
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
@@ -20,7 +21,7 @@ export async function generateTextAction(prompt, model = "gpt-4o-mini") {
       messages: [
         {
           role: "system",
-          content: "You are a helpful assistant for report writing.",
+          content: "당신은 보고서 작성을 돕는 유능한 AI 조수입니다. 반드시 한국어로 응답하세요.",
         },
         { role: "user", content: prompt },
       ],

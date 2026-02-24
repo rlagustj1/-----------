@@ -16,3 +16,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 README.md
+nginx
+certbot
+docker-compose.yml
+init-letsencrypt.sh
+nginx-setup
