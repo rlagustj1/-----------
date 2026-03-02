@@ -96,8 +96,7 @@ export async function uploadAndAnalyzeFileAction(formData) {
 
     return {
       success: true,
-      analysis:
-        typeof analysis === "string" ? analysis : JSON.stringify(analysis),
+      analysis,
       fileName,
       fileType: isImage ? "image" : isPdf ? "pdf" : "text",
       fileContentRaw: isImage ? null : fileContent,

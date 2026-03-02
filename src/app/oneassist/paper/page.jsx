@@ -61,15 +61,18 @@ export default function PaperSummarizerPage() {
       }
 
       let parsedAnalysis = result.analysis;
-      try {
-        if (
-          typeof data.analysis === "string" &&
-          data.analysis.trim().startsWith("{")
-        ) {
-          parsedAnalysis = JSON.parse(data.analysis);
+      if (typeof parsedAnalysis === "string") {
+        try {
+          const cleanJson = parsedAnalysis
+            .trim()
+            .replace(/^```json\n?/, "")
+            .replace(/\n?```$/, "");
+          if (cleanJson.startsWith("{")) {
+            parsedAnalysis = JSON.parse(cleanJson);
+          }
+        } catch (e) {
+          console.warn("Failed to parse analysis JSON:", e);
         }
-      } catch (e) {
-        console.warn("Failed to parse", e);
       }
       setSummaryData(parsedAnalysis);
     } catch (err) {
@@ -248,6 +251,7 @@ export default function PaperSummarizerPage() {
             </ReactMarkdown>
           </div>
         </mdui-card>
+
         <div style={{ marginTop: 40, textAlign: "center" }}>
           <mdui-button variant="text" onClick={() => setSummaryData(null)}>
             <ArrowLeft size={18} style={{ marginRight: 8 }} /> 다른 논문
@@ -261,47 +265,44 @@ export default function PaperSummarizerPage() {
   return (
     <PageLayout>
       <Content>
-        <PageTitle>논문 요약 (Paper Summarizer)</PageTitle>
+        <PageTitle>논문 요약</PageTitle>
 
         {!summaryData && !loading && (
-          <div style={{ maxWidth: "600px", margin: "0 auto" }}>
-            <UploadZone onClick={() => fileInputRef.current?.click()}>
-              <mdui-icon
-                name="book--outlined"
-                style={{
-                  fontSize: 48,
-                  color: "rgb(var(--mdui-color-primary))",
-                }}
-              />
-              <div>
-                <h3 style={{ margin: "0 0 8px 0" }}>PDF 논문 업로드</h3>
-                <p style={{ margin: 0, opacity: 0.6 }}>
-                  클릭하여 파일을 선택하세요
-                </p>
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf"
-                onChange={handleUpload}
-                style={{ display: "none" }}
-              />
-            </UploadZone>
-          </div>
+          <UploadZone onClick={() => fileInputRef.current?.click()} clickable>
+            <mdui-icon
+              name="book--outlined"
+              style={{
+                fontSize: 48,
+                color: "rgb(var(--mdui-color-primary))",
+              }}
+            />
+            <div>
+              <h3 style={{ margin: "0 0 8px 0" }}>PDF 논문 업로드</h3>
+
+              <p style={{ margin: 0, opacity: 0.6 }}>
+                클릭하여 파일을 선택하세요
+              </p>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf"
+              onChange={handleUpload}
+              style={{ display: "none" }}
+            />
+          </UploadZone>
         )}
 
         {loading && (
-          <div style={{ maxWidth: "600px", margin: "0 auto" }}>
-            <UploadZone style={{ cursor: "default" }}>
-              <mdui-circular-progress />
-              <div>
-                <h3 style={{ margin: "0 0 8px 0" }}>
-                  논문을 읽고 상세하게 분석하는 중...
-                </h3>
-                <p style={{ margin: 0, opacity: 0.6 }}>잠시만 기다려주세요</p>
-              </div>
-            </UploadZone>
-          </div>
+          <UploadZone style={{ cursor: "default" }}>
+            <mdui-circular-progress />
+
+            <div>
+              <h3 style={{ margin: "0 0 8px 0" }}>
+                논문을 읽고 상세하게 분석하는 중...
+              </h3>
+            </div>
+          </UploadZone>
         )}
 
         {renderContent()}
@@ -332,22 +333,22 @@ export default function PaperSummarizerPage() {
   );
 }
 
-const UploadZone = styled.div`
-  border: 2px dashed rgba(var(--mdui-color-outline), 0.5);
+const UploadZone = styled("mdui-card")`
+  border: 2px solid rgba(var(--mdui-color-outline), 0.5);
   border-radius: 20px;
-  padding: 60px 40px;
+  padding: 64px 48px;
   text-align: center;
   cursor: pointer;
-  background: rgb(var(--mdui-color-surface-container-low));
   transition: all 0.2s;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 700px;
 
-  &:hover {
-    border-color: rgb(var(--mdui-color-primary));
-    background: rgb(var(--mdui-color-surface-container));
+  h3 {
+    font-size: 24px;
+    font-weight: 300;
   }
 `;
 

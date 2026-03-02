@@ -124,34 +124,34 @@ export default function AssignmentHelperPage() {
     }
   };
 
-  const handleSaveChat = () => {
-    if (messages.length <= 1) return;
-    const record = {
-      fileName,
-      fileContent,
-      messages,
-      date: new Date().toLocaleDateString("ko-KR"),
-      timestamp: new Date().toISOString(),
-      messageCount: messages.filter((m) => m.role === "user").length,
-    };
-    setAssistHistory((prev) => [record, ...prev]);
-    snackbar({ message: "대화가 저장되었습니다!" });
-  };
+  // const handleSaveChat = () => {
+  //   if (messages.length <= 1) return;
+  //   const record = {
+  //     fileName,
+  //     fileContent,
+  //     messages,
+  //     date: new Date().toLocaleDateString("ko-KR"),
+  //     timestamp: new Date().toISOString(),
+  //     messageCount: messages.filter((m) => m.role === "user").length,
+  //   };
+  //   setAssistHistory((prev) => [record, ...prev]);
+  //   snackbar({ message: "대화가 저장되었습니다!" });
+  // };
 
-  const handleNewChat = () => {
-    setFile(null);
-    setIsFileReady(false);
-    setFileContent("");
-    setFileName("");
-    setMessages([
-      {
-        role: "assistant",
-        content:
-          "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요.",
-      },
-    ]);
-    setInput("");
-  };
+  // const handleNewChat = () => {
+  //   setFile(null);
+  //   setIsFileReady(false);
+  //   setFileContent("");
+  //   setFileName("");
+  //   setMessages([
+  //     {
+  //       role: "assistant",
+  //       content:
+  //         "안녕하세요! 수행평가 과제 파일(PDF, 이미지, 텍스트)을 올려주시면 분석을 도와드릴게요.",
+  //     },
+  //   ]);
+  //   setInput("");
+  // };
 
   const handleLoadHistory = (record) => {
     setFile({ name: record.fileName });
@@ -188,31 +188,14 @@ export default function AssignmentHelperPage() {
               gap: 40,
               alignItems: "center",
               justifyContent: "center",
-              minHeight: "60vh",
+              // minHeight: "60vh",
             }}
           >
-            <mdui-card
-              clickable
-              variant="outlined"
-              style={{
-                width: "100%",
-                maxWidth: "600px",
-                padding: "60px 40px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                cursor: "pointer",
-                borderStyle: "dashed",
-                borderWidth: "2px",
-              }}
-              onClick={() => fileInputRef.current?.click()}
-            >
+            <UploadZone clickable onClick={() => fileInputRef.current?.click()}>
               {isUploading ? (
                 <>
                   <mdui-circular-progress style={{ marginBottom: 20 }} />
                   <h3>AI가 자료를 분석하고 있어요...</h3>
-                  <p style={{ opacity: 0.7 }}>잠시만 기다려주세요</p>
                 </>
               ) : (
                 <>
@@ -226,7 +209,7 @@ export default function AssignmentHelperPage() {
                   </p>
                 </>
               )}
-            </mdui-card>
+            </UploadZone>
             <HiddenInput
               ref={fileInputRef}
               type="file"
@@ -293,14 +276,14 @@ export default function AssignmentHelperPage() {
                   {file?.name || fileName}
                 </span>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              {/* <div style={{ display: "flex", gap: 8 }}>
                 <mdui-button variant="text" onClick={handleSaveChat}>
                   <mdui-icon slot="icon" name="save--outlined" /> 저장
                 </mdui-button>
                 <mdui-button variant="text" onClick={handleNewChat}>
                   <mdui-icon slot="icon" name="add--outlined" /> 새 대화
                 </mdui-button>
-              </div>
+              </div> */}
             </div>
 
             <MessagesArea>
@@ -349,6 +332,25 @@ export default function AssignmentHelperPage() {
   );
 }
 
+const UploadZone = styled("mdui-card")`
+  border: 2px solid rgba(var(--mdui-color-outline), 0.5);
+  border-radius: 20px;
+  padding: 64px 48px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 700px;
+
+  h3 {
+    font-size: 24px;
+    font-weight: 300;
+  }
+`;
+
 const ChatContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -360,10 +362,11 @@ const ChatContainer = styled.div`
 const MessagesArea = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 24px 0;
+  padding-right: 8px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   background: rgb(var(--mdui-color-surface-container-low));
   border-radius: 24px;
 
@@ -381,7 +384,7 @@ const MessagesArea = styled.div`
 
 const MessageBubble = styled.div`
   max-width: 80%;
-  padding: 16px 20px;
+  padding: 16px;
   border-radius: 20px;
   font-size: 1rem;
   line-height: 1.6;
@@ -397,15 +400,14 @@ const MessageBubble = styled.div`
       : "rgb(var(--mdui-color-on-surface))"};
   border-bottom-right-radius: ${(props) => (props.$isUser ? "4px" : "20px")};
   border-bottom-left-radius: ${(props) => (props.$isUser ? "20px" : "4px")};
+  white-space: pre;
+  text-wrap: auto;
 `;
 
 const InputArea = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: rgb(var(--mdui-color-surface-container));
-  border-radius: 28px;
+  gap: 16px;
 `;
 
 const HiddenInput = styled.input`

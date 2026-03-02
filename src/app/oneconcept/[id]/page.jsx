@@ -12,13 +12,13 @@ import {
   ScrollText,
   Sparkles,
   MessageSquare,
-  Send,
   Network,
   Brain,
   RotateCcw,
   ArrowLeft,
 } from "lucide-react";
 import { useAppContent } from "@/components/provider/AppContext";
+import LatexRenderer from "@/components/LatexRenderer";
 
 // -- Actions --
 import { getConceptSessionById, saveConceptSession } from "../_actions/concept";
@@ -636,36 +636,50 @@ export default function ConceptSessionPage() {
                 <MessageSquare size={16} /> Socratic Guide
               </h3>
             </PanelHeader>
-            <ChatArea>
-              {messages.map((msg, i) => (
-                <ChatBubble key={i} $role={msg.role}>
-                  {msg.content}
-                </ChatBubble>
+            <MessagesArea>
+              {messages.map((msg, idx) => (
+                <MessageBubble key={idx} $isUser={msg.role === "user"}>
+                  <LatexRenderer text={msg.content} />
+                </MessageBubble>
               ))}
               {chatLoading && (
-                <LoadingDots>
-                  <span />
-                  <span />
-                  <span />
-                </LoadingDots>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "0 20px",
+                    opacity: 0.6,
+                  }}
+                >
+                  <mdui-circular-progress style={{ width: 20, height: 20 }} />
+                  생각 중...
+                </div>
               )}
               <div ref={chatEndRef} />
-            </ChatArea>
-            <ChatInputBar
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitMessage(inputVal);
-              }}
-            >
-              <input
+            </MessagesArea>
+
+            <InputArea>
+              <mdui-text-field
+                variant="outlined"
                 placeholder="무엇이든 물어보세요..."
                 value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
-              />
-              <button type="submit" disabled={chatLoading || !inputVal.trim()}>
-                <Send size={18} />
-              </button>
-            </ChatInputBar>
+                onInput={(e) => setInputVal(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    submitMessage(inputVal);
+                  }
+                }}
+                style={{ flex: 1 }}
+                rows="1"
+              ></mdui-text-field>
+              <mdui-button-icon
+                icon="send--outlined"
+                onClick={() => submitMessage(inputVal)}
+                disabled={!inputVal.trim() || chatLoading}
+              ></mdui-button-icon>
+            </InputArea>
           </>
         )}
       </MainSection>
@@ -797,96 +811,58 @@ const TabBtn = styled.button`
 `;
 
 /* ── Chat Components ───────────────────────── */
-const ChatArea = styled.div`
+const MessagesArea = styled.div`
   flex: 1;
   overflow-y: auto;
+  padding: 24px 0;
+  padding-right: 8px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 24px;
-  background: radial-gradient(
-    circle at top right,
-    rgba(108, 92, 231, 0.03) 0%,
-    transparent 40%
-  );
+  gap: 16px;
+  background: rgb(var(--mdui-color-surface-container-low));
+  border-radius: 24px;
+  margin: 16px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(var(--mdui-color-on-surface), 0.1);
+    border-radius: 3px;
+  }
 `;
 
-const ChatBubble = styled.div`
-  max-width: 85%;
-  padding: 14px 18px;
+const MessageBubble = styled.div`
+  max-width: 80%;
+  padding: 16px;
   border-radius: 20px;
-  font-size: 0.95rem;
-  line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.6;
+  position: relative;
+  align-self: ${(props) => (props.$isUser ? "flex-end" : "flex-start")};
+  background-color: ${(props) =>
+    props.$isUser
+      ? "rgb(var(--mdui-color-primary))"
+      : "rgb(var(--mdui-color-surface-container-highest))"};
+  color: ${(props) =>
+    props.$isUser
+      ? "rgb(var(--mdui-color-on-primary))"
+      : "rgb(var(--mdui-color-on-surface))"};
+  border-bottom-right-radius: ${(props) => (props.$isUser ? "4px" : "20px")};
+  border-bottom-left-radius: ${(props) => (props.$isUser ? "20px" : "4px")};
   white-space: pre-wrap;
   word-break: break-word;
-
-  ${(p) =>
-    p.$role === "user"
-      ? `
-    align-self: flex-end;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-    color: #fff;
-    border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.2);
-  `
-      : `
-    align-self: flex-start;
-    background: rgba(255,255,255,0.06);
-    color: rgba(255,255,255,0.88);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-bottom-left-radius: 4px;
-  `}
+  margin: 0 16px;
 `;
 
-const ChatInputBar = styled.form`
+const InputArea = styled.div`
   display: flex;
-  gap: 10px;
-  padding: 16px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  flex-shrink: 0;
-  background: rgba(6, 6, 16, 0.5);
-
-  input {
-    flex: 1;
-    padding: 14px 20px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #fff;
-    font-size: 0.95rem;
-    outline: none;
-    transition: all 0.2s;
-    &:focus {
-      border-color: rgba(108, 92, 231, 0.5);
-      background: rgba(255, 255, 255, 0.06);
-    }
-  }
-
-  button {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-    border: none;
-    color: #fff;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-      transform 0.2s,
-      opacity 0.2s;
-    &:hover {
-      transform: scale(1.05);
-    }
-    &:active {
-      transform: scale(0.95);
-    }
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  }
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 16px 16px;
 `;
 
 /* ── Content Cards ────────────────────────── */
