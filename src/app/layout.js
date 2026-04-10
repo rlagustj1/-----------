@@ -7,8 +7,8 @@ import M3Config from "@/components/provider/M3Config";
 import "mdui/mdui.css";
 
 export const metadata = {
-  title: "Antigravity - AI Report Assistant",
-  description: "Next-gen AI powered research and writing tool",
+  title: "Originex",
+  // description: "",
 };
 
 export default function RootLayout({ children }) {
