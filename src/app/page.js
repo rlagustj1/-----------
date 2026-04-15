@@ -33,17 +33,7 @@ const MainPage = () => {
             }
             link="/oneconcept"
           />
-          <FeatureCard
-            icon="smart_toy--outlined"
-            title="OneAssist"
-            description={
-              <>
-                과제 도우미, 공학용 계산, 논문 요약 등<br />
-                모든 과제를 위한 올인원 어시스턴트입니다.
-              </>
-            }
-            link="oneassist"
-          />
+    
         </Cards>
       </Content>
     </PageLayout>

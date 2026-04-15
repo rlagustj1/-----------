@@ -36,12 +36,6 @@ export default function Navigation() {
           >
             OneConcept
           </NavLink>
-          <NavLink
-            href="/oneassist"
-            $active={pathname.startsWith("/oneassist")}
-          >
-            OneAssist
-          </NavLink>
         </Links>
       </LeftSection>
 
