@@ -13,187 +13,6 @@ import styled from "styled-components";
 import { Sparkles, Loader2, X, ArrowUpRight } from "lucide-react";
 import { getWordUpgradeSuggestions } from "@/lib/openai";
 
-/* ─── 스타일 ─── */
-
-const FloatingToolbar = styled.div`
-  position: fixed;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  background: rgba(12, 12, 22, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 4px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(16px);
-  /* animation: wuFadeIn 0.18s ease; */
-
-  @keyframes wuFadeIn {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  }
-`;
-
-const UpgradeButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: none;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #00d2ff, #7b2ff7);
-  color: white;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-
-  &:hover {
-    filter: brightness(1.15);
-    transform: scale(1.03);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const SuggestionsPanel = styled.div`
-  position: fixed;
-  z-index: 200;
-  background: rgba(12, 12, 22, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(20px);
-  min-width: 260px;
-  max-width: 340px;
-  /* animation: wuFadeIn 0.2s ease; */
-`;
-
-const PanelHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-
-  .title {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .selected-text {
-    color: var(--primary-color);
-    font-weight: 600;
-  }
-
-  .close-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    cursor: pointer;
-    padding: 2px;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    transition: color 0.15s;
-
-    &:hover {
-      color: white;
-    }
-  }
-`;
-
-const SuggestionItem = styled.button`
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  color: white;
-  cursor: pointer;
-  transition: all 0.15s;
-  margin-bottom: 6px;
-  font-family: inherit;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-
-  &:hover {
-    background: rgba(0, 210, 255, 0.08);
-    border-color: rgba(0, 210, 255, 0.25);
-    transform: translateX(2px);
-  }
-
-  .word-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
-
-  .word {
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: var(--primary-color);
-  }
-
-  .arrow {
-    color: rgba(255, 255, 255, 0.2);
-    transition: color 0.15s;
-  }
-
-  &:hover .arrow {
-    color: var(--primary-color);
-  }
-
-  .reason {
-    font-size: 0.72rem;
-    color: var(--text-secondary);
-    line-height: 1.45;
-  }
-`;
-
-const LoadingBox = styled.div`
-  padding: 24px;
-  text-align: center;
-  color: var(--text-secondary);
-
-  p {
-    font-size: 0.8rem;
-    margin-top: 10px;
-  }
-
-  /* @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  } */
-
-  .spinner {
-    /* animation: spin 1s linear infinite; */
-    display: inline-block;
-  }
-`;
-
 /* ─── 플러그인 ─── */
 
 export default function WordUpgradePlugin() {
@@ -382,3 +201,184 @@ export default function WordUpgradePlugin() {
     </>
   );
 }
+
+/* ─── 스타일 ─── */
+
+const FloatingToolbar = styled.div`
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  background: rgba(12, 12, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(16px);
+  /* animation: wuFadeIn 0.18s ease; */
+
+  @keyframes wuFadeIn {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+`;
+
+const UpgradeButton = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #00d2ff, #7b2ff7);
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+
+  &:hover {
+    filter: brightness(1.15);
+    transform: scale(1.03);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+`;
+
+const SuggestionsPanel = styled.div`
+  position: fixed;
+  z-index: 200;
+  background: rgba(12, 12, 22, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(20px);
+  min-width: 260px;
+  max-width: 340px;
+  /* animation: wuFadeIn 0.2s ease; */
+`;
+
+const PanelHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  .title {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .selected-text {
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+
+    &:hover {
+      color: white;
+    }
+  }
+`;
+
+const SuggestionItem = styled.button`
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  color: white;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 6px;
+  font-family: inherit;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    background: rgba(0, 210, 255, 0.08);
+    border-color: rgba(0, 210, 255, 0.25);
+    transform: translateX(2px);
+  }
+
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .word {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--primary-color);
+  }
+
+  .arrow {
+    color: rgba(255, 255, 255, 0.2);
+    transition: color 0.15s;
+  }
+
+  &:hover .arrow {
+    color: var(--primary-color);
+  }
+
+  .reason {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+`;
+
+const LoadingBox = styled.div`
+  padding: 24px;
+  text-align: center;
+  color: var(--text-secondary);
+
+  p {
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+
+  /* @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  } */
+
+  .spinner {
+    /* animation: spin 1s linear infinite; */
+    display: inline-block;
+  }
+`;

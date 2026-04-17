@@ -11,96 +11,6 @@ import { Card } from "@/components/common/Card";
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
-const PageContainer = styled.div`
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 40px 20px;
-`;
-
-const Header = styled.div`
-  text-align: center;
-  margin-bottom: 40px;
-
-  h1 {
-    font-size: 2rem;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-
-  p {
-    color: var(--text-secondary);
-    font-size: 1.1rem;
-  }
-`;
-
-const ConfigSection = styled(Card)`
-  padding: 40px;
-  margin-bottom: 30px;
-`;
-
-const TextArea = styled.textarea`
-  width: 100%;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--surface-border);
-  border-radius: 12px;
-  padding: 20px;
-  color: white;
-  font-family: inherit;
-  font-size: 1rem;
-  line-height: 1.6;
-  min-height: 150px;
-  resize: vertical;
-  outline: none;
-  transition: border-color 0.2s;
-  margin-top: 15px;
-
-  &:focus {
-    border-color: var(--primary-color);
-  }
-
-  &::placeholder {
-    color: var(--text-secondary);
-    opacity: 0.5;
-  }
-`;
-
-const PresetGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-top: 30px;
-`;
-
-const PresetCard = styled.div`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--surface-border);
-  border-radius: 12px;
-  padding: 20px;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--primary-color);
-    transform: translateY(-2px);
-  }
-
-  h3 {
-    font-size: 1rem;
-    margin-bottom: 8px;
-    color: var(--primary-color);
-  }
-
-  p {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-  }
-`;
-
 const personaPresets = [
   {
     title: "논리적인 분석가",
@@ -229,3 +139,93 @@ export default function PersonaPage() {
     </PageContainer>
   );
 }
+
+const PageContainer = styled.div`
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+`;
+
+const Header = styled.div`
+  text-align: center;
+  margin-bottom: 40px;
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+`;
+
+const ConfigSection = styled(Card)`
+  padding: 40px;
+  margin-bottom: 30px;
+`;
+
+const TextArea = styled.textarea`
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 20px;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 150px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-top: 15px;
+
+  &:focus {
+    border-color: var(--primary-color);
+  }
+
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.5;
+  }
+`;
+
+const PresetGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 30px;
+`;
+
+const PresetCard = styled.div`
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: var(--primary-color);
+  }
+
+  p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+`;

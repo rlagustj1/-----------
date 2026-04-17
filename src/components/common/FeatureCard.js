@@ -3,13 +3,6 @@
 import Link from "next/link";
 import styled, { css } from "styled-components";
 
-export const Cards = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
-  width: 100%;
-`;
-
 export const FeatureCard = ({
   variant = "filled",
   color = "primary",
@@ -31,6 +24,13 @@ export const FeatureCard = ({
 
   return link ? <Link href={link}>{content}</Link> : content;
 };
+
+export const Cards = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  width: 100%;
+`;
 
 const CardBox = styled("mdui-card")`
   padding: 32px;

@@ -74,102 +74,6 @@ const theme = {
   },
 };
 
-const EditorRoot = styled.div`
-  position: relative;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: block;
-  padding-bottom: 60px;
-  background-color: #0c0c14;
-`;
-
-const StyledContentEditable = styled(ContentEditable)`
-  display: block;
-  width: 210mm;
-  min-height: 297mm;
-  height: fit-content;
-  margin: 30px auto;
-
-  background-color: rgba(255, 255, 255, 0.03);
-  color: #f0f0f0;
-  padding: 15mm 25mm 25mm 25mm;
-  outline: none;
-  font-size: 11pt;
-  line-height: 1.6;
-  border-radius: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-  box-sizing: border-box;
-
-  .editor-placeholder {
-    position: absolute;
-    top: 15mm;
-    left: 25mm;
-    color: rgba(255, 255, 255, 0.3);
-    pointer-events: none;
-    font-size: 11pt;
-  }
-
-  .editor-paragraph {
-    margin: 0 0 12px;
-  }
-
-  .editor-heading-h1 {
-    font-size: 24pt;
-    margin: 20px 0 10px;
-    color: #ffffff;
-    font-weight: 700;
-  }
-  .editor-heading-h2 {
-    font-size: 18pt;
-    margin: 15px 0 8px;
-    color: #f0f0f0;
-    font-weight: 600;
-  }
-  .editor-heading-h3 {
-    font-size: 14pt;
-    margin: 12px 0 6px;
-    color: #e0e0e0;
-    font-weight: 600;
-  }
-
-  .editor-list-ul {
-    margin: 0 0 0 20px;
-    list-style-type: disc;
-  }
-  .editor-list-ol {
-    margin: 0 0 0 20px;
-    list-style-type: decimal;
-  }
-  .editor-listitem {
-    margin: 4px 0;
-  }
-
-  .editor-text-bold {
-    font-weight: bold;
-  }
-  .editor-text-italic {
-    font-style: italic;
-  }
-  .editor-text-underline {
-    text-decoration: underline;
-  }
-  .editor-text-strikethrough {
-    text-decoration: line-through;
-  }
-
-  .editor-quote {
-    border-left: 4px solid var(--primary-color);
-    color: var(--text-secondary);
-    font-style: italic;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 8px 16px;
-    border-radius: 4px;
-    margin: 10px 0;
-  }
-`;
-
 // Helper component to handle initial value
 function InitialValuePlugin({ value }) {
   const [editor] = useLexicalComposerContext();
@@ -381,3 +285,99 @@ const LexicalEditor = forwardRef(function LexicalEditor(
 });
 
 export default LexicalEditor;
+
+const EditorRoot = styled.div`
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: block;
+  padding-bottom: 60px;
+  background-color: #0c0c14;
+`;
+
+const StyledContentEditable = styled(ContentEditable)`
+  display: block;
+  width: 210mm;
+  min-height: 297mm;
+  height: fit-content;
+  margin: 30px auto;
+
+  background-color: rgba(255, 255, 255, 0.03);
+  color: #f0f0f0;
+  padding: 15mm 25mm 25mm 25mm;
+  outline: none;
+  font-size: 11pt;
+  line-height: 1.6;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+
+  .editor-placeholder {
+    position: absolute;
+    top: 15mm;
+    left: 25mm;
+    color: rgba(255, 255, 255, 0.3);
+    pointer-events: none;
+    font-size: 11pt;
+  }
+
+  .editor-paragraph {
+    margin: 0 0 12px;
+  }
+
+  .editor-heading-h1 {
+    font-size: 24pt;
+    margin: 20px 0 10px;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .editor-heading-h2 {
+    font-size: 18pt;
+    margin: 15px 0 8px;
+    color: #f0f0f0;
+    font-weight: 600;
+  }
+  .editor-heading-h3 {
+    font-size: 14pt;
+    margin: 12px 0 6px;
+    color: #e0e0e0;
+    font-weight: 600;
+  }
+
+  .editor-list-ul {
+    margin: 0 0 0 20px;
+    list-style-type: disc;
+  }
+  .editor-list-ol {
+    margin: 0 0 0 20px;
+    list-style-type: decimal;
+  }
+  .editor-listitem {
+    margin: 4px 0;
+  }
+
+  .editor-text-bold {
+    font-weight: bold;
+  }
+  .editor-text-italic {
+    font-style: italic;
+  }
+  .editor-text-underline {
+    text-decoration: underline;
+  }
+  .editor-text-strikethrough {
+    text-decoration: line-through;
+  }
+
+  .editor-quote {
+    border-left: 4px solid var(--primary-color);
+    color: var(--text-secondary);
+    font-style: italic;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 16px;
+    border-radius: 4px;
+    margin: 10px 0;
+  }
+`;

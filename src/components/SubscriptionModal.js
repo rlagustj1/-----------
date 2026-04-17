@@ -7,6 +7,157 @@ import { useAppContent } from "./provider/AppContext";
 import { confirm } from "mdui/functions/confirm.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
+export default function SubscriptionModal({ onClose }) {
+  const { plan, setPlan } = useAppContent();
+
+  const handleUpgrade = () => {
+    // Mock payment logic
+    confirm({
+      headline: "업그레이드 확인",
+      description:
+        "Originex Premium으로 업그레이드 하시겠습니까? (테스트 결제)",
+      confirmText: "예",
+      cancelText: "아니오",
+    })
+      .then(() => {
+        setPlan("premium");
+        snackbar({
+          message:
+            "성공적으로 업그레이드 되었습니다! 모든 프리미엄 기능을 이용하실 수 있습니다.",
+        });
+        onClose();
+      })
+      .catch(() => {
+        // 취소된 경우
+      });
+  };
+
+  return (
+    <Overlay onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()}>
+        <CloseButton onClick={onClose}>
+          <X size={20} />
+        </CloseButton>
+
+        <Header>
+          <h2>Choose Your Plan</h2>
+          <p>학습의 깊이를 더하는 프리미엄 기능을 경험해보세요.</p>
+        </Header>
+
+        <PlansContainer>
+          {/* Free Plan */}
+          <PlanCard>
+            <PlanHeader>
+              <h3>Free</h3>
+              <div className="price">
+                ₩0 <span>/ 월</span>
+              </div>
+            </PlanHeader>
+            <FeatureList>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <span>
+                  기본 보고서 초안 생성 <Badge>짧음</Badge>
+                </span>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <span>기본 AI 첨삭 (3~5줄 요약)</span>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <span>
+                  개념 설명 및 대화 <Badge>일 5회</Badge>
+                </span>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <span>기본 논문 요약 (구조화)</span>
+              </li>
+              <li className="disabled">
+                <Lock size={16} color="rgba(255,255,255,0.3)" />
+                <span>심화 논리 구조 분석</span>
+              </li>
+              <li className="disabled">
+                <Lock size={16} color="rgba(255,255,255,0.3)" />
+                <span>성장 분석 리포트 전체 보기</span>
+              </li>
+              <li className="disabled">
+                <Lock size={16} color="rgba(255,255,255,0.3)" />
+                <span>고급 계산 (Wolfram Alpha)</span>
+              </li>
+            </FeatureList>
+            <ActionButton disabled={plan === "free"} onClick={onClose}>
+              {plan === "free" ? "현재 이용 중" : "무료로 전환"}
+            </ActionButton>
+          </PlanCard>
+
+          {/* Premium Plan */}
+          <PlanCard $isPremium>
+            <PlanHeader $isPremium>
+              <h3>
+                <Crown size={24} fill="#00cec9" /> Premium
+              </h3>
+              <div className="price">
+                ₩9,900 <span>/ 월</span>
+              </div>
+            </PlanHeader>
+            <FeatureList>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <strong>무제한 긴 글 생성 & 문장 단위 첨삭</strong>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <strong>심화 논리 구조 분석 & 재작성 제안</strong>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <strong>무제한 AI 대화 & 파인만 학습법</strong>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <strong>전체 성장 분석 리포트 잠금 해제</strong>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <strong>School Assist 고급 기능 (Wolfram/Desmos)</strong>
+              </li>
+              <li>
+                <Check size={16} color="#00cec9" />
+                <span>우선 응답 처리 (Fast Pass)</span>
+              </li>
+            </FeatureList>
+            <ActionButton
+              $primary
+              onClick={handleUpgrade}
+              disabled={plan === "premium"}
+            >
+              {plan === "premium" ? "현재 이용 중" : "Premium 업그레이드"}
+            </ActionButton>
+          </PlanCard>
+        </PlansContainer>
+
+        <div
+          style={{
+            textAlign: "center",
+            padding: "0 40px 40px",
+            color: "rgba(255,255,255,0.4)",
+            fontSize: "0.85rem",
+          }}
+        >
+          <Globe
+            size={14}
+            style={{ verticalAlign: "middle", marginRight: 4 }}
+          />
+          안전한 결제를 위해 토스페이먼츠 보안 모듈을 사용합니다. 언제든지 해지
+          가능합니다.
+        </div>
+      </ModalContent>
+    </Overlay>
+  );
+}
+
 const fadeIn = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
@@ -248,154 +399,3 @@ const Badge = styled.span`
   margin-left: 6px;
   vertical-align: middle;
 `;
-
-export default function SubscriptionModal({ onClose }) {
-  const { plan, setPlan } = useAppContent();
-
-  const handleUpgrade = () => {
-    // Mock payment logic
-    confirm({
-      headline: "업그레이드 확인",
-      description:
-        "Originex Premium으로 업그레이드 하시겠습니까? (테스트 결제)",
-      confirmText: "예",
-      cancelText: "아니오",
-    })
-      .then(() => {
-        setPlan("premium");
-        snackbar({
-          message:
-            "성공적으로 업그레이드 되었습니다! 모든 프리미엄 기능을 이용하실 수 있습니다.",
-        });
-        onClose();
-      })
-      .catch(() => {
-        // 취소된 경우
-      });
-  };
-
-  return (
-    <Overlay onClick={onClose}>
-      <ModalContent onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose}>
-          <X size={20} />
-        </CloseButton>
-
-        <Header>
-          <h2>Choose Your Plan</h2>
-          <p>학습의 깊이를 더하는 프리미엄 기능을 경험해보세요.</p>
-        </Header>
-
-        <PlansContainer>
-          {/* Free Plan */}
-          <PlanCard>
-            <PlanHeader>
-              <h3>Free</h3>
-              <div className="price">
-                ₩0 <span>/ 월</span>
-              </div>
-            </PlanHeader>
-            <FeatureList>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <span>
-                  기본 보고서 초안 생성 <Badge>짧음</Badge>
-                </span>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <span>기본 AI 첨삭 (3~5줄 요약)</span>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <span>
-                  개념 설명 및 대화 <Badge>일 5회</Badge>
-                </span>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <span>기본 논문 요약 (구조화)</span>
-              </li>
-              <li className="disabled">
-                <Lock size={16} color="rgba(255,255,255,0.3)" />
-                <span>심화 논리 구조 분석</span>
-              </li>
-              <li className="disabled">
-                <Lock size={16} color="rgba(255,255,255,0.3)" />
-                <span>성장 분석 리포트 전체 보기</span>
-              </li>
-              <li className="disabled">
-                <Lock size={16} color="rgba(255,255,255,0.3)" />
-                <span>고급 계산 (Wolfram Alpha)</span>
-              </li>
-            </FeatureList>
-            <ActionButton disabled={plan === "free"} onClick={onClose}>
-              {plan === "free" ? "현재 이용 중" : "무료로 전환"}
-            </ActionButton>
-          </PlanCard>
-
-          {/* Premium Plan */}
-          <PlanCard $isPremium>
-            <PlanHeader $isPremium>
-              <h3>
-                <Crown size={24} fill="#00cec9" /> Premium
-              </h3>
-              <div className="price">
-                ₩9,900 <span>/ 월</span>
-              </div>
-            </PlanHeader>
-            <FeatureList>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <strong>무제한 긴 글 생성 & 문장 단위 첨삭</strong>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <strong>심화 논리 구조 분석 & 재작성 제안</strong>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <strong>무제한 AI 대화 & 파인만 학습법</strong>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <strong>전체 성장 분석 리포트 잠금 해제</strong>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <strong>School Assist 고급 기능 (Wolfram/Desmos)</strong>
-              </li>
-              <li>
-                <Check size={16} color="#00cec9" />
-                <span>우선 응답 처리 (Fast Pass)</span>
-              </li>
-            </FeatureList>
-            <ActionButton
-              $primary
-              onClick={handleUpgrade}
-              disabled={plan === "premium"}
-            >
-              {plan === "premium" ? "현재 이용 중" : "Premium 업그레이드"}
-            </ActionButton>
-          </PlanCard>
-        </PlansContainer>
-
-        <div
-          style={{
-            textAlign: "center",
-            padding: "0 40px 40px",
-            color: "rgba(255,255,255,0.4)",
-            fontSize: "0.85rem",
-          }}
-        >
-          <Globe
-            size={14}
-            style={{ verticalAlign: "middle", marginRight: 4 }}
-          />
-          안전한 결제를 위해 토스페이먼츠 보안 모듈을 사용합니다. 언제든지 해지
-          가능합니다.
-        </div>
-      </ModalContent>
-    </Overlay>
-  );
-}

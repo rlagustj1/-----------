@@ -40,51 +40,6 @@ import {
 } from "lucide-react";
 import styled from "styled-components";
 
-const Toolbar = styled.div`
-  display: flex;
-  margin-bottom: 1px;
-  background: transparent;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--surface-border);
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-`;
-
-const Divider = styled.div`
-  width: 1px;
-  background-color: var(--surface-border);
-  margin: 0 4px;
-  height: 24px;
-`;
-
-const ToolbarButton = styled.button`
-  border: 0;
-  display: flex;
-  padding: 8px;
-  cursor: pointer;
-  border-radius: 6px;
-  background-color: transparent;
-  color: ${(props) =>
-    props.$active ? "var(--primary-color)" : "var(--text-secondary)"};
-  transition: all 0.2s;
-
-  &:hover {
-    background-color: var(--surface-hover);
-    color: var(--primary-color);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.3;
-  }
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-`;
-
 export default function ToolbarPlugin() {
   const [editor] = useLexicalComposerContext();
   const [canUndo, setCanUndo] = useState(false);
@@ -264,3 +219,48 @@ export default function ToolbarPlugin() {
     </Toolbar>
   );
 }
+
+const Toolbar = styled.div`
+  display: flex;
+  margin-bottom: 1px;
+  background: transparent;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-border);
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+`;
+
+const Divider = styled.div`
+  width: 1px;
+  background-color: var(--surface-border);
+  margin: 0 4px;
+  height: 24px;
+`;
+
+const ToolbarButton = styled.button`
+  border: 0;
+  display: flex;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  background-color: transparent;
+  color: ${(props) =>
+    props.$active ? "var(--primary-color)" : "var(--text-secondary)"};
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: var(--surface-hover);
+    color: var(--primary-color);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+`;

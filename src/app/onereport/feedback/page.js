@@ -22,56 +22,6 @@ import { ButtonPrimary, ButtonOutline } from "@/components/styles/SharedStyles";
 
 import { Card, ClickableCard } from "@/components/common/Card";
 
-const FeedbackPage = styled.div`
-  /* Standard page layout */
-`;
-
-const FeedbackLayout = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 30px;
-  height: calc(
-    100vh - 180px
-  ); /* 화면 높이에 맞게 제한하여 개별 스크롤 가능하도록 설정 */
-
-  @media (max-width: 1000px) {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
-`;
-
-const DocumentPreview = styled(Card)`
-  padding: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden; /* 영역을 벗어나지 않게 고정 */
-
-  .header {
-    padding: 25px 40px;
-    border-bottom: 1px solid var(--surface-border);
-    flex-shrink: 0;
-  }
-
-  .editor-area {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-  }
-`;
-
-const AnalyzingOverlay = styled.div`
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 10;
-  border-radius: 20px;
-  text-align: center;
-`;
-
 const commonEditorStyles = `
   padding: 40px;
   font-size: 1.1rem;
@@ -80,49 +30,6 @@ const commonEditorStyles = `
   white-space: pre-wrap;
   word-wrap: break-word;
   box-sizing: border-box;
-`;
-
-const InvisibleEditor = styled.textarea`
-  ${commonEditorStyles}
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  border: none;
-  color: ${(props) => (props.$hasFeedbacks ? "transparent" : "white")};
-  caret-color: white;
-  resize: none;
-  outline: none;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow-y: auto;
-  overflow-x: hidden;
-`;
-
-const HighlightedContent = styled.div`
-  ${commonEditorStyles}
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  color: ${(props) =>
-    props.$isHovering ? "rgba(255, 255, 255, 0.3)" : "white"};
-  transition: color 0.3s ease;
-  pointer-events: none;
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  span {
-    color: white; /* 하이라이트된 글씨만 온전히 밝게 유지 */
-    transition: opacity 0.3s ease;
-  }
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 `;
 
 const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
@@ -141,160 +48,6 @@ const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
     flex-direction: column;
     gap: 15px;
     margin-top: 20px;
-  }
-`;
-
-const FeedbackItem = styled(Card)`
-  padding: 16px 20px;
-  font-size: 0.85rem;
-  background: #161b22;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 5px solid
-    ${(props) =>
-      props.$type === "improve"
-        ? "var(--primary-color)"
-        : props.$type === "logic"
-          ? "#ffbd39"
-          : "#ff6b6b"};
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  &:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .type-header {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: #e6edf3;
-  }
-
-  .original-text {
-    color: #7d8590;
-    font-size: 0.9rem;
-    text-decoration: line-through;
-    word-break: keep-all;
-    line-height: 1.5;
-  }
-
-  .suggestion {
-    background: rgba(31, 111, 235, 0.1);
-    border: 1px dashed rgba(47, 129, 247, 0.4);
-    border-radius: 6px;
-    padding: 12px;
-    color: ${(props) => (props.$type === "logic" ? "#8b949e" : "#e6edf3")};
-    line-height: 1.5;
-    font-size: 0.9rem;
-    word-break: keep-all;
-  }
-
-  .reason {
-    font-size: 0.8rem;
-    color: #7d8590;
-  }
-
-  .apply-hint {
-    margin-top: 4px;
-    font-size: 0.85rem;
-    color: #e6edf3;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 500;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: background 0.2s;
-    width: fit-content;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-  }
-`;
-
-const SectionTitle = styled.h2`
-  font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 25px;
-  font-weight: 600;
-`;
-
-const ModalOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-`;
-
-const ModalContent = styled(Card)`
-  padding: 30px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  /* animation: slideUp 0.3s ease; */
-
-  @keyframes slideUp {
-    from {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-`;
-
-const DocList = styled.div`
-  overflow-y: auto;
-  margin: 20px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const DocItem = styled.div`
-  padding: 15px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--surface-border);
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--primary-color);
-  }
-
-  .info {
-    flex: 1;
-    h4 {
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-    }
-    span {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
   }
 `;
 
@@ -651,3 +404,250 @@ export default function AiFeedbackPage() {
     </FeedbackPage>
   );
 }
+
+const FeedbackPage = styled.div`
+  /* Standard page layout */
+`;
+
+const FeedbackLayout = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 30px;
+  height: calc(
+    100vh - 180px
+  ); /* 화면 높이에 맞게 제한하여 개별 스크롤 가능하도록 설정 */
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+`;
+
+const DocumentPreview = styled(Card)`
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 영역을 벗어나지 않게 고정 */
+
+  .header {
+    padding: 25px 40px;
+    border-bottom: 1px solid var(--surface-border);
+    flex-shrink: 0;
+  }
+
+  .editor-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+`;
+
+const AnalyzingOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+  border-radius: 20px;
+  text-align: center;
+`;
+
+const InvisibleEditor = styled.textarea`
+  ${commonEditorStyles}
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: ${(props) => (props.$hasFeedbacks ? "transparent" : "white")};
+  caret-color: white;
+  resize: none;
+  outline: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+`;
+
+const HighlightedContent = styled.div`
+  ${commonEditorStyles}
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: ${(props) =>
+    props.$isHovering ? "rgba(255, 255, 255, 0.3)" : "white"};
+  transition: color 0.3s ease;
+  pointer-events: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  span {
+    color: white; /* 하이라이트된 글씨만 온전히 밝게 유지 */
+    transition: opacity 0.3s ease;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+`;
+
+const FeedbackItem = styled(Card)`
+  padding: 16px 20px;
+  font-size: 0.85rem;
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 5px solid
+    ${(props) =>
+      props.$type === "improve"
+        ? "var(--primary-color)"
+        : props.$type === "logic"
+          ? "#ffbd39"
+          : "#ff6b6b"};
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .type-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e6edf3;
+  }
+
+  .original-text {
+    color: #7d8590;
+    font-size: 0.9rem;
+    text-decoration: line-through;
+    word-break: keep-all;
+    line-height: 1.5;
+  }
+
+  .suggestion {
+    background: rgba(31, 111, 235, 0.1);
+    border: 1px dashed rgba(47, 129, 247, 0.4);
+    border-radius: 6px;
+    padding: 12px;
+    color: ${(props) => (props.$type === "logic" ? "#8b949e" : "#e6edf3")};
+    line-height: 1.5;
+    font-size: 0.9rem;
+    word-break: keep-all;
+  }
+
+  .reason {
+    font-size: 0.8rem;
+    color: #7d8590;
+  }
+
+  .apply-hint {
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #e6edf3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    width: fit-content;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+`;
+
+const SectionTitle = styled.h2`
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  font-weight: 600;
+`;
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const ModalContent = styled(Card)`
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  /* animation: slideUp 0.3s ease; */
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+`;
+
+const DocList = styled.div`
+  overflow-y: auto;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+const DocItem = styled.div`
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--surface-border);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--primary-color);
+  }
+
+  .info {
+    flex: 1;
+    h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+  }
+`;
