@@ -1,6 +1,6 @@
 "use server";
 
-import OpenAI from "openai";
+import OpenAI from "@/lib/difyClient";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 

@@ -37,25 +37,30 @@ export async function saveConceptSession(sessionData) {
     const { id, concept, definition, messageCount, hasGraph, snapshot } =
       sessionData;
 
-    // 만약 id가 있으면 업데이트, 없으면 생성
-    const conceptSession = await prisma.conceptSession.upsert({
-      where: { id: id || "new_id" }, // id가 없으면 upsert를 위해 임의의 문자열 전달
-      update: {
-        concept,
-        definition,
-        messageCount,
-        hasGraph,
-        snapshot,
-      },
-      create: {
-        userId,
-        concept,
-        definition,
-        messageCount,
-        hasGraph,
-        snapshot,
-      },
-    });
+    let conceptSession;
+    if (id) {
+      conceptSession = await prisma.conceptSession.update({
+        where: { id },
+        data: {
+          concept,
+          definition,
+          messageCount,
+          hasGraph,
+          snapshot,
+        },
+      });
+    } else {
+      conceptSession = await prisma.conceptSession.create({
+        data: {
+          userId,
+          concept,
+          definition,
+          messageCount,
+          hasGraph,
+          snapshot,
+        },
+      });
+    }
 
     // revalidatePath는 제거 — 세션 저장 시 호출하면 /oneconcept/[id] 페이지의
     // 클라이언트 상태가 리셋되어 파인만 결과 등이 사라지는 버그 발생

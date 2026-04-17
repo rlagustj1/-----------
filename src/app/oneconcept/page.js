@@ -31,11 +31,10 @@ const HistoryHeader = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.4);
+
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-bottom: 8px;
   margin-left: 8px;
 `;
@@ -45,8 +44,10 @@ const SessionCard = styled("mdui-card")`
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
   cursor: pointer;
+  background: none;
+  box-shadow: none;
 
   .sc-body {
     flex: 1;
@@ -59,7 +60,7 @@ const SessionCard = styled("mdui-card")`
   .sc-title {
     font-size: 15px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    /* color: rgba(255, 255, 255, 0.9); */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -70,7 +71,7 @@ const SessionCard = styled("mdui-card")`
     align-items: center;
     gap: 12px;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
+    opacity: 0.6;
   }
 
   .sc-delete {
@@ -78,8 +79,8 @@ const SessionCard = styled("mdui-card")`
     border-radius: 10px;
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.2);
     cursor: pointer;
+    opacity: 0.4;
     transition: all 0.2s;
     display: flex;
     align-items: center;
@@ -91,11 +92,10 @@ const SessionCard = styled("mdui-card")`
   }
 
   .sc-badge {
-    padding: 3px 8px;
+    padding: 2px 4px;
     border-radius: 6px;
     font-size: 0.65rem;
     font-weight: 600;
-    background: rgba(0, 206, 201, 0.1);
     color: #00cec9;
     border: 1px solid rgba(0, 206, 201, 0.15);
   }

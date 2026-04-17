@@ -1,7 +1,7 @@
 "use server";
 
 const MODEL = process.env.AI_MODEL || "gpt-4o-mini";
-import OpenAI from "openai";
+import OpenAI from "@/lib/difyClient";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
+import OpenAI from "@/lib/difyClient";
 
 // Phase 1: AI Curation & Resource Setup
 const CURATION_SYSTEM = `당신은 한국 학생을 위한 AI 학습 큐레이터입니다. 주어진 개념에 대해 종합적인 학습 로드맵을 생성하세요.

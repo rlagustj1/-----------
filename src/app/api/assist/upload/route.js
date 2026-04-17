@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
+import OpenAI from "@/lib/difyClient";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
