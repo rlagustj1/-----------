@@ -52,6 +52,7 @@ next-env.d.ts
 # SSL Certificates (Let's Encrypt)
 /certbot/
 
+/logs
 *.log
 *-logs.txt
 docker_services.txt
