@@ -191,12 +191,16 @@ export async function POST(req) {
       const nonSys = msgs.filter((m) => m.role !== "system");
       const result = [...sys];
       let startIdx = 0;
-      while (startIdx < nonSys.length && nonSys[startIdx].role === "assistant") startIdx++;
+      while (startIdx < nonSys.length && nonSys[startIdx].role === "assistant")
+        startIdx++;
       let lastRole = null;
       for (let i = startIdx; i < nonSys.length; i++) {
         const msg = nonSys[i];
         if (msg.role === lastRole) {
-          result[result.length - 1] = { ...result[result.length - 1], content: result[result.length - 1].content + "\n\n" + msg.content };
+          result[result.length - 1] = {
+            ...result[result.length - 1],
+            content: result[result.length - 1].content + "\n\n" + msg.content,
+          };
         } else {
           result.push(msg);
           lastRole = msg.role;
@@ -205,7 +209,10 @@ export async function POST(req) {
       return result;
     }
 
-    const allMessages = [{ role: "system", content: systemPrompt }, ...userMessages];
+    const allMessages = [
+      { role: "system", content: systemPrompt },
+      ...userMessages,
+    ];
     const response = await openai.chat.completions.create({
       model: process.env.AI_MODEL_HEAVY || "gpt-4o",
       messages: sanitizeMessages(allMessages),

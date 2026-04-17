@@ -26,7 +26,8 @@ export async function POST(req) {
       messages: [
         {
           role: "system",
-          content: "당신은 보고서 작성을 돕는 유능한 AI 조수입니다. 반드시 한국어로 응답하세요.",
+          content:
+            "당신은 보고서 작성을 돕는 유능한 AI 조수입니다. 반드시 한국어로 응답하세요.",
         },
         { role: "user", content: prompt },
       ],

@@ -27,8 +27,7 @@ export const authOptions = {
     async session({ session, token }) {
       if (token.userId) {
         session.user.id = token.userId;
-      }
-      else if (token.sub) {
+      } else if (token.sub) {
         session.user.id = token.sub;
       }
       return session;

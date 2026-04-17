@@ -66,10 +66,17 @@ ${fileContent || "(파일 내용 없음)"}
     const sanitized = [];
     let lastRole = null;
     for (const msg of messages) {
-      if (msg.role === "system") { sanitized.push(msg); continue; }
+      if (msg.role === "system") {
+        sanitized.push(msg);
+        continue;
+      }
       if (lastRole === null && msg.role === "assistant") continue; // skip leading assistant
       if (msg.role === lastRole) {
-        sanitized[sanitized.length - 1] = { ...sanitized[sanitized.length - 1], content: sanitized[sanitized.length - 1].content + "\n\n" + msg.content };
+        sanitized[sanitized.length - 1] = {
+          ...sanitized[sanitized.length - 1],
+          content:
+            sanitized[sanitized.length - 1].content + "\n\n" + msg.content,
+        };
       } else {
         sanitized.push(msg);
         lastRole = msg.role;

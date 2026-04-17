@@ -129,7 +129,10 @@ function sanitizeMessages(messages) {
 
   // Skip leading assistant messages before the first user message
   let startIdx = 0;
-  while (startIdx < nonSystem.length && nonSystem[startIdx].role === "assistant") {
+  while (
+    startIdx < nonSystem.length &&
+    nonSystem[startIdx].role === "assistant"
+  ) {
     startIdx++;
   }
 

@@ -33,7 +33,6 @@ const MainPage = () => {
             }
             link="/oneconcept"
           />
-    
         </Cards>
       </Content>
     </PageLayout>

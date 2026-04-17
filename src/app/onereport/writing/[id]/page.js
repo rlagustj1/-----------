@@ -372,7 +372,7 @@ export default function WritingPage() {
                   display: "flex",
                   gap: 8,
                   flexDirection: "column",
-                  flexShrink: 0
+                  flexShrink: 0,
                 }}
               >
                 <div
@@ -529,13 +529,16 @@ export default function WritingPage() {
               {draft && draft.outline && Array.isArray(draft.outline) ? (
                 <>
                   {/* 메타 정보 */}
-                  <mdui-card variant="outlined" style={{ padding: 16, flexShrink: 0 }}>
+                  <mdui-card
+                    variant="outlined"
+                    style={{ padding: 16, flexShrink: 0 }}
+                  >
                     <div
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        marginBottom: 12
+                        marginBottom: 12,
                       }}
                     >
                       <span

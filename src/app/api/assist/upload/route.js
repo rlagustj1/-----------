@@ -22,7 +22,12 @@ if (typeof Promise.withResolvers === "undefined") {
 if (typeof DOMMatrix === "undefined") {
   global.DOMMatrix = class DOMMatrix {
     constructor(init) {
-      this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.e = 0; this.f = 0;
+      this.a = 1;
+      this.b = 0;
+      this.c = 0;
+      this.d = 1;
+      this.e = 0;
+      this.f = 0;
       if (init && init.length === 6) {
         [this.a, this.b, this.c, this.d, this.e, this.f] = init;
       }
@@ -51,11 +56,11 @@ global.AbortException = function AbortException(message) {
     return new AbortException(message);
   }
   const error = new Error(message);
-  error.name = 'AbortException';
+  error.name = "AbortException";
   Object.assign(this, error); // Copy properties
   this.message = message;
   this.stack = error.stack;
-}
+};
 // Set prototype to inherit from Error
 global.AbortException.prototype = Object.create(Error.prototype);
 global.AbortException.prototype.constructor = global.AbortException;
@@ -66,8 +71,11 @@ export async function POST(req) {
 
     if (!apiKey || apiKey === "your_openai_api_key_here") {
       return NextResponse.json(
-        { error: "OpenAI API Key가 설정되지 않았습니다. .env.local 파일을 확인해주세요." },
-        { status: 500 }
+        {
+          error:
+            "OpenAI API Key가 설정되지 않았습니다. .env.local 파일을 확인해주세요.",
+        },
+        { status: 500 },
       );
     }
 
@@ -105,7 +113,10 @@ export async function POST(req) {
         fileContent = pdfData.text;
       } catch (err) {
         console.error("PDF Parse Error Details:", err);
-        return NextResponse.json({ error: `PDF 파일 분석 중 오류가 발생했습니다: ${err.message}` }, { status: 500 });
+        return NextResponse.json(
+          { error: `PDF 파일 분석 중 오류가 발생했습니다: ${err.message}` },
+          { status: 500 },
+        );
       }
     } else {
       // 텍스트 기반 파일: UTF-8 텍스트로 변환
@@ -144,58 +155,98 @@ export async function POST(req) {
               purpose: {
                 type: "object",
                 properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구 배경과 필요성을 포함하여 구체적으로 서술" }
+                  summary: {
+                    type: "string",
+                    description: "카드에 표시할 핵심 요약 (1~2문장)",
+                  },
+                  detail: {
+                    type: "string",
+                    description:
+                      "팝업에 표시할 상세 설명. 연구 배경과 필요성을 포함하여 구체적으로 서술",
+                  },
                 },
                 required: ["summary", "detail"],
-                additionalProperties: false
+                additionalProperties: false,
               },
               method: {
                 type: "object",
                 properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 구체적인 연구 대상, 절차, 분석 방법 등을 포함" }
+                  summary: {
+                    type: "string",
+                    description: "카드에 표시할 핵심 요약 (1~2문장)",
+                  },
+                  detail: {
+                    type: "string",
+                    description:
+                      "팝업에 표시할 상세 설명. 구체적인 연구 대상, 절차, 분석 방법 등을 포함",
+                  },
                 },
                 required: ["summary", "detail"],
-                additionalProperties: false
+                additionalProperties: false,
               },
               result: {
                 type: "object",
                 properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 주요 수치와 통계적 유의성을 포함하여 구체적 서술" }
+                  summary: {
+                    type: "string",
+                    description: "카드에 표시할 핵심 요약 (1~2문장)",
+                  },
+                  detail: {
+                    type: "string",
+                    description:
+                      "팝업에 표시할 상세 설명. 주요 수치와 통계적 유의성을 포함하여 구체적 서술",
+                  },
                 },
                 required: ["summary", "detail"],
-                additionalProperties: false
+                additionalProperties: false,
               },
               conclusion: {
                 type: "object",
                 properties: {
-                  summary: { type: "string", description: "카드에 표시할 핵심 요약 (1~2문장)" },
-                  detail: { type: "string", description: "팝업에 표시할 상세 설명. 연구의 시사점, 한계, 제언 등을 포함" }
+                  summary: {
+                    type: "string",
+                    description: "카드에 표시할 핵심 요약 (1~2문장)",
+                  },
+                  detail: {
+                    type: "string",
+                    description:
+                      "팝업에 표시할 상세 설명. 연구의 시사점, 한계, 제언 등을 포함",
+                  },
                 },
                 required: ["summary", "detail"],
-                additionalProperties: false
-              }
+                additionalProperties: false,
+              },
             },
             required: ["purpose", "method", "result", "conclusion"],
-            additionalProperties: false
+            additionalProperties: false,
           },
           keywords: {
             type: "array",
             items: { type: "string" },
-            description: "핵심 키워드 5개"
+            description: "핵심 키워드 5개",
           },
-          application_point: { type: "string", description: "수행평가 활용 포인트 (과제 활용 방안)" }
+          application_point: {
+            type: "string",
+            description: "수행평가 활용 포인트 (과제 활용 방안)",
+          },
         },
-        required: ["title", "summary", "key_contents", "keywords", "application_point"],
-        additionalProperties: false
+        required: [
+          "title",
+          "summary",
+          "key_contents",
+          "keywords",
+          "application_point",
+        ],
+        additionalProperties: false,
       };
 
       response_format_option = { type: "json_object" };
 
       // Truncate if too long (approx token limit check)
-      const truncated = fileContent.length > 50000 ? fileContent.substring(0, 50000) + "\n...(이하 생략)" : fileContent;
+      const truncated =
+        fileContent.length > 50000
+          ? fileContent.substring(0, 50000) + "\n...(이하 생략)"
+          : fileContent;
 
       userPrompt = `다음 논문/파일 내용을 분석하여 요약해주세요:\n\n---\n${truncated}\n---`;
     } else {
@@ -203,7 +254,10 @@ export async function POST(req) {
       if (isImage) {
         // Image handling logic below
       } else {
-        const truncated = fileContent.length > 30000 ? fileContent.substring(0, 30000) + "\n...(이하 생략)" : fileContent;
+        const truncated =
+          fileContent.length > 30000
+            ? fileContent.substring(0, 30000) + "\n...(이하 생략)"
+            : fileContent;
         userPrompt = `다음은 학생이 업로드한 파일(${fileName})의 내용입니다:\n\n---\n${truncated}\n---\n\n이 파일의 내용을 분석해주세요. 핵심 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.`;
       }
     }
@@ -216,15 +270,15 @@ export async function POST(req) {
         content: [
           {
             type: "text",
-            text: `이 이미지 파일(${fileName})을 분석해주세요. 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.`
+            text: `이 이미지 파일(${fileName})을 분석해주세요. 내용을 요약하고, 학생이 수행평가에 활용할 수 있는 핵심 포인트를 정리해주세요.`,
           },
           {
             type: "image_url",
             image_url: {
-              url: `data:${fileType};base64,${fileContent}`
-            }
-          }
-        ]
+              url: `data:${fileType};base64,${fileContent}`,
+            },
+          },
+        ],
       });
     } else {
       messages.push({ role: "user", content: userPrompt });
@@ -233,7 +287,7 @@ export async function POST(req) {
     const response = await openai.chat.completions.create({
       model: process.env.AI_MODEL_HEAVY || "gpt-4o-2024-08-06",
       messages,
-      response_format: response_format_option
+      response_format: response_format_option,
     });
 
     const analysis = response.choices[0].message.content;
@@ -241,13 +295,13 @@ export async function POST(req) {
     return NextResponse.json({
       analysis,
       fileName,
-      fileType: isImage ? "image" : (isPdf ? "pdf" : "text"),
+      fileType: isImage ? "image" : isPdf ? "pdf" : "text",
     });
   } catch (error) {
     console.error("Assist Upload Error:", error);
     return NextResponse.json(
       { error: error.message || "파일 업로드 중 오류가 발생했습니다." },
-      { status: error.status || 500 }
+      { status: error.status || 500 },
     );
   }
 }

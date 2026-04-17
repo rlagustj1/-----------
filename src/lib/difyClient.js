@@ -1,28 +1,44 @@
 export default class DifyClient {
   constructor(options = {}) {
     this.apiKey = options.apiKey || process.env.OPENAI_API_KEY;
-    this.baseURL = (options.baseURL || process.env.OPENAI_BASE_URL || "http://dify.phyedu.net/v1").replace(/\/$/, "");
+    this.baseURL = (
+      options.baseURL ||
+      process.env.OPENAI_BASE_URL ||
+      "http://dify.phyedu.net/v1"
+    ).replace(/\/$/, "");
     this.chat = {
       completions: {
         create: async (params) => {
-          const { messages, response_format, model, max_tokens, temperature } = params;
-          
+          const { messages, response_format, model, max_tokens, temperature } =
+            params;
+
           // OpenAI의 messages 배열을 Dify App의 query 값으로 변환
-          const query = messages.map(m => {
-            const role = m.role === 'system' ? 'System' : m.role === 'assistant' ? 'Assistant' : 'User';
-            return `${role}: ${m.content}`;
-          }).join('\n\n');
-          
+          const query = messages
+            .map((m) => {
+              const role =
+                m.role === "system"
+                  ? "System"
+                  : m.role === "assistant"
+                    ? "Assistant"
+                    : "User";
+              return `${role}: ${m.content}`;
+            })
+            .join("\n\n");
+
           let formatInstruction = "";
-          if (response_format?.type === "json_object" || response_format === "json") {
-            formatInstruction = "\n\n(IMPORTANT: Please reply with valid JSON format only.)";
+          if (
+            response_format?.type === "json_object" ||
+            response_format === "json"
+          ) {
+            formatInstruction =
+              "\n\n(IMPORTANT: Please reply with valid JSON format only.)";
           }
 
           const difyPayload = {
             inputs: {},
             query: query + formatInstruction,
             response_mode: "blocking",
-            user: "originex-user"
+            user: "originex-user",
           };
 
           const endpoint = `${this.baseURL}/chat-messages`;
@@ -31,9 +47,9 @@ export default class DifyClient {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Authorization": `Bearer ${this.apiKey.replace('Bearer ', '')}`
+              Authorization: `Bearer ${this.apiKey.replace("Bearer ", "")}`,
             },
-            body: JSON.stringify(difyPayload)
+            body: JSON.stringify(difyPayload),
           });
 
           if (!res.ok) {
@@ -50,14 +66,14 @@ export default class DifyClient {
               {
                 message: {
                   role: "assistant",
-                  content: data.answer
-                }
-              }
+                  content: data.answer,
+                },
+              },
             ],
-            usage: data.metadata?.usage || {}
+            usage: data.metadata?.usage || {},
           };
-        }
-      }
+        },
+      },
     };
   }
 }
