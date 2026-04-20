@@ -3,11 +3,5 @@
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
   "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "prettier.semi": false,
-  "prettier.singleQuote": true,
-  "prettier.trailingComma": "none",
-  "prettier.printWidth": 100,
-  "prettier.useEditorConfig": false,
-  "prettier.endOfLine": "lf"
+  "editor.defaultFormatter": "esbenp.prettier-vscode"
 }
