@@ -23,7 +23,7 @@ import {
   updateReport,
   upsertDraft,
 } from "@/app/onereport/_actions/report";
-import { generateDraft, getRealtimeSuggestions } from "@/lib/openai";
+import { generateDraft, getFeedback } from "@/lib/openai";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { alert } from "mdui/functions/alert.js";
@@ -125,9 +125,9 @@ export default function WritingPage() {
 
     try {
       setIsRealtimeLoading(true);
-      const result = await getRealtimeSuggestions(content);
+      const result = await getFeedback(content);
       const list = Array.isArray(result) ? result : [];
-      setRealtimeSuggestions(list.slice(0, 3));
+      setRealtimeSuggestions(list);
     } catch (e) {
       console.error("Realtime suggestions error:", e);
     } finally {
@@ -304,8 +304,8 @@ export default function WritingPage() {
 
   const handleApplySuggestion = (item, idx) => {
     if (editorRef.current && editorRef.current.replaceText) {
-      if (item.original_text && item.suggestion) {
-        editorRef.current.replaceText(item.original_text, item.suggestion);
+      if (item.text && item.suggestion) {
+        editorRef.current.replaceText(item.text, item.suggestion);
         // Remove the applied suggestion from the list
         setRealtimeSuggestions((prev) => prev.filter((_, i) => i !== idx));
       }
@@ -395,10 +395,10 @@ export default function WritingPage() {
                       let headerText = "맞춤법";
                       let accentColor = "rgb(var(--mdui-color-error))";
                       if (item.type === "logic") {
-                        headerText = "논리/근거";
+                        headerText = "논리 보완";
                         accentColor = "rgb(var(--mdui-color-tertiary))";
-                      } else if (item.type === "structure") {
-                        headerText = "단락 구성";
+                      } else if (item.type === "improve") {
+                        headerText = "표현 개선";
                         accentColor = "rgb(var(--mdui-color-primary))";
                       }
 
@@ -425,31 +425,40 @@ export default function WritingPage() {
                               </span>
                             </div>
 
-                            {item.suggestion && (
-                              <div
-                                style={{
-                                  background:
-                                    "rgb(var(--mdui-color-surface-container-high))",
-                                  padding: 10,
-                                  borderRadius: 8,
-                                  fontSize: "0.85rem",
-                                }}
-                              >
-                                {item.original_text && (
-                                  <div
-                                    style={{
-                                      color:
-                                        "rgb(var(--mdui-color-on-surface-variant))",
-                                      marginBottom: 8,
-                                    }}
-                                  >
-                                    {item.original_text}
-                                  </div>
-                                )}
+                            <div
+                              style={{
+                                background:
+                                  "rgb(var(--mdui-color-surface-container-high))",
+                                padding: 10,
+                                borderRadius: 8,
+                                fontSize: "0.85rem",
+                              }}
+                            >
+                              {item.text && (
+                                <div
+                                  style={{
+                                    color:
+                                      "rgb(var(--mdui-color-on-surface-variant))",
+                                    marginBottom: item.suggestion ? 8 : 0,
+                                    textDecoration: item.suggestion
+                                      ? "line-through"
+                                      : "none",
+                                  }}
+                                >
+                                  기존: "{item.text}"
+                                </div>
+                              )}
 
-                                {item.suggestion}
-                              </div>
-                            )}
+                              {item.suggestion && (
+                                <div
+                                  style={{
+                                    color: "rgb(var(--mdui-color-on-surface))",
+                                  }}
+                                >
+                                  제안: {item.suggestion}
+                                </div>
+                              )}
+                            </div>
 
                             {item.reason && (
                               <div
@@ -481,7 +490,7 @@ export default function WritingPage() {
                               >
                                 무시
                               </mdui-button>
-                              {!isLogicOrStructure ? (
+                              {item.suggestion ? (
                                 <mdui-button
                                   variant="tonal"
                                   size="small"

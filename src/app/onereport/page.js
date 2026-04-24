@@ -68,20 +68,6 @@ export default function Dashboard() {
             }
             link="/onereport/research"
           />
-          <FeatureCard
-            variant="outlined"
-            color="tertiary"
-            icon="edit_note--outlined"
-            title="첨삭하기"
-            description={
-              <>
-                작성된 글의 논리와 구조를
-                <br />
-                AI가 검토합니다.
-              </>
-            }
-            link="/onereport/feedback"
-          />
         </Cards>
       </Content>
     </PageLayout>
