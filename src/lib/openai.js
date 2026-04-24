@@ -5,7 +5,7 @@ import OpenAI from "@/lib/difyClient";
 
 const openai = new OpenAI({
   apiKey: process.env.DIFY_API_KEY || process.env.OPENAI_API_KEY,
-  baseURL: process.env.DIFY_BASE_URL || "http://host.docker.internal/v1",
+  baseURL: process.env.DIFY_BASE_URL || "",
 });
 
 // --- OPENAI CALLER (Unified) ---
