@@ -152,6 +152,7 @@ export const getFeedback = async (content) => {
 5. 논리 보완(logic)의 경우 'suggestion'이 없어도 됩니다 (없을 시 null로 반환).
 6. 'suggestion'이나 'reason'이 없을 경우 빈 문자열이 아닌 null로 반환하세요.
 7. 마크다운 태그를 통해 구조를 파악하되, 피드백 제안은 명확해야 합니다.
+8. 발견되는 모든 개선점, 논리 오류, 맞춤법 오류를 빠짐없이 전부 찾아내어 반환하세요. 피드백 개수에 제한을 두지 말고 가능한 한 모두 찾아내야 합니다.
 
 [JSON SCHEMA]
 {

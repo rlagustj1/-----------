@@ -498,7 +498,6 @@ export default function WritingPage() {
                                     handleApplySuggestion(item, idx)
                                   }
                                 >
-                                  <Wand2 slot="icon" size={14} />
                                   적용하기
                                 </mdui-button>
                               ) : (
