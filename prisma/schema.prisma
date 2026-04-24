@@ -44,7 +44,6 @@ model User {
   accounts      Account[]
   reports       Report[]
   sessions      Session[]
-  persona       String?   @db.Text
   drafts        Draft[]
   conceptSessions ConceptSession[]
 }

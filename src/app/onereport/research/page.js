@@ -26,7 +26,7 @@ import { Card, ClickableCard } from "@/components/common/Card";
 
 export default function ResearchPage() {
   const router = useRouter();
-  const { user, status, persona, keepItems, setKeepItems } = useAppContent();
+  const { user, status, keepItems, setKeepItems } = useAppContent();
 
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ export default function ResearchPage() {
   const handleSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
-    const results = await getTopicRecommendations(query, persona);
+    const results = await getTopicRecommendations(query);
     setTopics(results);
     setLoading(false);
   };
@@ -83,7 +83,7 @@ export default function ResearchPage() {
     } else {
       // 2. 검색 결과에서 바로 생성하는 경우 (데이터가 부족하므로 AI 호출)
       console.log("Generating new draft for:", selectedForDraft.title);
-      draftResults = await generateDraft(selectedForDraft.title, persona);
+      draftResults = await generateDraft(selectedForDraft.title);
     }
 
     // 3. DB에 리포트 생성

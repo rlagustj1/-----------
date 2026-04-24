@@ -56,7 +56,7 @@ const LexicalEditor = dynamic(
 export default function WritingPage() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, status, persona } = useAppContent();
+  const { user, status } = useAppContent();
 
   const { id } = useParams();
   const [report, setReport] = useState(null);
@@ -125,7 +125,7 @@ export default function WritingPage() {
 
     try {
       setIsRealtimeLoading(true);
-      const result = await getRealtimeSuggestions(content, persona);
+      const result = await getRealtimeSuggestions(content);
       const list = Array.isArray(result) ? result : [];
       setRealtimeSuggestions(list.slice(0, 3));
     } catch (e) {
@@ -133,14 +133,14 @@ export default function WritingPage() {
     } finally {
       setIsRealtimeLoading(false);
     }
-  }, [content, persona]);
+  }, [content]);
 
   const handleRegenerateDraft = async () => {
     if (!title || !id) return;
     setIsRegenerating(true);
     try {
       // 1. AI로 새 초안 생성
-      const newDraft = await generateDraft(title, persona);
+      const newDraft = await generateDraft(title);
       // 2. DB에 저장 (draft가 없던 새 문서도 처음 생성됨)
       const { error, data } = await upsertDraft(id, newDraft);
       if (data) {

@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { getUserPersona } from "@/app/onereport/_actions/user";
 import { getIdeas } from "@/app/onereport/_actions/idea";
 import { useThemeStore } from "@/store/themeStore";
 import { useWritingStore } from "@/store/writingStore";
@@ -14,7 +13,6 @@ const AppContext = createContext();
 
 export function AppWrapper({ children }) {
   const { data: session, status } = useSession();
-  const setPersona = useUserStore((state) => state.setPersona);
 
   // Sync NextAuth session with legacy user state for compatibility
   const user =
@@ -27,15 +25,10 @@ export function AppWrapper({ children }) {
         }
       : null;
 
-  // Load persona and ideas from DB
+  // Load ideas from DB
   useEffect(() => {
     async function initUserData() {
       if (user?.id) {
-        // Persona
-        getUserPersona().then(({ data }) => {
-          if (data) setPersona(data);
-        });
-
         // Ideas (keepItems)
         getIdeas().then(({ data }) => {
           if (data) useKnowledgeStore.getState().setKeepItems(data);
@@ -43,7 +36,7 @@ export function AppWrapper({ children }) {
       }
     }
     initUserData();
-  }, [user?.id, setPersona]);
+  }, [user?.id]);
 
   // Migration for legacy localStorage keys
   useEffect(() => {

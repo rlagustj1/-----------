@@ -53,7 +53,7 @@ const FeedbackSidebar = styled(Card).attrs({ as: "aside" })`
 
 export default function AiFeedbackPage() {
   const router = useRouter();
-  const { user, status, persona } = useAppContent();
+  const { user, status } = useAppContent();
   const [analyzing, setAnalyzing] = useState(false);
   const [showLoadModal, setShowLoadModal] = useState(false);
   const [feedbacks, setFeedbacks] = useState([]);
@@ -82,7 +82,7 @@ export default function AiFeedbackPage() {
   const handleStartAnalysis = async () => {
     if (!content.trim()) return;
     setAnalyzing(true);
-    const results = await getFeedback(content, persona);
+    const results = await getFeedback(content);
     setFeedbacks(results);
     setAnalyzing(false);
   };

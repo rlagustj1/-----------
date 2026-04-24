@@ -83,16 +83,6 @@ export default function Dashboard() {
             link="/onereport/feedback"
           />
         </Cards>
-
-        <Link href="/onereport/persona">
-          <mdui-button
-            variant="outlined"
-            icon="recent_actors--outlined"
-            style={{ color: "rgb(var(--mdui-color-tertiary))" }}
-          >
-            AI 페르소나 설정
-          </mdui-button>
-        </Link>
       </Content>
     </PageLayout>
   );
