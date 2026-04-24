@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "mdui/mdui.css";
+
+/* ── MDUI CSS 변수를 Tailwind 커스텀 컬러로 매핑 ── */
+@theme {
+  --color-mdui-primary: rgb(var(--mdui-color-primary));
+  --color-mdui-on-primary: rgb(var(--mdui-color-on-primary));
+  --color-mdui-surface: rgb(var(--mdui-color-surface));
+  --color-mdui-surface-color: rgb(var(--mdui-color-surface-color));
+  --color-mdui-on-surface: rgb(var(--mdui-color-on-surface));
+  --color-mdui-surface-container: rgb(var(--mdui-color-surface-container));
+  --color-mdui-surface-container-high: rgb(var(--mdui-color-surface-container-high));
+  --color-mdui-surface-container-highest: rgb(var(--mdui-color-surface-container-highest));
+  --color-mdui-surface-container-low: rgb(var(--mdui-color-surface-container-low));
+  --color-mdui-on-surface-variant: rgb(var(--mdui-color-on-surface-variant));
+  --color-mdui-secondary: rgb(var(--mdui-color-secondary));
+  --color-mdui-secondary-container: rgb(var(--mdui-color-secondary-container));
+  --color-mdui-on-secondary-container: rgb(var(--mdui-color-on-secondary-container));
+  --color-mdui-tertiary: rgb(var(--mdui-color-tertiary));
+  --color-mdui-error: rgb(var(--mdui-color-error));
+  --color-mdui-outline-variant: rgb(var(--mdui-color-outline-variant));
+}
+
+/* ── 글로벌 리셋 (기존 GlobalStyle.js에서 이관) ── */
+@layer base {
+  :root {
+    font-family:
+      "Pretendard Variable",
+      Pretendard,
+      -apple-system,
+      BlinkMacSystemFont,
+      system-ui,
+      Roboto,
+      "Helvetica Neue",
+      "Segoe UI",
+      "Apple SD Gothic Neo",
+      "Noto Sans KR",
+      "Malgun Gothic",
+      "Apple Color Emoji",
+      "Segoe UI Emoji",
+      "Segoe UI Symbol",
+      sans-serif;
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  *:not(mdui-icon) {
+    line-height: 1.4;
+  }
+
+  body {
+    min-height: 100vh;
+    background: rgb(var(--mdui-color-surface));
+    background-attachment: fixed;
+    overflow-x: hidden;
+    color: rgb(var(--mdui-color-on-surface));
+  }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  a {
+    text-decoration: none;
+    color: currentColor;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--mdui-color-on-surface));
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--mdui-color-primary));
+  }
+}

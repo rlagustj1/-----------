@@ -4,8 +4,8 @@ const MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 import OpenAI from "@/lib/difyClient";
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+  apiKey: process.env.DIFY_API_KEY || process.env.OPENAI_API_KEY,
+  baseURL: process.env.DIFY_BASE_URL || "http://host.docker.internal/v1",
 });
 
 // --- OPENAI CALLER (Unified) ---

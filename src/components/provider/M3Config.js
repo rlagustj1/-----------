@@ -11,6 +11,8 @@ export default function M3Config() {
   useEffect(() => {
     setTheme(appTheme);
     setColorScheme("#b0c6ff");
+    // color-scheme 동적 설정 (기존 GlobalStyle.js에서 이관)
+    document.documentElement.style.colorScheme = appTheme || "light";
   }, [appTheme]);
 
   return null;

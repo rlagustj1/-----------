@@ -351,19 +351,6 @@ export default function WritingPage() {
 
           <mdui-layout-item placement="left" width="380" order="-1">
             <SidebarContent>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: 8,
-                }}
-              >
-                <span style={{ fontSize: "1.1rem", fontWeight: 700 }}>
-                  AI Writing Guide
-                </span>
-              </div>
-
               {/* 실시간 첨삭 섹션 */}
               <mdui-card
                 variant="outlined"
@@ -394,10 +381,7 @@ export default function WritingPage() {
                   )}
                 </div>
 
-                {realtimeSuggestions.length !== 0}
-                {!isRealtimeLoading}
-
-                {(realtimeSuggestions.length !== 0 || !isRealtimeLoading) && (
+                {realtimeSuggestions.length !== 0 && !isRealtimeLoading && (
                   <div
                     style={{
                       display: "flex",

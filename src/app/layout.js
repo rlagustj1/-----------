@@ -1,10 +1,10 @@
 import StyledComponentsRegistry from "@/lib/registry";
-import GlobalStyleProvider from "@/components/provider/GlobalStyleProvider";
 import { AppWrapper } from "@/components/provider/AppContext";
 import Navigation from "@/components/common/Navigation";
 import { AuthProvider } from "@/components/provider/AuthProvider";
 import M3Config from "@/components/provider/M3Config";
-import "mdui/mdui.css";
+import GlobalStyleProvider from "@/components/provider/GlobalStyleProvider";
+import "./globals.css";
 
 export const metadata = {
   title: "Originex",
