@@ -25,9 +25,16 @@ const callAI = async (prompt, jsonMode = false, model = MODEL) => {
       response_format: jsonMode ? { type: "json_object" } : { type: "text" },
     });
 
-    const content = response.choices[0].message.content;
+    let content = response.choices[0].message.content;
 
     if (jsonMode) {
+      // Dify/Gemma 모델이 ```json ... ``` 코드펜스로 감싸서 응답하는 경우 제거
+      content = content.trim();
+      if (content.startsWith("```")) {
+        content = content
+          .replace(/^```(?:json)?\s*\n?/, "")
+          .replace(/\n?```\s*$/, "");
+      }
       return JSON.parse(content);
     }
     return content;

@@ -31,7 +31,7 @@ export default class DifyClient {
             response_format === "json"
           ) {
             formatInstruction =
-              "\n\n(IMPORTANT: Please reply with valid JSON format only.)";
+              "\n\n(CRITICAL INSTRUCTION: You MUST return ONLY pure, raw JSON. Do NOT wrap the JSON in markdown code blocks. Do NOT use backticks (```). Your response MUST start exactly with { and end with }.)";
           }
 
           const difyPayload = {
