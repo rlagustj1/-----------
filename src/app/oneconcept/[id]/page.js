@@ -12,29 +12,52 @@ import styled, { keyframes, css } from "styled-components";
 import dynamic from "next/dynamic";
 import {
   BrainCircuit,
-  BookOpen,
-  Video,
-  FileText,
-  ScrollText,
-  MapPin,
-  Sparkles,
-  ExternalLink,
-  MessageSquare,
-  Send,
-  Network,
-  Brain,
-  RotateCcw,
-  ArrowLeft,
-  Save,
-  // Link2,
-  Loader,
-  CheckCircle2,
-  Info,
+  // BookOpen,
+  // Video,
+  // FileText,
+  // ScrollText,
+  // MapPin,
+  // Sparkles,
+  // ExternalLink,
+  // MessageSquare,
+  // Send,
+  // Network,
+  // Brain,
+  // RotateCcw,
+  // ArrowLeft,
+  // Save,
+  // // Link2,
+  // Loader,
+  // CheckCircle2,
+  // Info,
 } from "lucide-react";
 import { useAppContent } from "@/components/provider/AppContext";
 import { snackbar } from "mdui/functions/snackbar.js";
 import { confirm } from "mdui/functions/confirm.js";
 import { alert } from "mdui/functions/alert.js";
+
+// -- mdui components --
+import "mdui/components/layout.js";
+import "mdui/components/layout-item.js";
+import "mdui/components/layout-main.js";
+import "mdui/components/top-app-bar.js";
+import "mdui/components/top-app-bar-title.js";
+import "mdui/components/button.js";
+import "mdui/components/button-icon.js";
+import "mdui/components/tabs.js";
+import "mdui/components/tab.js";
+import "mdui/components/tab-panel.js";
+import "mdui/components/card.js";
+import "mdui/components/text-field.js";
+import "mdui/components/linear-progress.js";
+import "mdui/components/circular-progress.js";
+import "mdui/components/chip.js";
+import "mdui/components/list.js";
+import "mdui/components/list-item.js";
+import "mdui/components/list-subheader.js";
+import "mdui/components/divider.js";
+import "mdui/components/icon.js";
+import "mdui/components/tooltip.js";
 
 // -- Actions --
 import {
@@ -57,9 +80,11 @@ const KnowledgeGraph = dynamic(() => import("./KnowledgeGraph"), {
 });
 
 const typeIcons = {
-  video: <Video size={14} />,
-  article: <FileText size={14} />,
-  paper: <ScrollText size={14} />,
+  video: <mdui-icon name="videocam" style={{ fontSize: "14px" }}></mdui-icon>,
+  article: (
+    <mdui-icon name="description" style={{ fontSize: "14px" }}></mdui-icon>
+  ),
+  paper: <mdui-icon name="article" style={{ fontSize: "14px" }}></mdui-icon>,
 };
 
 /* ── Main Session Page ─────────────────────── */
@@ -320,392 +345,552 @@ export default function ConceptSessionPage() {
   if (!isReady) return null;
 
   return (
-    <PageWrapper>
-      {/* ── [LEFT SECTION: Integration] ── */}
-      <MainSection>
-        <TabBar>
-          <TabBtn
-            $active={leftTab === "source"}
-            onClick={() => setLeftTab("source")}
+    <div
+      style={{
+        height: "calc(100vh - 64px)",
+        overflow: "hidden",
+        background: "var(--mdui-color-background)",
+      }}
+    >
+      <mdui-layout style={{ height: "100%" }}>
+        <mdui-top-app-bar
+          variant="center-aligned"
+          style={{
+            background: "transparent",
+            borderBottom: "1px solid var(--mdui-color-outline-variant)",
+          }}
+        >
+          <mdui-button-icon
+            icon="arrow_back"
+            onClick={() => router.push("/oneconcept")}
+          ></mdui-button-icon>
+          <mdui-top-app-bar-title
+            style={{ fontWeight: 900, letterSpacing: "-0.02em" }}
           >
-            <BookOpen size={16} /> Source
-          </TabBtn>
-          <TabBtn
-            $active={leftTab === "structure"}
-            onClick={() => setLeftTab("structure")}
+            {curation?.concept || "Loading..."}
+          </mdui-top-app-bar-title>
+          <div style={{ flexGrow: 1 }}></div>
+          <mdui-tooltip content="현재 세션을 저장합니다">
+            <mdui-button variant="tonal" icon="save" onClick={handleSave}>
+              저장
+            </mdui-button>
+          </mdui-tooltip>
+        </mdui-top-app-bar>
+
+        <mdui-layout-main
+          style={{
+            padding: "20px",
+            height: "calc(100% - 64px)",
+            display: "flex",
+            gap: "20px",
+            boxSizing: "border-box",
+          }}
+        >
+          {/* ── [LEFT COLUMN: Integration] ── */}
+          <mdui-card
+            variant="outlined"
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              borderRadius: "24px",
+              background: "var(--mdui-color-surface-container-low)",
+            }}
           >
-            <Network size={16} /> Structure
-          </TabBtn>
-        </TabBar>
+            <mdui-tabs
+              value={leftTab}
+              onChange={(e) => setLeftTab(e.target.value)}
+              style={{
+                background: "var(--mdui-color-surface-container)",
+                flexShrink: 0,
+              }}
+            >
+              <mdui-tab value="source">
+                <mdui-icon name="menu_book" slot="icon"></mdui-icon>
+                Source
+              </mdui-tab>
+              <mdui-tab value="structure">
+                <mdui-icon name="schema" slot="icon"></mdui-icon>
+                Structure
+              </mdui-tab>
+            </mdui-tabs>
 
-        <PanelBody>
-          {leftTab === "source" ? (
-            <>
-              {!curation ? (
-                <EmptyState>
-                  <Sparkles size={40} />
-                  <span>학습 큐레이션을 준비하고 있습니다...</span>
-                </EmptyState>
-              ) : (
-                <div>
-                  <div style={{ marginBottom: 32 }}>
-                    <div
-                      style={{
-                        fontSize: "0.75rem",
-                        color: "#a29bfe",
-                        fontWeight: 800,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.1em",
-                        marginBottom: 12,
-                      }}
-                    >
-                      정의
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "1.05rem",
-                        color: "#fff",
-                        lineHeight: 1.8,
-                        fontWeight: 500,
-                      }}
-                    >
-                      {curation.definition}
-                    </div>
-                  </div>
-
-                  {curation.prerequisites?.length > 0 && (
-                    <div style={{ marginBottom: 32 }}>
-                      <div
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "rgba(255,255,255,0.4)",
-                          fontWeight: 700,
-                          marginBottom: 12,
-                        }}
-                      >
-                        선수 지식
-                      </div>
-                      <TagList>
-                        {curation.prerequisites.map((p, i) => (
-                          <Tag
-                            key={i}
-                            onClick={() =>
-                              router.push(
-                                `/oneconcept?q=${encodeURIComponent(p)}`,
-                              )
-                            }
-                            style={{ cursor: "pointer" }}
-                          >
-                            {p}
-                          </Tag>
-                        ))}
-                      </TagList>
-                    </div>
-                  )}
-
-                  {curation.roadmap?.length > 0 && (
-                    <div style={{ marginBottom: 32 }}>
-                      <div
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "rgba(255,255,255,0.4)",
-                          fontWeight: 700,
-                          marginBottom: 16,
-                        }}
-                      >
-                        학습 로드맵
-                      </div>
-                      <div
-                        style={{
-                          background: "rgba(255,255,255,0.02)",
-                          borderRadius: 16,
-                          padding: "0 20px",
-                        }}
-                      >
-                        {curation.roadmap.map((step, i) => (
-                          <RoadmapStep key={i} $i={i}>
-                            <div className="step-num">{i + 1}</div>
-                            <div className="step-body">
-                              <div className="step-title">{step.title}</div>
-                              <div className="step-desc">
-                                {step.description}
-                              </div>
-                            </div>
-                          </RoadmapStep>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {curation.resources?.length > 0 && (
-                    <div>
-                      <div
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "rgba(255,255,255,0.4)",
-                          fontWeight: 700,
-                          marginBottom: 16,
-                        }}
-                      >
-                        추천 학습 자료
-                      </div>
-                      {curation.resources.map((res, i) => (
-                        <ResourceCard
-                          key={i}
-                          $i={i}
-                          $type={res.type}
-                          onClick={(e) => handleResourceClick(res, e)}
+            <div style={{ flex: 1, overflowY: "auto", padding: "24px" }}>
+              {leftTab === "source" ? (
+                <>
+                  {!curation ? (
+                    <EmptyState>
+                      <mdui-icon
+                        name="auto_awesome"
+                        style={{ fontSize: "48px", marginBottom: "16px" }}
+                      ></mdui-icon>
+                      <span>학습 큐레이션을 준비하고 있습니다...</span>
+                    </EmptyState>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column" }}>
+                      {/* Definition */}
+                      <section style={{ marginBottom: "32px" }}>
+                        <div
+                          style={{
+                            fontSize: "0.75rem",
+                            color: "var(--mdui-color-primary)",
+                            fontWeight: 800,
+                            textTransform: "uppercase",
+                            letterSpacing: "0.1em",
+                            marginBottom: "12px",
+                          }}
                         >
-                          <div className="rc-type">
-                            {typeIcons[res.type]} {res.type}
+                          정의
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "1.1rem",
+                            color: "var(--mdui-color-on-surface)",
+                            lineHeight: 1.7,
+                            fontWeight: 500,
+                          }}
+                        >
+                          {curation.definition}
+                        </div>
+                      </section>
+
+                      {/* Prerequisites */}
+                      {curation.prerequisites?.length > 0 && (
+                        <section style={{ marginBottom: "32px" }}>
+                          <div
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "var(--mdui-color-on-surface-variant)",
+                              fontWeight: 700,
+                              marginBottom: "12px",
+                            }}
+                          >
+                            선수 지식
                           </div>
-                          <div className="rc-title">{res.title}</div>
-                          <div className="rc-guide">{res.guide}</div>
-                        </ResourceCard>
-                      ))}
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: "8px",
+                            }}
+                          >
+                            {curation.prerequisites.map((p, i) => (
+                              <mdui-chip
+                                key={i}
+                                onClick={() =>
+                                  router.push(
+                                    `/oneconcept?q=${encodeURIComponent(p)}`,
+                                  )
+                                }
+                                selectable
+                              >
+                                {p}
+                              </mdui-chip>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+
+                      {/* Roadmap */}
+                      {curation.roadmap?.length > 0 && (
+                        <section style={{ marginBottom: "32px" }}>
+                          <div
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "var(--mdui-color-on-surface-variant)",
+                              fontWeight: 700,
+                              marginBottom: "16px",
+                            }}
+                          >
+                            학습 로드맵
+                          </div>
+                          <mdui-list
+                            style={{
+                              background:
+                                "var(--mdui-color-surface-container-high)",
+                              borderRadius: "16px",
+                              padding: "8px",
+                            }}
+                          >
+                            {curation.roadmap.map((step, i) => (
+                              <React.Fragment key={i}>
+                                <mdui-list-item
+                                  description={step.description}
+                                  style={{ borderRadius: "12px" }}
+                                >
+                                  <div
+                                    slot="icon"
+                                    style={{
+                                      width: "32px",
+                                      height: "32px",
+                                      borderRadius: "8px",
+                                      background: "var(--mdui-color-primary)",
+                                      color: "var(--mdui-color-on-primary)",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      fontWeight: 800,
+                                      fontSize: "0.8rem",
+                                    }}
+                                  >
+                                    {i + 1}
+                                  </div>
+                                  {step.title}
+                                </mdui-list-item>
+                                {i < curation.roadmap.length - 1 && (
+                                  <mdui-divider inset></mdui-divider>
+                                )}
+                              </React.Fragment>
+                            ))}
+                          </mdui-list>
+                        </section>
+                      )}
+
+                      {/* Resources */}
+                      {curation.resources?.length > 0 && (
+                        <section>
+                          <div
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "var(--mdui-color-on-surface-variant)",
+                              fontWeight: 700,
+                              marginBottom: "16px",
+                            }}
+                          >
+                            추천 학습 자료
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "12px",
+                            }}
+                          >
+                            {curation.resources.map((res, i) => (
+                              <ResourceCard
+                                key={i}
+                                $type={res.type}
+                                onClick={(e) => handleResourceClick(res, e)}
+                              >
+                                <div className="rc-type">
+                                  {typeIcons[res.type]} {res.type}
+                                </div>
+                                <div className="rc-title">{res.title}</div>
+                                <div className="rc-guide">{res.guide}</div>
+                              </ResourceCard>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div style={{ height: "100%", position: "relative" }}>
+                  {!graphData ? (
+                    <EmptyState>
+                      <mdui-icon
+                        name="schema"
+                        style={{ fontSize: "48px", marginBottom: "16px" }}
+                      ></mdui-icon>
+                      <span style={{ fontWeight: 600 }}>
+                        지식 구조가 아직 없습니다
+                      </span>
+                      <p
+                        style={{
+                          fontSize: "0.85rem",
+                          color: "var(--mdui-color-on-surface-variant)",
+                          marginTop: "8px",
+                          marginBottom: "24px",
+                          maxWidth: "280px",
+                        }}
+                      >
+                        소크라테스 대화를 통해 지식의 연결 고리를 만들어보세요.
+                        최소 3개 이상의 메시지가 필요합니다.
+                      </p>
+                      <mdui-button
+                        icon="schema"
+                        onClick={handleStructure}
+                        disabled={isLoading || messages.length < 3}
+                      >
+                        지식 구조화 시작
+                      </mdui-button>
+                    </EmptyState>
+                  ) : (
+                    <div
+                      style={{
+                        height: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
+                    >
+                      <div
+                        style={{
+                          paddingBottom: "16px",
+                          display: "flex",
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <mdui-button
+                          variant="tonal"
+                          icon="refresh"
+                          onClick={handleStructure}
+                          disabled={isLoading || messages.length < 3}
+                        >
+                          구조 업데이트
+                        </mdui-button>
+                      </div>
+                      <div style={{ flex: 1, position: "relative" }}>
+                        <KnowledgeGraph
+                          graphData={graphData}
+                          onNodeClick={(node) => {
+                            setFeynmanNode(node);
+                            setPhase("feynman");
+                          }}
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
               )}
-            </>
-          ) : (
-            <div
-              style={{
-                height: "100%",
-                position: "relative",
-              }}
-            >
-              {!graphData ? (
-                <EmptyState>
-                  <Network size={40} />
-                  <span>소크라테스 대화를 통해 지식 구조를 만들어보세요</span>
-                  <p
-                    style={{
-                      fontSize: "0.8rem",
-                      color: "rgba(255,255,255,0.3)",
-                      marginTop: 8,
-                      marginBottom: 20,
-                    }}
-                  >
-                    최소 3문장 이상의 대화가 필요합니다
-                  </p>
-                  <ActionButton
-                    onClick={handleStructure}
-                    disabled={isLoading || messages.length < 3}
-                    style={{
-                      background: "rgba(108, 92, 231, 0.1)",
-                      color: "#a29bfe",
-                      borderColor: "rgba(108,92,231,0.2)",
-                      padding: "12px 24px",
-                    }}
-                  >
-                    <Network size={16} /> 지식 구조화 시작
-                  </ActionButton>
-                </EmptyState>
-              ) : (
+            </div>
+          </mdui-card>
+
+          {/* ── [RIGHT COLUMN: AI Intelligence] ── */}
+          <mdui-card
+            variant="outlined"
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              borderRadius: "24px",
+              background: "var(--mdui-color-surface-container-low)",
+            }}
+          >
+            {phase === "feynman" && feynmanNode ? (
+              <>
                 <div
                   style={{
-                    height: "100%",
+                    padding: "16px 24px",
                     display: "flex",
-                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    background: "var(--mdui-color-surface-container)",
                   }}
                 >
                   <div
                     style={{
-                      padding: "0 0 16px 0",
                       display: "flex",
-                      justifyContent: "flex-end",
+                      alignItems: "center",
+                      gap: "12px",
                     }}
                   >
-                    <ActionButton
-                      onClick={handleStructure}
-                      disabled={isLoading || messages.length < 3}
-                      style={{
-                        background: "rgba(108, 92, 231, 0.1)",
-                        color: "#a29bfe",
-                        borderColor: "rgba(108,92,231,0.2)",
-                      }}
-                    >
-                      <Network size={14} /> 구조 업데이트
-                    </ActionButton>
+                    <mdui-icon
+                      name="psychology"
+                      style={{ color: "var(--mdui-color-primary)" }}
+                    ></mdui-icon>
+                    <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
+                      Feynman Analysis
+                    </span>
                   </div>
-                  <div style={{ flex: 1, position: "relative" }}>
-                    <KnowledgeGraph
-                      graphData={graphData}
-                      onNodeClick={(node) => {
-                        setFeynmanNode(node);
-                        setPhase("feynman");
-                      }}
-                    />
-                  </div>
+                  <mdui-button
+                    variant="text"
+                    icon="arrow_back"
+                    onClick={() => {
+                      setPhase("exploring");
+                      setFeynmanNode(null);
+                      setFeynmanResult(null);
+                    }}
+                  >
+                    돌아가기
+                  </mdui-button>
                 </div>
-              )}
-            </div>
-          )}
-        </PanelBody>
-      </MainSection>
 
-      {/* ── [RIGHT SECTION: AI Intelligence] ── */}
-      <MainSection>
-        {phase === "feynman" && feynmanNode ? (
-          <>
-            <PanelHeader>
-              <h3>
-                <Brain size={16} /> Feynman Analysis
-              </h3>
-              <ActionButton
-                onClick={() => {
-                  setPhase("exploring");
-                  setFeynmanNode(null);
-                  setFeynmanResult(null);
-                }}
-              >
-                <ArrowLeft size={14} /> 돌아가기
-              </ActionButton>
-            </PanelHeader>
-            <PanelBody>
-              {!feynmanResult ? (
-                <div>
-                  <div style={{ marginBottom: 24, textAlign: "center" }}>
-                    <div
-                      style={{
-                        fontSize: "1.4rem",
-                        fontWeight: 800,
-                        color: "#fff",
-                        marginBottom: 8,
-                      }}
-                    >
-                      &quot;{feynmanNode.label}&quot;
+                <div style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
+                  {!feynmanResult ? (
+                    <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+                      <div style={{ marginBottom: "32px", textAlign: "center" }}>
+                        <div
+                          style={{
+                            fontSize: "1.6rem",
+                            fontWeight: 900,
+                            color: "var(--mdui-color-on-surface)",
+                            marginBottom: "12px",
+                          }}
+                        >
+                          &quot;{feynmanNode.label}&quot;
+                        </div>
+                        <p
+                          style={{
+                            color: "var(--mdui-color-on-surface-variant)",
+                            fontSize: "0.95rem",
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          이 개념을 당신의 언어로 쉽게 설명해보세요.
+                          <br />
+                          AI가 이해의 깊이를 심층 분석합니다.
+                        </p>
+                      </div>
+
+                      <mdui-text-field
+                        rows={6}
+                        autosize
+                        variant="outlined"
+                        placeholder="이 개념은 사실..."
+                        value={feynmanText}
+                        onInput={(e) => setFeynmanText(e.target.value)}
+                        style={{ width: "100%", marginBottom: "20px" }}
+                      ></mdui-text-field>
+
+                      <mdui-button
+                        full-width
+                        style={{ height: "56px", borderRadius: "16px" }}
+                        onClick={handleFeynman}
+                        disabled={isLoading || !feynmanText.trim()}
+                        loading={isLoading}
+                      >
+                        분석 시작
+                      </mdui-button>
                     </div>
-                    <p
-                      style={{
-                        color: "rgba(255,255,255,0.5)",
-                        fontSize: "0.9rem",
-                        lineHeight: 1.6,
-                      }}
-                    >
-                      이 개념을 당신의 언어로 쉽게 설명해보세요.
-                      <br />
-                      AI가 이해의 깊이를 분석합니다.
-                    </p>
-                  </div>
-                  <FeynmanBox>
-                    <textarea
-                      placeholder="이 개념은 사실..."
-                      value={feynmanText}
-                      onChange={(e) => setFeynmanText(e.target.value)}
-                      autoFocus
-                    />
-                    <FeynmanSubmitBtn
-                      onClick={handleFeynman}
-                      disabled={isLoading || !feynmanText.trim()}
-                    >
-                      {isLoading ? "심층 분석 중..." : "설명 완료 및 평가받기"}
-                    </FeynmanSubmitBtn>
-                  </FeynmanBox>
-                </div>
-              ) : (
-                <div>
-                  <ScoreCircle $score={feynmanResult.score || 0}>
-                    <span>{feynmanResult.score}</span>
-                  </ScoreCircle>
-                  <div
-                    style={{
-                      textAlign: "center",
-                      fontSize: "1.1rem",
-                      fontWeight: 800,
-                      color: "#fff",
-                      marginBottom: 24,
-                    }}
-                  >
-                    {feynmanResult.verdict}
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 12,
-                    }}
-                  >
-                    {feynmanResult.misconceptions?.map((m, i) => (
-                      <MisconceptionCard key={i} $sev={m.severity}>
-                        <div className="mc-claim">❌ {m.claim}</div>
-                        <div className="mc-fix">✅ {m.correction}</div>
-                      </MisconceptionCard>
-                    ))}
-                    {feynmanResult.feedback && (
+                  ) : (
+                    <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+                      <ScoreCircle $score={feynmanResult.score || 0}>
+                        <span>{feynmanResult.score}</span>
+                      </ScoreCircle>
                       <div
                         style={{
-                          background: "rgba(255,255,255,0.03)",
-                          padding: 20,
-                          borderRadius: 16,
-                          border: "1px solid rgba(255,255,255,0.06)",
-                          fontSize: "0.9rem",
-                          color: "rgba(255,255,255,0.7)",
-                          lineHeight: 1.7,
+                          textAlign: "center",
+                          fontSize: "1.2rem",
+                          fontWeight: 800,
+                          color: "var(--mdui-color-on-surface)",
+                          marginBottom: "32px",
                         }}
                       >
-                        {feynmanResult.feedback}
+                        {feynmanResult.verdict}
                       </div>
-                    )}
-                  </div>
-                  <ActionButton
-                    onClick={() => {
-                      setFeynmanResult(null);
-                      setFeynmanText("");
-                    }}
-                    style={{
-                      width: "100%",
-                      marginTop: 20,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <RotateCcw size={14} /> 다시 도전하기
-                  </ActionButton>
+
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "16px",
+                        }}
+                      >
+                        {feynmanResult.misconceptions?.map((m, i) => (
+                          <MisconceptionCard key={i} $sev={m.severity}>
+                            <div className="mc-claim">❌ {m.claim}</div>
+                            <div className="mc-fix">✅ {m.correction}</div>
+                          </MisconceptionCard>
+                        ))}
+
+                        {feynmanResult.feedback && (
+                          <mdui-card
+                            variant="outlined"
+                            style={{
+                              padding: "20px",
+                              background:
+                                "var(--mdui-color-surface-container-highest)",
+                              borderRadius: "16px",
+                              fontSize: "0.95rem",
+                              lineHeight: 1.7,
+                            }}
+                          >
+                            {feynmanResult.feedback}
+                          </mdui-card>
+                        )}
+                      </div>
+
+                      <mdui-button
+                        variant="tonal"
+                        icon="refresh"
+                        full-width
+                        style={{ marginTop: "32px", height: "48px" }}
+                        onClick={() => {
+                          setFeynmanResult(null);
+                          setFeynmanText("");
+                        }}
+                      >
+                        다시 도전하기
+                      </mdui-button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </PanelBody>
-          </>
-        ) : (
-          <>
-            <PanelHeader>
-              <h3>
-                <MessageSquare size={16} /> Socratic Guide
-              </h3>
-            </PanelHeader>
-            <ChatArea>
-              {messages.map((msg, i) => (
-                <ChatBubble key={i} $role={msg.role}>
-                  {msg.content}
-                </ChatBubble>
-              ))}
-              {chatLoading && (
-                <LoadingDots>
-                  <span />
-                  <span />
-                  <span />
-                </LoadingDots>
-              )}
-              <div ref={chatEndRef} />
-            </ChatArea>
-            <ChatInputBar
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitMessage(inputVal);
-              }}
-            >
-              <input
-                placeholder="무엇이든 물어보세요..."
-                value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
-              />
-              <button type="submit" disabled={chatLoading || !inputVal.trim()}>
-                <Send size={18} />
-              </button>
-            </ChatInputBar>
-          </>
-        )}
-      </MainSection>
+              </>
+            ) : (
+              <>
+                <div
+                  style={{
+                    padding: "16px 24px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    background: "var(--mdui-color-surface-container)",
+                    flexShrink: 0,
+                  }}
+                >
+                  <mdui-icon
+                    name="chat"
+                    style={{ color: "var(--mdui-color-primary)" }}
+                  ></mdui-icon>
+                  <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
+                    Socratic Chat
+                  </span>
+                </div>
+
+                <ChatArea>
+                  {messages.map((msg, i) => (
+                    <ChatBubble key={i} $role={msg.role}>
+                      {msg.content}
+                    </ChatBubble>
+                  ))}
+                  {chatLoading && (
+                    <div style={{ padding: "16px" }}>
+                      <mdui-circular-progress size="small"></mdui-circular-progress>
+                    </div>
+                  )}
+                  <div ref={chatEndRef} />
+                </ChatArea>
+
+                <div
+                  style={{
+                    padding: "16px 20px",
+                    background: "var(--mdui-color-surface-container)",
+                    borderTop: "1px solid var(--mdui-color-outline-variant)",
+                  }}
+                >
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submitMessage(inputVal);
+                    }}
+                    style={{ display: "flex", gap: "12px", alignItems: "end" }}
+                  >
+                    <mdui-text-field
+                      style={{ flex: 1 }}
+                      placeholder="무엇이든 물어보세요..."
+                      value={inputVal}
+                      onInput={(e) => setInputVal(e.target.value)}
+                      autosize
+                      max-rows={4}
+                      variant="outlined"
+                    ></mdui-text-field>
+                    <mdui-button-icon
+                      type="submit"
+                      icon="send"
+                      variant="filled"
+                      disabled={chatLoading || !inputVal.trim()}
+                      style={{ marginBottom: "4px" }}
+                    ></mdui-button-icon>
+                  </form>
+                </div>
+              </>
+            )}
+          </mdui-card>
+        </mdui-layout-main>
+      </mdui-layout>
 
       {/* ── [Overlay Loading] ── */}
       {isLoadingOverlay && (
@@ -713,22 +898,31 @@ export default function ConceptSessionPage() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "rgba(6,6,16,0.92)",
+            background: "var(--mdui-color-background)",
+            opacity: 0.95,
             zIndex: 9999,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <FullPageLoading>
-            <div className="loading-icon">
-              <BrainCircuit size={80} />
-            </div>
+          <div
+            style={{
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "24px",
+            }}
+          >
+            <mdui-circular-progress
+              style={{ width: "64px", height: "64px" }}
+            ></mdui-circular-progress>
             <div
               style={{
                 fontSize: "1.2rem",
                 fontWeight: 800,
-                color: "#fff",
+                color: "var(--mdui-color-primary)",
                 letterSpacing: "0.05em",
               }}
             >
@@ -738,17 +932,10 @@ export default function ConceptSessionPage() {
                   ? "지식 관계망 구축 중..."
                   : "데이터를 불러오고 있습니다..."}
             </div>
-            <div style={{ marginTop: 24 }}>
-              <LoadingDots>
-                <span />
-                <span />
-                <span />
-              </LoadingDots>
-            </div>
-          </FullPageLoading>
+          </div>
         </div>
       )}
-    </PageWrapper>
+    </div>
   );
 }
 
@@ -839,107 +1026,52 @@ const ChatArea = styled.div`
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 24px;
-  background: radial-gradient(
-    circle at top right,
-    rgba(108, 92, 231, 0.03) 0%,
-    transparent 40%
-  );
+  gap: 16px;
+  padding: 24px;
+  background: var(--mdui-color-surface-container-low);
 `;
 
 const ChatBubble = styled.div`
   max-width: 85%;
-  padding: 14px 18px;
+  padding: 14px 20px;
   border-radius: 20px;
   font-size: 0.95rem;
-  line-height: 1.7;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
+  box-shadow: var(--mdui-elevation-level1);
 
   ${(p) =>
     p.$role === "user"
       ? `
     align-self: flex-end;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-    color: #fff;
+    background: var(--mdui-color-primary);
+    color: var(--mdui-color-on-primary);
     border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.2);
   `
       : `
     align-self: flex-start;
-    background: rgba(255,255,255,0.06);
-    color: rgba(255,255,255,0.88);
-    border: 1px solid rgba(255,255,255,0.06);
+    background: var(--mdui-color-surface-container-highest);
+    color: var(--mdui-color-on-surface);
+    border: 1px solid var(--mdui-color-outline-variant);
     border-bottom-left-radius: 4px;
   `}
-`;
-
-const ChatInputBar = styled.form`
-  display: flex;
-  gap: 10px;
-  padding: 16px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  flex-shrink: 0;
-  background: rgba(6, 6, 16, 0.5);
-
-  input {
-    flex: 1;
-    padding: 14px 20px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #fff;
-    font-size: 0.95rem;
-    outline: none;
-    transition: all 0.2s;
-    &:focus {
-      border-color: rgba(108, 92, 231, 0.5);
-      background: rgba(255, 255, 255, 0.06);
-    }
-  }
-
-  button {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-    border: none;
-    color: #fff;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-      transform 0.2s,
-      opacity 0.2s;
-    &:hover {
-      transform: scale(1.05);
-    }
-    &:active {
-      transform: scale(0.95);
-    }
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  }
 `;
 
 /* ── Content Cards ────────────────────────── */
 const ResourceCard = styled("mdui-card")`
   padding: 16px;
-  margin-bottom: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--mdui-color-surface-container-high);
+  border: 1px solid var(--mdui-color-outline-variant);
   transition: all 0.2s;
+  cursor: pointer;
 
   &::part(container) {
     background: transparent;
   }
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(108, 92, 231, 0.3);
+    background: var(--mdui-color-surface-container-highest);
+    border-color: var(--mdui-color-primary);
   }
 
   .rc-type {
@@ -947,171 +1079,90 @@ const ResourceCard = styled("mdui-card")`
     text-transform: uppercase;
     font-weight: 800;
     margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
     color: ${(p) =>
       p.$type === "video"
-        ? "#fdcb6e"
+        ? "var(--mdui-color-tertiary)"
         : p.$type === "article"
-          ? "#00cec9"
-          : "#a29bfe"};
+          ? "var(--mdui-color-secondary)"
+          : "var(--mdui-color-primary)"};
   }
   .rc-title {
     font-size: 1rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--mdui-color-on-surface);
     margin-bottom: 6px;
   }
   .rc-guide {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.5);
-    line-height: 1.6;
-  }
-`;
-
-const RoadmapStep = styled.div`
-  display: flex;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  &:last-child {
-    border-bottom: none;
-  }
-
-  .step-num {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-    color: #fff;
-    font-size: 0.85rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .step-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #fff;
-    margin-bottom: 4px;
-  }
-  .step-desc {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--mdui-color-on-surface-variant);
     line-height: 1.6;
   }
 `;
 
 const MisconceptionCard = styled("mdui-card")`
-  padding: 14px;
-  margin-bottom: 10px;
-  background: rgba(255, 118, 117, 0.05);
-  border: 1px solid rgba(255, 118, 117, 0.1);
+  padding: 20px;
+  background: var(--mdui-color-error-container);
+  color: var(--mdui-color-on-error-container);
+  border: 1px solid var(--mdui-color-error);
+  border-radius: 16px;
+
   &::part(container) {
     background: transparent;
   }
   .mc-claim {
-    font-size: 0.9rem;
-    color: #ff7675;
-    font-weight: 700;
-    margin-bottom: 6px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 8px;
   }
   .mc-fix {
-    font-size: 0.9rem;
-    color: #fff;
-    line-height: 1.5;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--mdui-color-on-surface);
+    background: var(--mdui-color-surface-container-highest);
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 8px;
   }
 `;
 
 const ScoreCircle = styled.div`
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
-  font-weight: 800;
-  margin: 0 auto 20px;
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin: 0 auto 24px;
   background: conic-gradient(
     ${(p) =>
-        p.$score >= 80 ? "#00b894" : p.$score >= 50 ? "#fdcb6e" : "#ff7675"}
+        p.$score >= 80
+          ? "var(--mdui-color-primary)"
+          : p.$score >= 50
+            ? "var(--mdui-color-tertiary)"
+            : "var(--mdui-color-error)"}
       ${(p) => p.$score * 3.6}deg,
-    rgba(255, 255, 255, 0.06) 0deg
+    var(--mdui-color-surface-container-highest) 0deg
   );
-  color: #fff;
+  color: var(--mdui-color-on-surface);
   position: relative;
+  box-shadow: var(--mdui-elevation-level2);
+
   &::after {
     content: "";
     position: absolute;
-    inset: 8px;
+    inset: 10px;
     border-radius: 50%;
-    background: #0f0f13;
+    background: var(--mdui-color-surface-container-low);
   }
   span {
     position: relative;
     z-index: 1;
   }
-`;
-
-const TagList = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-`;
-const Tag = styled.span`
-  padding: 6px 14px;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(108, 92, 231, 0.1);
-  color: #a29bfe;
-  border: 1px solid rgba(108, 92, 231, 0.15);
-`;
-
-const ActionButton = styled.button`
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  &:hover {
-    background: rgba(108, 92, 231, 0.12);
-    border-color: rgba(108, 92, 231, 0.3);
-    color: #a29bfe;
-  }
-`;
-
-/* ── Utilities ────────────────────────────── */
-const LoadingDots = styled.div`
-  display: flex;
-  gap: 6px;
-  padding: 14px 18px;
-  align-self: flex-start;
-  span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #a29bfe;
-  }
-`;
-
-const FullPageLoading = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  color: #a29bfe;
 `;
 
 const EmptyState = styled.div`
@@ -1120,60 +1171,13 @@ const EmptyState = styled.div`
   align-items: center;
   justify-content: center;
   height: 100%;
-  gap: 12px;
-  color: rgba(255, 255, 255, 0.2);
-  font-size: 0.85rem;
+  gap: 16px;
+  color: var(--mdui-color-on-surface-variant);
   text-align: center;
-  padding: 32px;
+  padding: 48px;
 
-  svg {
-    opacity: 0.3;
-  }
-`;
-
-const FeynmanBox = styled.div`
-  padding: 20px;
-
-  textarea {
-    width: 100%;
-    min-height: 140px;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #fff;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    resize: vertical;
-    outline: none;
-    font-family: inherit;
-    transition: all 0.2s;
-    &:focus {
-      border-color: rgba(108, 92, 231, 0.5);
-    }
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.2);
-    }
-  }
-`;
-
-const FeynmanSubmitBtn = styled.button`
-  margin-top: 12px;
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #00b894, #00cec9);
-  border: none;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: opacity 0.2s;
-  &:hover {
-    opacity: 0.85;
-  }
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+  mdui-icon {
+    opacity: 0.5;
+    color: var(--mdui-color-primary);
   }
 `;
