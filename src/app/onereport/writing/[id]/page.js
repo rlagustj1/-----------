@@ -69,6 +69,9 @@ export default function WritingPage() {
   const [realtimeSuggestions, setRealtimeSuggestions] = useState([]);
   const [isRealtimeLoading, setIsRealtimeLoading] = useState(false);
 
+  const [isDirty, setIsDirty] = useState(false);
+  const saveTimer = useRef(null);
+
   const editorRef = useRef(null);
   // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
   const hasLoaded = useRef(false);
@@ -165,18 +168,24 @@ export default function WritingPage() {
     });
 
     if (error) {
-      alert({
-        headline: "오류",
-        description:
-          typeof error === "string"
-            ? error
-            : error.message || "알 수 없는 오류가 발생했습니다.",
-        confirmText: "확인",
-      });
+      console.error("Save error:", error);
     } else {
-      snackbar({ message: "문서가 저장되었습니다!" });
+      setIsDirty(false);
     }
   }, [id, title, content]);
+
+  // Auto-save logic
+  useEffect(() => {
+    if (isDirty) {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        handleSave();
+      }, 2000);
+    }
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [isDirty, handleSave]);
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
@@ -269,15 +278,35 @@ export default function WritingPage() {
               }}
             >
               <mdui-top-app-bar-title style={{ flex: 1 }}>
-                <mdui-text-field
-                  value={title}
-                  onInput={(e) => setTitle(e.target.value)}
-                  placeholder="제목 없는 리포트"
-                  variant="outlined"
-                  style={{
-                    width: "100%",
-                  }}
-                ></mdui-text-field>
+                <div style={{ position: "relative", flex: 1, display: "flex", alignItems: "center" }}>
+                  <mdui-text-field
+                    value={title}
+                    onInput={(e) => {
+                      setTitle(e.target.value);
+                      setIsDirty(true);
+                    }}
+                    placeholder="제목 없는 리포트"
+                    variant="outlined"
+                    style={{
+                      width: "100%",
+                    }}
+                  ></mdui-text-field>
+                  {isDirty && (
+                    <div 
+                      style={{ 
+                        position: "absolute", 
+                        right: "-12px", 
+                        top: "50%", 
+                        transform: "translateY(-50%)",
+                        width: "8px", 
+                        height: "8px", 
+                        borderRadius: "50%", 
+                        backgroundColor: "var(--mdui-color-primary)",
+                        boxShadow: "0 0 8px var(--mdui-color-primary)"
+                      }} 
+                    />
+                  )}
+                </div>
               </mdui-top-app-bar-title>
 
               <mdui-button variant="outlined" onClick={handlePrint}>
@@ -598,7 +627,10 @@ export default function WritingPage() {
                   <LexicalEditor
                     ref={editorRef}
                     value={content}
-                    onChange={setContent}
+                    onChange={(val) => {
+                      setContent(val);
+                      setIsDirty(true);
+                    }}
                   />
                 </div>
               </mdui-card>

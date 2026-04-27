@@ -13,30 +13,28 @@ import {
   $getSelection,
   $isRangeSelection,
 } from "lexical";
-import { $getNearestNodeOfType, mergeRegister } from "@lexical/utils";
-import {
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-  REMOVE_LIST_COMMAND,
-  $isListNode,
-} from "@lexical/list";
-import { $createHeadingNode } from "@lexical/rich-text";
+import { mergeRegister } from "@lexical/utils";
+import { $createHeadingNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
-import {
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Undo,
-  Redo,
-  List,
-  ListOrdered,
-  Type,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-} from "lucide-react";
+import { $patchStyleText, $getSelectionStyleValueForProperty } from "@lexical/selection";
 import styled from "styled-components";
+
+const FONT_FAMILY_OPTIONS = [
+  { label: "Sans Serif", value: "Pretendard, sans-serif" },
+  { label: "Serif", value: "Georgia, serif" },
+  { label: "Monospace", value: "monospace" },
+];
+
+const FONT_SIZE_OPTIONS = [
+  "8px", "9px", "10px", "11px", "12px", "14px", "16px", "18px", "20px", "24px", "30px", "36px", "48px", "60px", "72px"
+];
+
+const COLORS = [
+  "#000000", "#545454", "#737373", "#A3A3A3",
+  "#D4D4D4", "#F5F5F5", "#FFFFFF", "#EF4444",
+  "#F97316", "#F59E0B", "#10B981", "#06B6D4",
+  "#3B82F6", "#6366F1", "#8B5CF6", "#D946EF"
+];
 
 export default function ToolbarPlugin() {
   const [editor] = useLexicalComposerContext();
@@ -46,6 +44,9 @@ export default function ToolbarPlugin() {
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
   const [isStrikethrough, setIsStrikethrough] = useState(false);
+  const [fontFamily, setFontFamily] = useState("Pretendard, sans-serif");
+  const [fontSize, setFontSize] = useState("11pt");
+  const [blockType, setBlockType] = useState("paragraph");
 
   const updateToolbar = useCallback(() => {
     const selection = $getSelection();
@@ -54,8 +55,24 @@ export default function ToolbarPlugin() {
       setIsItalic(selection.hasFormat("italic"));
       setIsUnderline(selection.hasFormat("underline"));
       setIsStrikethrough(selection.hasFormat("strikethrough"));
+      
+      setFontFamily($getSelectionStyleValueForProperty(selection, "font-family", "Pretendard, sans-serif"));
+      setFontSize($getSelectionStyleValueForProperty(selection, "font-size", "11pt"));
+      
+      const anchorNode = selection.anchor.getNode();
+      const element = anchorNode.getKey() === "root" ? anchorNode : anchorNode.getTopLevelElementOrThrow();
+      const elementKey = element.getKey();
+      const elementDOM = editor.getElementByKey(elementKey);
+      
+      if (elementDOM !== null) {
+        if ($isHeadingNode(element)) {
+          setBlockType(element.getTag());
+        } else {
+          setBlockType(element.getType());
+        }
+      }
     }
-  }, []);
+  }, [editor]);
 
   useEffect(() => {
     return mergeRegister(
@@ -91,174 +108,226 @@ export default function ToolbarPlugin() {
     );
   }, [editor, updateToolbar]);
 
+  const applyStyle = (styles) => {
+    editor.update(() => {
+      const selection = $getSelection();
+      if ($isRangeSelection(selection)) {
+        $patchStyleText(selection, styles);
+      }
+    });
+  };
+
+  const formatHeading = (headingType) => {
+    if (blockType !== headingType) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) {
+          $setBlocksType(selection, () => $createHeadingNode(headingType));
+        }
+      });
+    }
+  };
+
   return (
     <Toolbar className="editor-toolbar">
-      <ToolbarButton
-        disabled={!canUndo}
-        onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
-        title="Undo"
-      >
-        <Undo />
-      </ToolbarButton>
-      <ToolbarButton
-        disabled={!canRedo}
-        onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
-        title="Redo"
-      >
-        <Redo />
-      </ToolbarButton>
-      <Divider />
-      <ToolbarButton
-        $active={isBold}
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
-        title="Bold"
-      >
-        <Bold />
-      </ToolbarButton>
-      <ToolbarButton
-        $active={isItalic}
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
-        title="Italic"
-      >
-        <Italic />
-      </ToolbarButton>
-      <ToolbarButton
-        $active={isUnderline}
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
-        title="Underline"
-      >
-        <Underline />
-      </ToolbarButton>
-      <ToolbarButton
-        $active={isStrikethrough}
-        onClick={() =>
-          editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough")
-        }
-        title="Strikethrough"
-      >
-        <Strikethrough />
-      </ToolbarButton>
-      <Divider />
-      <ToolbarButton
-        onClick={() =>
-          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
-        }
-        title="Bullet List"
-      >
-        <List />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() =>
-          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
-        }
-        title="Numbered List"
-      >
-        <ListOrdered />
-      </ToolbarButton>
-      <Divider />
-      <ToolbarButton
-        onClick={() => {
-          editor.update(() => {
-            const selection = $getSelection();
-            if ($isRangeSelection(selection)) {
-              $setBlocksType(selection, () => $createHeadingNode("h1"));
+      <div className="toolbar-group">
+        <mdui-button-icon
+          disabled={!canUndo ? true : undefined}
+          onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
+          icon="undo--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          disabled={!canRedo ? true : undefined}
+          onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
+          icon="redo--outlined"
+        ></mdui-button-icon>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-select
+          value={fontFamily}
+          onInput={(e) => applyStyle({ "font-family": e.target.value })}
+          style={{ width: "130px" }}
+        >
+          {FONT_FAMILY_OPTIONS.map((opt) => (
+            <mdui-menu-item key={opt.value} value={opt.value}>
+              {opt.label}
+            </mdui-menu-item>
+          ))}
+        </mdui-select>
+
+        <mdui-select
+          value={fontSize}
+          onInput={(e) => applyStyle({ "font-size": e.target.value })}
+          style={{ width: "80px" }}
+        >
+          {FONT_SIZE_OPTIONS.map((size) => (
+            <mdui-menu-item key={size} value={size}>
+              {size}
+            </mdui-menu-item>
+          ))}
+        </mdui-select>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-button-icon
+          variant={isBold ? "filled" : undefined}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
+          icon="format_bold--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          variant={isItalic ? "filled" : undefined}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
+          icon="format_italic--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          variant={isUnderline ? "filled" : undefined}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
+          icon="format_underlined--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          variant={isStrikethrough ? "filled" : undefined}
+          onClick={() =>
+            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough")
+          }
+          icon="format_strikethrough--outlined"
+        ></mdui-button-icon>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-dropdown>
+          <mdui-button-icon slot="trigger" icon="format_color_text--outlined"></mdui-button-icon>
+          <mdui-menu>
+            <ColorGrid>
+              {COLORS.map((color) => (
+                <ColorButton
+                  key={color}
+                  style={{ backgroundColor: color }}
+                  onClick={() => applyStyle({ color })}
+                />
+              ))}
+            </ColorGrid>
+          </mdui-menu>
+        </mdui-dropdown>
+
+        <mdui-dropdown>
+          <mdui-button-icon slot="trigger" icon="format_color_fill--outlined"></mdui-button-icon>
+          <mdui-menu>
+            <ColorGrid>
+              <ColorButton
+                style={{ backgroundColor: "transparent", border: "1px dashed #888" }}
+                onClick={() => applyStyle({ "background-color": "transparent" })}
+              />
+              {COLORS.map((color) => (
+                <ColorButton
+                  key={color}
+                  style={{ backgroundColor: color }}
+                  onClick={() => applyStyle({ "background-color": color })}
+                />
+              ))}
+            </ColorGrid>
+          </mdui-menu>
+        </mdui-dropdown>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-select
+          value={blockType.startsWith("h") ? blockType : "paragraph"}
+          onInput={(e) => {
+            const val = e.target.value;
+            if (val === "paragraph") {
+               editor.update(() => {
+                const selection = $getSelection();
+                if ($isRangeSelection(selection)) {
+                  $setBlocksType(selection, () => $createParagraphNode());
+                }
+              });
+            } else {
+              formatHeading(val);
             }
-          });
-        }}
-        title="Heading 1"
-      >
-        <span style={{ fontWeight: 700 }}>H1</span>
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => {
-          editor.update(() => {
-            const selection = $getSelection();
-            if ($isRangeSelection(selection)) {
-              $setBlocksType(selection, () => $createHeadingNode("h2"));
-            }
-          });
-        }}
-        title="Heading 2"
-      >
-        <span style={{ fontWeight: 700 }}>H2</span>
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => {
-          editor.update(() => {
-            const selection = $getSelection();
-            if ($isRangeSelection(selection)) {
-              $setBlocksType(selection, () => $createHeadingNode("h3"));
-            }
-          });
-        }}
-        title="Heading 3"
-      >
-        <span style={{ fontWeight: 700 }}>H3</span>
-      </ToolbarButton>
-      <Divider />
-      <ToolbarButton
-        onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "left")}
-        title="Left Align"
-      >
-        <AlignLeft />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "center")}
-        title="Center Align"
-      >
-        <AlignCenter />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "right")}
-        title="Right Align"
-      >
-        <AlignRight />
-      </ToolbarButton>
+          }}
+          style={{ width: "120px" }}
+        >
+          <mdui-menu-item value="paragraph">Normal</mdui-menu-item>
+          <mdui-menu-item value="h1">Heading 1</mdui-menu-item>
+          <mdui-menu-item value="h2">Heading 2</mdui-menu-item>
+          <mdui-menu-item value="h3">Heading 3</mdui-menu-item>
+          <mdui-menu-item value="h4">Heading 4</mdui-menu-item>
+          <mdui-menu-item value="h5">Heading 5</mdui-menu-item>
+          <mdui-menu-item value="h6">Heading 6</mdui-menu-item>
+        </mdui-select>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "left")}
+          icon="format_align_left--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "center")}
+          icon="format_align_center--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "right")}
+          icon="format_align_right--outlined"
+        ></mdui-button-icon>
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "justify")}
+          icon="format_align_justify--outlined"
+        ></mdui-button-icon>
+      </div>
     </Toolbar>
   );
 }
 
 const Toolbar = styled.div`
   display: flex;
-  margin-bottom: 1px;
-  background: transparent;
-  padding: 16px;
-  border-bottom: 1px solid var(--surface-border);
+  background: var(--mdui-color-surface-container);
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--mdui-color-outline-variant);
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 `;
 
-const Divider = styled.div`
-  width: 1px;
-  background-color: var(--surface-border);
-  margin: 0 4px;
+const ColorGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px;
+`;
+
+const ColorButton = styled.button`
+  width: 24px;
   height: 24px;
-`;
-
-const ToolbarButton = styled.button`
-  border: 0;
-  display: flex;
-  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--mdui-color-outline-variant);
   cursor: pointer;
-  border-radius: 6px;
-  background-color: transparent;
-  color: ${(props) =>
-    props.$active ? "var(--primary-color)" : "var(--text-secondary)"};
-  transition: all 0.2s;
+  padding: 0;
+  transition: transform 0.1s;
 
   &:hover {
-    background-color: var(--surface-hover);
-    color: var(--primary-color);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.3;
-  }
-
-  svg {
-    width: 18px;
-    height: 18px;
+    transform: scale(1.1);
+    box-shadow: var(--mdui-elevation-level1);
   }
 `;
+

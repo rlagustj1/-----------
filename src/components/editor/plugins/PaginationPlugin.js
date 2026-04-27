@@ -93,13 +93,13 @@ export default function PaginationPlugin() {
           });
 
           // 새 페이지 브레이크 삽입
-          for (const key of breakBeforeKeys) {
+          breakBeforeKeys.forEach((key, index) => {
             const node = $getNodeByKey(key);
             if (node) {
-              const pageBreak = $createPageBreakNode();
+              const pageBreak = $createPageBreakNode(index + 2);
               node.insertBefore(pageBreak);
             }
-          }
+          });
         },
         { tag: "pagination" },
       );

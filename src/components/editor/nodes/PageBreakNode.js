@@ -3,22 +3,31 @@
 import { DecoratorNode } from "lexical";
 
 export class PageBreakNode extends DecoratorNode {
+  __pageNumber;
+
+  constructor(pageNumber, key) {
+    super(key);
+    this.__pageNumber = pageNumber || 1;
+  }
+
   static getType() {
     return "page-break";
   }
 
   static clone(node) {
-    return new PageBreakNode(node.__key);
+    return new PageBreakNode(node.__pageNumber, node.__key);
   }
 
-  static importJSON() {
-    return $createPageBreakNode();
+  static importJSON(serializedNode) {
+    const node = $createPageBreakNode(serializedNode.pageNumber);
+    return node;
   }
 
   exportJSON() {
     return {
       type: "page-break",
       version: 1,
+      pageNumber: this.__pageNumber,
     };
   }
 
@@ -34,9 +43,19 @@ export class PageBreakNode extends DecoratorNode {
     wrapper.setAttribute("contenteditable", "false");
     wrapper.setAttribute("data-lexical-page-break", "true");
 
-    // 하단 여백 (현재 페이지 끝)
+    // 하단 여백 (현재 페이지 끝) + 페이지 번호
     const bottomMargin = document.createElement("div");
-    bottomMargin.style.cssText = `height: 25mm; background: transparent;`;
+    bottomMargin.style.cssText = `
+      height: 25mm; 
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 10pt;
+      font-weight: 500;
+    `;
+    bottomMargin.textContent = `- ${this.__pageNumber} -`;
     wrapper.appendChild(bottomMargin);
 
     // 어두운 갭 (페이지 간 구분)
@@ -72,7 +91,6 @@ export class PageBreakNode extends DecoratorNode {
     return "\n";
   }
 
-  // 사용자가 직접 삭제하거나 수정할 수 없도록 설정
   canInsertTextBefore() {
     return false;
   }
@@ -85,7 +103,6 @@ export class PageBreakNode extends DecoratorNode {
     return true;
   }
 
-  // HTML 내보내기 시 빈 요소로 처리 (PDF 등)
   exportDOM() {
     const el = document.createElement("div");
     el.style.pageBreakAfter = "always";
@@ -94,8 +111,8 @@ export class PageBreakNode extends DecoratorNode {
   }
 }
 
-export function $createPageBreakNode() {
-  return new PageBreakNode();
+export function $createPageBreakNode(pageNumber) {
+  return new PageBreakNode(pageNumber);
 }
 
 export function $isPageBreakNode(node) {
