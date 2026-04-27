@@ -192,22 +192,6 @@ export default function HistoryPage() {
                 color={getCoverColor(idx)}
               >
                 <div className="cover">
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "10px",
-                      left: "10px",
-                      background: "rgba(0,0,0,0.3)",
-                      padding: "4px 8px",
-                      borderRadius: "4px",
-                      fontSize: "0.75rem",
-                      color: "white",
-                    }}
-                  >
-                    {doc.subject || "기타"}
-                  </span>
-                  <FileText size={40} color="white" style={{ opacity: 0.8 }} />
-
                   <div
                     style={{
                       position: "absolute",
@@ -236,7 +220,20 @@ export default function HistoryPage() {
                   </div>
                 </div>
                 <div className="content">
-                  <h3>{doc.title}</h3>
+                  <h3>
+                    {doc.title}{" "}
+                    <span
+                      style={{
+                        background: "rgba(0,0,0,0.3)",
+                        padding: "4px 8px",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        color: "white",
+                      }}
+                    >
+                      {doc.subject || "기타"}
+                    </span>
+                  </h3>
                   <div className="meta">
                     <Clock size={14} />
                     <span>{doc.date}</span>
@@ -408,23 +405,12 @@ const NotebookCard = styled.div`
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  height: 280px;
   position: relative;
 
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
     border-color: var(--surface-border);
-  }
-
-  .cover {
-    height: 120px;
-    background: ${(props) =>
-      props.color || "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
   }
 
   .content {
