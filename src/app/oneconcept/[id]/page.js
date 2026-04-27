@@ -10,27 +10,27 @@ import React, {
 import { useParams, useRouter } from "next/navigation";
 import styled, { keyframes, css } from "styled-components";
 import dynamic from "next/dynamic";
-import {
-  BrainCircuit,
-  // BookOpen,
-  // Video,
-  // FileText,
-  // ScrollText,
-  // MapPin,
-  // Sparkles,
-  // ExternalLink,
-  // MessageSquare,
-  // Send,
-  // Network,
-  // Brain,
-  // RotateCcw,
-  // ArrowLeft,
-  // Save,
-  // // Link2,
-  // Loader,
-  // CheckCircle2,
-  // Info,
-} from "lucide-react";
+// import {
+//   BrainCircuit,
+//   // BookOpen,
+//   // Video,
+//   // FileText,
+//   // ScrollText,
+//   // MapPin,
+//   // Sparkles,
+//   // ExternalLink,
+//   // MessageSquare,
+//   // Send,
+//   // Network,
+//   // Brain,
+//   // RotateCcw,
+//   // ArrowLeft,
+//   // Save,
+//   // // Link2,
+//   // Loader,
+//   // CheckCircle2,
+//   // Info,
+// } from "lucide-react";
 import { useAppContent } from "@/components/provider/AppContext";
 import { snackbar } from "mdui/functions/snackbar.js";
 import { confirm } from "mdui/functions/confirm.js";
@@ -80,11 +80,24 @@ const KnowledgeGraph = dynamic(() => import("./KnowledgeGraph"), {
 });
 
 const typeIcons = {
-  video: <mdui-icon name="videocam" style={{ fontSize: "14px" }}></mdui-icon>,
-  article: (
-    <mdui-icon name="description" style={{ fontSize: "14px" }}></mdui-icon>
+  video: (
+    <mdui-icon
+      name="videocam--outlined"
+      style={{ fontSize: "14px" }}
+    ></mdui-icon>
   ),
-  paper: <mdui-icon name="article" style={{ fontSize: "14px" }}></mdui-icon>,
+  article: (
+    <mdui-icon
+      name="description--outlined"
+      style={{ fontSize: "14px" }}
+    ></mdui-icon>
+  ),
+  paper: (
+    <mdui-icon
+      name="article--outlined"
+      style={{ fontSize: "14px" }}
+    ></mdui-icon>
+  ),
 };
 
 /* ── Main Session Page ─────────────────────── */
@@ -350,6 +363,8 @@ export default function ConceptSessionPage() {
         height: "calc(100vh - 64px)",
         overflow: "hidden",
         background: "var(--mdui-color-background)",
+        padding: "0 32px",
+        paddingTop: 8,
       }}
     >
       <mdui-layout style={{ height: "100%" }}>
@@ -361,7 +376,7 @@ export default function ConceptSessionPage() {
           }}
         >
           <mdui-button-icon
-            icon="arrow_back"
+            icon="arrow_back--outlined"
             onClick={() => router.push("/oneconcept")}
           ></mdui-button-icon>
           <mdui-top-app-bar-title
@@ -371,7 +386,11 @@ export default function ConceptSessionPage() {
           </mdui-top-app-bar-title>
           <div style={{ flexGrow: 1 }}></div>
           <mdui-tooltip content="현재 세션을 저장합니다">
-            <mdui-button variant="tonal" icon="save" onClick={handleSave}>
+            <mdui-button
+              variant="tonal"
+              icon="save--outlined"
+              onClick={handleSave}
+            >
               저장
             </mdui-button>
           </mdui-tooltip>
@@ -380,7 +399,6 @@ export default function ConceptSessionPage() {
         <mdui-layout-main
           style={{
             padding: "20px",
-            height: "calc(100% - 64px)",
             display: "flex",
             gap: "20px",
             boxSizing: "border-box",
@@ -388,7 +406,7 @@ export default function ConceptSessionPage() {
         >
           {/* ── [LEFT COLUMN: Integration] ── */}
           <mdui-card
-            variant="outlined"
+            // variant="outlined"
             style={{
               flex: 1,
               display: "flex",
@@ -407,11 +425,11 @@ export default function ConceptSessionPage() {
               }}
             >
               <mdui-tab value="source">
-                <mdui-icon name="menu_book" slot="icon"></mdui-icon>
+                <mdui-icon name="menu_book--outlined" slot="icon"></mdui-icon>
                 Source
               </mdui-tab>
               <mdui-tab value="structure">
-                <mdui-icon name="schema" slot="icon"></mdui-icon>
+                <mdui-icon name="schema--outlined" slot="icon"></mdui-icon>
                 Structure
               </mdui-tab>
             </mdui-tabs>
@@ -422,7 +440,7 @@ export default function ConceptSessionPage() {
                   {!curation ? (
                     <EmptyState>
                       <mdui-icon
-                        name="auto_awesome"
+                        name="auto_awesome--outlined"
                         style={{ fontSize: "48px", marginBottom: "16px" }}
                       ></mdui-icon>
                       <span>학습 큐레이션을 준비하고 있습니다...</span>
@@ -591,7 +609,7 @@ export default function ConceptSessionPage() {
                   {!graphData ? (
                     <EmptyState>
                       <mdui-icon
-                        name="schema"
+                        name="schema--outlined"
                         style={{ fontSize: "48px", marginBottom: "16px" }}
                       ></mdui-icon>
                       <span style={{ fontWeight: 600 }}>
@@ -610,7 +628,7 @@ export default function ConceptSessionPage() {
                         최소 3개 이상의 메시지가 필요합니다.
                       </p>
                       <mdui-button
-                        icon="schema"
+                        icon="schema--outlined"
                         onClick={handleStructure}
                         disabled={isLoading || messages.length < 3}
                       >
@@ -634,7 +652,7 @@ export default function ConceptSessionPage() {
                       >
                         <mdui-button
                           variant="tonal"
-                          icon="refresh"
+                          icon="refresh--outlined"
                           onClick={handleStructure}
                           disabled={isLoading || messages.length < 3}
                         >
@@ -659,7 +677,7 @@ export default function ConceptSessionPage() {
 
           {/* ── [RIGHT COLUMN: AI Intelligence] ── */}
           <mdui-card
-            variant="outlined"
+            // variant="outlined"
             style={{
               flex: 1,
               display: "flex",
@@ -688,16 +706,17 @@ export default function ConceptSessionPage() {
                     }}
                   >
                     <mdui-icon
-                      name="psychology"
+                      name="psychology--outlined"
                       style={{ color: "var(--mdui-color-primary)" }}
                     ></mdui-icon>
                     <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
                       Feynman Analysis
                     </span>
                   </div>
+
                   <mdui-button
                     variant="text"
-                    icon="arrow_back"
+                    icon="arrow_back--outlined"
                     onClick={() => {
                       setPhase("exploring");
                       setFeynmanNode(null);
@@ -711,7 +730,9 @@ export default function ConceptSessionPage() {
                 <div style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
                   {!feynmanResult ? (
                     <div style={{ maxWidth: "500px", margin: "0 auto" }}>
-                      <div style={{ marginBottom: "32px", textAlign: "center" }}>
+                      <div
+                        style={{ marginBottom: "32px", textAlign: "center" }}
+                      >
                         <div
                           style={{
                             fontSize: "1.6rem",
@@ -805,7 +826,7 @@ export default function ConceptSessionPage() {
 
                       <mdui-button
                         variant="tonal"
-                        icon="refresh"
+                        icon="refresh--outlined"
                         full-width
                         style={{ marginTop: "32px", height: "48px" }}
                         onClick={() => {
@@ -832,7 +853,7 @@ export default function ConceptSessionPage() {
                   }}
                 >
                   <mdui-icon
-                    name="chat"
+                    name="chat--outlined"
                     style={{ color: "var(--mdui-color-primary)" }}
                   ></mdui-icon>
                   <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
@@ -879,7 +900,7 @@ export default function ConceptSessionPage() {
                     ></mdui-text-field>
                     <mdui-button-icon
                       type="submit"
-                      icon="send"
+                      icon="send--outlined"
                       variant="filled"
                       disabled={chatLoading || !inputVal.trim()}
                       style={{ marginBottom: "4px" }}
