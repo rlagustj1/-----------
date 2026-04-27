@@ -28,8 +28,6 @@
     "@tanstack/react-query": "^5.90.21",
     "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^4.1.0",
     "katex": "^0.16.28",
     "lexical": "^0.39.0",
     "lucide-react": "^0.563.0",

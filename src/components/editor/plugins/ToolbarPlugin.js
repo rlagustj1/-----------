@@ -92,7 +92,7 @@ export default function ToolbarPlugin() {
   }, [editor, updateToolbar]);
 
   return (
-    <Toolbar>
+    <Toolbar className="editor-toolbar">
       <ToolbarButton
         disabled={!canUndo}
         onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}

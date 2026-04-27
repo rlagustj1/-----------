@@ -24,8 +24,7 @@ import {
   upsertDraft,
 } from "@/app/onereport/_actions/report";
 import { generateDraft, getFeedback } from "@/lib/openai";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+
 import { alert } from "mdui/functions/alert.js";
 import { snackbar } from "mdui/functions/snackbar.js";
 
@@ -188,107 +187,8 @@ export default function WritingPage() {
     }
   };
 
-  const handleExportPdf = async () => {
-    if (!content) {
-      snackbar({ message: "내보낼 내용이 없습니다." });
-      return;
-    }
-
-    // PDF 생성을 위한 임시 컨테이너 생성
-    const tempContainer = document.createElement("div");
-    tempContainer.style.position = "absolute";
-    tempContainer.style.top = "-9999px";
-    tempContainer.style.left = "0";
-    tempContainer.style.width = "210mm"; // A4 너비
-    tempContainer.style.minHeight = "297mm"; // A4 높이
-    tempContainer.style.padding = "20mm";
-    tempContainer.style.backgroundColor = "#ffffff";
-    tempContainer.style.color = "#000000";
-    tempContainer.style.fontFamily = "sans-serif";
-    tempContainer.style.boxSizing = "border-box"; // 패딩 포함 너비 계산
-
-    // XSS 방지: script 태그 제거
-    const sanitizedContent = content.replace(
-      /<script[^>]*>[\s\S]*?<\/script>/gi,
-      "",
-    );
-    const sanitizedTitle = (title || "제목 없는 문서")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-    // 간단한 마크다운 -> HTML 변환 (PDF용)
-    const renderMarkdownToHtml = (md) => {
-      return md
-        .replace(
-          /^# (.*$)/gm,
-          '<h1 style="font-size: 20pt; margin-top: 20px;">$1</h1>',
-        )
-        .replace(
-          /^## (.*$)/gm,
-          '<h2 style="font-size: 16pt; margin-top: 15px;">$1</h2>',
-        )
-        .replace(
-          /^### (.*$)/gm,
-          '<h3 style="font-size: 14pt; margin-top: 10px;">$1</h3>',
-        )
-        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.*?)\*/g, "<em>$1</em>")
-        .replace(/^\- (.*$)/gm, "<li>$1</li>")
-        .replace(/\n\n/g, "</p><p>")
-        .replace(/\n/g, "<br>");
-    };
-
-    const htmlContent = renderMarkdownToHtml(sanitizedContent);
-
-    // 제목과 내용 추가
-    tempContainer.innerHTML = `
-      <h1 style="font-size: 24px; margin-bottom: 30px; text-align: center; color: #111; word-break: break-word;">
-        ${sanitizedTitle}
-      </h1>
-      <div style="font-size: 11pt; line-height: 1.8; word-break: break-word; overflow-wrap: break-word; text-align: justify;">
-        <p>${htmlContent}</p>
-      </div>
-    `;
-
-    document.body.appendChild(tempContainer);
-
-    try {
-      const canvas = await html2canvas(tempContainer, {
-        scale: 2, // 해상도 향상
-        useCORS: true,
-        logging: false,
-      });
-
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      let heightLeft = pdfHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft > 0) {
-        position = heightLeft - pdfHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-        heightLeft -= pageHeight;
-      }
-
-      pdf.save(`${title || "report"}.pdf`);
-    } catch (err) {
-      console.error("PDF export failed:", err);
-      alert({
-        headline: "오류",
-        description: "PDF 내보내기에 실패했습니다.",
-        confirmText: "확인",
-      });
-    } finally {
-      document.body.removeChild(tempContainer);
-    }
+  const handlePrint = () => {
+    window.print();
   };
 
   useEffect(() => {
@@ -315,9 +215,50 @@ export default function WritingPage() {
   if (status === "loading" || !user || isLoadingReport) return null;
 
   return (
-    <PageLayout key={pathname}>
-      <Content>
-        <mdui-layout>
+    <PageLayout key={pathname} className="print-block">
+      <style>{`
+        @page {
+          margin: 0;
+          size: A4 portrait;
+        }
+
+        @media print {
+          /* 글로벌 네비게이션, 툴바, 상단 바, 사이드바 숨김 */
+          nav,
+          .editor-toolbar,
+          mdui-top-app-bar,
+          mdui-layout-item[placement="left"] {
+            display: none !important;
+          }
+
+          /* 레이아웃 및 크기 제약 해제 */
+          .print-block {
+            display: block !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+
+          /* 에디터 카드 스타일 제거 */
+          mdui-card {
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+          }
+
+          /* 프린트 텍스트 색상 및 배경 */
+          body {
+            background: white !important;
+            color: black !important;
+          }
+        }
+      `}</style>
+      <Content className="print-block">
+        <mdui-layout className="print-block">
           <mdui-top-app-bar variant="flat" style={{ display: "flex" }}>
             <div
               style={{
@@ -339,8 +280,8 @@ export default function WritingPage() {
                 ></mdui-text-field>
               </mdui-top-app-bar-title>
 
-              <mdui-button variant="outlined" onClick={handleExportPdf}>
-                PDF 내보내기
+              <mdui-button variant="outlined" onClick={handlePrint}>
+                인쇄하기
               </mdui-button>
               <mdui-button variant="filled" onClick={handleSave}>
                 <Save slot="icon" size={18} />
@@ -628,10 +569,12 @@ export default function WritingPage() {
           </mdui-layout-item>
 
           <mdui-layout-item
+            className="print-block"
             style={{ flex: "1", minWidth: "0", height: "calc(100vh - 64px)" }}
           >
-            <EditorArea style={{ height: "100%" }}>
+            <EditorArea className="print-block" style={{ height: "100%" }}>
               <mdui-card
+                className="print-block"
                 variant="filled"
                 style={{
                   flex: "1",
@@ -644,7 +587,7 @@ export default function WritingPage() {
                 }}
               >
                 <div
-                  className="editor-shell"
+                  className="editor-shell print-block"
                   style={{
                     flex: 1,
                     display: "flex",
