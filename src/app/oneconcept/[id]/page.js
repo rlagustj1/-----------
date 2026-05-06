@@ -10,6 +10,10 @@ import React, {
 import { useParams, useRouter } from "next/navigation";
 import styled, { keyframes, css } from "styled-components";
 import dynamic from "next/dynamic";
+import ReactMarkdown from "react-markdown";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 // import {
 //   BrainCircuit,
 //   // BookOpen,
@@ -864,7 +868,12 @@ export default function ConceptSessionPage() {
                 <ChatArea>
                   {messages.map((msg, i) => (
                     <ChatBubble key={i} $role={msg.role}>
-                      {msg.content}
+                      <ReactMarkdown
+                        remarkPlugins={[remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                      >
+                        {msg.content}
+                      </ReactMarkdown>
                     </ChatBubble>
                   ))}
                   {chatLoading && (
