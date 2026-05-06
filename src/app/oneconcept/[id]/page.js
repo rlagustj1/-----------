@@ -193,9 +193,9 @@ export default function ConceptSessionPage() {
     init();
   }, [id, user, loadSessionData, router]);
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, chatLoading]);
+  // useEffect(() => {
+  //   chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  // }, [messages, chatLoading]);
 
   // -- Handlers --
   const handleCurate = useCallback(
