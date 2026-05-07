@@ -73,7 +73,6 @@ import {
 } from "../_actions/concept";
 import {
   curateConceptAction,
-  socraticChatAction,
   structureKnowledgeAction,
   feynmanReviewAction,
 } from "@/actions/concept";
@@ -249,26 +248,92 @@ export default function ConceptSessionPage() {
     if (!text?.trim() || chatLoading) return;
     const userMsg = { role: "user", content: text.trim() };
     const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
+    // Optimistically add user message + empty assistant placeholder
+    setMessages([...newMessages, { role: "assistant", content: "" }]);
     setInputVal("");
     setChatLoading(true);
+
+    let accumulated = "";
+
     try {
-      const { response } = await socraticChatAction(newMessages);
-      if (response) {
-        const assistantMsg = { role: "assistant", content: response };
-        const finalMessages = [...newMessages, assistantMsg];
-        setMessages(finalMessages);
-        if (user?.id) {
-          const snapshot = getSessionData();
-          if (snapshot) {
-            snapshot.snapshot.messages = finalMessages;
-            saveConceptSession(snapshot);
+      const res = await fetch("/api/concept/chat-stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: newMessages }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "스트리밍 요청 실패");
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const jsonStr = trimmed.slice(5).trim();
+          if (jsonStr === "[DONE]") break;
+
+          try {
+            const evt = JSON.parse(jsonStr);
+            if (evt.error) throw new Error(evt.error);
+            if (typeof evt.token === "string") {
+              accumulated += evt.token;
+              // Update the last (assistant placeholder) message in real-time
+              setMessages((prev) => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                  role: "assistant",
+                  content: accumulated,
+                };
+                return updated;
+              });
+            }
+          } catch (parseErr) {
+            console.warn("SSE parse error:", parseErr);
           }
+        }
+      }
+
+      // Persist final messages after streaming completes
+      if (accumulated && user?.id) {
+        const finalMessages = [
+          ...newMessages,
+          { role: "assistant", content: accumulated },
+        ];
+        const snapshot = getSessionData();
+        if (snapshot) {
+          snapshot.snapshot.messages = finalMessages;
+          saveConceptSession(snapshot);
         }
       }
     } catch (err) {
       console.error(err);
+      // Remove the empty placeholder on error
+      setMessages((prev) => {
+        const updated = [...prev];
+        if (
+          updated[updated.length - 1]?.role === "assistant" &&
+          !updated[updated.length - 1].content
+        ) {
+          updated.pop();
+        }
+        return updated;
+      });
+      snackbar({ message: "응답을 받아오는 중 오류가 발생했습니다." });
     }
+
     setChatLoading(false);
   };
 
@@ -875,21 +940,31 @@ export default function ConceptSessionPage() {
                 </div>
 
                 <ChatArea ref={chatAreaRef}>
-                  {messages.map((msg, i) => (
-                    <ChatBubble key={i} $role={msg.role}>
-                      <ReactMarkdown
-                        remarkPlugins={[remarkMath]}
-                        rehypePlugins={[rehypeKatex]}
-                      >
-                        {msg.content}
-                      </ReactMarkdown>
-                    </ChatBubble>
-                  ))}
-                  {chatLoading && (
-                    <div style={{ padding: "16px" }}>
-                      <mdui-circular-progress size="small"></mdui-circular-progress>
-                    </div>
-                  )}
+                  {messages.map((msg, i) => {
+                    const isStreamingPlaceholder =
+                      chatLoading &&
+                      i === messages.length - 1 &&
+                      msg.role === "assistant" &&
+                      !msg.content;
+                    return (
+                      <ChatBubble key={i} $role={msg.role}>
+                        {isStreamingPlaceholder ? (
+                          <TypingDots>
+                            <span />
+                            <span />
+                            <span />
+                          </TypingDots>
+                        ) : (
+                          <ReactMarkdown
+                            remarkPlugins={[remarkMath]}
+                            rehypePlugins={[rehypeKatex]}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        )}
+                      </ChatBubble>
+                    );
+                  })}
                   <div ref={chatEndRef} />
                 </ChatArea>
 
@@ -1216,5 +1291,36 @@ const EmptyState = styled.div`
   mdui-icon {
     opacity: 0.5;
     color: rgb(var(--mdui-color-primary));
+  }
+`;
+
+/* ── Typing Indicator ─────────────────────── */
+const dotBounce = keyframes`
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%            { transform: translateY(-6px); opacity: 1; }
+`;
+
+const TypingDots = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(var(--mdui-color-on-surface-variant));
+    animation: ${dotBounce} 1.2s ease-in-out infinite;
+
+    &:nth-child(1) {
+      animation-delay: 0s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
   }
 `;
