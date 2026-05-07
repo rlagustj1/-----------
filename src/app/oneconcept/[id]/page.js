@@ -110,6 +110,7 @@ export default function ConceptSessionPage() {
   const router = useRouter();
   const { user } = useAppContent();
   const chatEndRef = useRef(null);
+  const chatAreaRef = useRef(null);
 
   // -- States --
   const [phase, setPhase] = useState("idle");
@@ -193,9 +194,12 @@ export default function ConceptSessionPage() {
     init();
   }, [id, user, loadSessionData, router]);
 
-  // useEffect(() => {
-  //   chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  // }, [messages, chatLoading]);
+  useEffect(() => {
+    const el = chatAreaRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
+  }, [messages, chatLoading]);
 
   // -- Handlers --
   const handleCurate = useCallback(
@@ -865,7 +869,7 @@ export default function ConceptSessionPage() {
                   </span>
                 </div>
 
-                <ChatArea>
+                <ChatArea ref={chatAreaRef}>
                   {messages.map((msg, i) => (
                     <ChatBubble key={i} $role={msg.role}>
                       <ReactMarkdown
