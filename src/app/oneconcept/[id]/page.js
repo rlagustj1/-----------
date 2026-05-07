@@ -370,7 +370,7 @@ export default function ConceptSessionPage() {
       style={{
         height: "calc(100vh - 64px)",
         overflow: "hidden",
-        background: "var(--mdui-color-background)",
+        background: "rgb(var(--mdui-color-background))",
         padding: "0 32px",
         paddingTop: 8,
       }}
@@ -380,7 +380,7 @@ export default function ConceptSessionPage() {
           variant="center-aligned"
           style={{
             background: "transparent",
-            borderBottom: "1px solid var(--mdui-color-outline-variant)",
+            borderBottom: "1px solid rgb(var(--mdui-color-outline-variant))",
           }}
         >
           <mdui-button-icon
@@ -421,14 +421,14 @@ export default function ConceptSessionPage() {
               flexDirection: "column",
               overflow: "hidden",
               borderRadius: "24px",
-              background: "var(--mdui-color-surface-container-low)",
+              background: "rgb(var(--mdui-color-surface-container-low))",
             }}
           >
             <mdui-tabs
               value={leftTab}
               onChange={(e) => setLeftTab(e.target.value)}
               style={{
-                background: "var(--mdui-color-surface-container)",
+                background: "rgb(var(--mdui-color-surface-container))",
                 flexShrink: 0,
               }}
             >
@@ -460,7 +460,7 @@ export default function ConceptSessionPage() {
                         <div
                           style={{
                             fontSize: "0.75rem",
-                            color: "var(--mdui-color-primary)",
+                            color: "rgb(var(--mdui-color-primary))",
                             fontWeight: 800,
                             textTransform: "uppercase",
                             letterSpacing: "0.1em",
@@ -472,7 +472,7 @@ export default function ConceptSessionPage() {
                         <div
                           style={{
                             fontSize: "1.1rem",
-                            color: "var(--mdui-color-on-surface)",
+                            color: "rgb(var(--mdui-color-on-surface))",
                             lineHeight: 1.7,
                             fontWeight: 500,
                           }}
@@ -487,7 +487,8 @@ export default function ConceptSessionPage() {
                           <div
                             style={{
                               fontSize: "0.75rem",
-                              color: "var(--mdui-color-on-surface-variant)",
+                              color:
+                                "rgb(var(--mdui-color-on-surface-variant))",
                               fontWeight: 700,
                               marginBottom: "12px",
                             }}
@@ -524,7 +525,8 @@ export default function ConceptSessionPage() {
                           <div
                             style={{
                               fontSize: "0.75rem",
-                              color: "var(--mdui-color-on-surface-variant)",
+                              color:
+                                "rgb(var(--mdui-color-on-surface-variant))",
                               fontWeight: 700,
                               marginBottom: "16px",
                             }}
@@ -534,7 +536,7 @@ export default function ConceptSessionPage() {
                           <mdui-list
                             style={{
                               background:
-                                "var(--mdui-color-surface-container-high)",
+                                "rgb(var(--mdui-color-surface-container-high))",
                               borderRadius: "16px",
                               padding: "8px",
                             }}
@@ -551,8 +553,10 @@ export default function ConceptSessionPage() {
                                       width: "32px",
                                       height: "32px",
                                       borderRadius: "8px",
-                                      background: "var(--mdui-color-primary)",
-                                      color: "var(--mdui-color-on-primary)",
+                                      background:
+                                        "rgb(var(--mdui-color-primary))",
+                                      color:
+                                        "rgb(var(--mdui-color-on-primary))",
                                       display: "flex",
                                       alignItems: "center",
                                       justifyContent: "center",
@@ -579,7 +583,8 @@ export default function ConceptSessionPage() {
                           <div
                             style={{
                               fontSize: "0.75rem",
-                              color: "var(--mdui-color-on-surface-variant)",
+                              color:
+                                "rgb(var(--mdui-color-on-surface-variant))",
                               fontWeight: 700,
                               marginBottom: "16px",
                             }}
@@ -626,7 +631,7 @@ export default function ConceptSessionPage() {
                       <p
                         style={{
                           fontSize: "0.85rem",
-                          color: "var(--mdui-color-on-surface-variant)",
+                          color: "rgb(var(--mdui-color-on-surface-variant))",
                           marginTop: "8px",
                           marginBottom: "24px",
                           maxWidth: "280px",
@@ -692,7 +697,7 @@ export default function ConceptSessionPage() {
               flexDirection: "column",
               overflow: "hidden",
               borderRadius: "24px",
-              background: "var(--mdui-color-surface-container-low)",
+              background: "rgb(var(--mdui-color-surface-container-low))",
             }}
           >
             {phase === "feynman" && feynmanNode ? (
@@ -703,7 +708,7 @@ export default function ConceptSessionPage() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    background: "var(--mdui-color-surface-container)",
+                    background: "rgb(var(--mdui-color-surface-container))",
                   }}
                 >
                   <div
@@ -715,7 +720,7 @@ export default function ConceptSessionPage() {
                   >
                     <mdui-icon
                       name="psychology--outlined"
-                      style={{ color: "var(--mdui-color-primary)" }}
+                      style={{ color: "rgb(var(--mdui-color-primary))" }}
                     ></mdui-icon>
                     <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
                       Feynman Analysis
@@ -745,7 +750,7 @@ export default function ConceptSessionPage() {
                           style={{
                             fontSize: "1.6rem",
                             fontWeight: 900,
-                            color: "var(--mdui-color-on-surface)",
+                            color: "rgb(var(--mdui-color-on-surface))",
                             marginBottom: "12px",
                           }}
                         >
@@ -753,7 +758,7 @@ export default function ConceptSessionPage() {
                         </div>
                         <p
                           style={{
-                            color: "var(--mdui-color-on-surface-variant)",
+                            color: "rgb(var(--mdui-color-on-surface-variant))",
                             fontSize: "0.95rem",
                             lineHeight: 1.6,
                           }}
@@ -794,7 +799,7 @@ export default function ConceptSessionPage() {
                           textAlign: "center",
                           fontSize: "1.2rem",
                           fontWeight: 800,
-                          color: "var(--mdui-color-on-surface)",
+                          color: "rgb(var(--mdui-color-on-surface))",
                           marginBottom: "32px",
                         }}
                       >
@@ -821,7 +826,7 @@ export default function ConceptSessionPage() {
                             style={{
                               padding: "20px",
                               background:
-                                "var(--mdui-color-surface-container-highest)",
+                                "rgb(var(--mdui-color-surface-container-highest))",
                               borderRadius: "16px",
                               fontSize: "0.95rem",
                               lineHeight: 1.7,
@@ -856,13 +861,13 @@ export default function ConceptSessionPage() {
                     display: "flex",
                     alignItems: "center",
                     gap: "12px",
-                    background: "var(--mdui-color-surface-container)",
+                    background: "rgb(var(--mdui-color-surface-container))",
                     flexShrink: 0,
                   }}
                 >
                   <mdui-icon
                     name="chat--outlined"
-                    style={{ color: "var(--mdui-color-primary)" }}
+                    style={{ color: "rgb(var(--mdui-color-primary))" }}
                   ></mdui-icon>
                   <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>
                     Socratic Chat
@@ -891,8 +896,6 @@ export default function ConceptSessionPage() {
                 <div
                   style={{
                     padding: "16px 20px",
-                    background: "var(--mdui-color-surface-container)",
-                    borderTop: "1px solid var(--mdui-color-outline-variant)",
                   }}
                 >
                   <form
@@ -932,7 +935,7 @@ export default function ConceptSessionPage() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "var(--mdui-color-background)",
+            background: "rgb(var(--mdui-color-background))",
             opacity: 0.95,
             zIndex: 9999,
             display: "flex",
@@ -956,7 +959,7 @@ export default function ConceptSessionPage() {
               style={{
                 fontSize: "1.2rem",
                 fontWeight: 800,
-                color: "var(--mdui-color-primary)",
+                color: "rgb(var(--mdui-color-primary))",
                 letterSpacing: "0.05em",
               }}
             >
@@ -1062,7 +1065,7 @@ const ChatArea = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  background: var(--mdui-color-surface-container-low);
+  background: rgb(var(--mdui-color-surface-container-low));
 `;
 
 const ChatBubble = styled.div`
@@ -1075,19 +1078,19 @@ const ChatBubble = styled.div`
   word-break: break-word;
   box-shadow: var(--mdui-elevation-level1);
 
-  ${(p) =>
-    p.$role === "user"
+  ${({ $role }) =>
+    $role === "user"
       ? `
     align-self: flex-end;
-    background: var(--mdui-color-primary);
-    color: var(--mdui-color-on-primary);
+    background: rgb(var(--mdui-color-primary));
+    color: rgb(var(--mdui-color-on-primary));
     border-bottom-right-radius: 4px;
   `
       : `
     align-self: flex-start;
-    background: var(--mdui-color-surface-container-highest);
-    color: var(--mdui-color-on-surface);
-    border: 1px solid var(--mdui-color-outline-variant);
+    background: rgb(var(--mdui-color-surface-container-highest));
+    color: rgb(var(--mdui-color-on-surface));
+    border: 1px solid rgb(var(--mdui-color-outline-variant));
     border-bottom-left-radius: 4px;
   `}
 `;
@@ -1095,8 +1098,8 @@ const ChatBubble = styled.div`
 /* ── Content Cards ────────────────────────── */
 const ResourceCard = styled("mdui-card")`
   padding: 16px;
-  background: var(--mdui-color-surface-container-high);
-  border: 1px solid var(--mdui-color-outline-variant);
+  background: rgb(var(--mdui-color-surface-container-high));
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   transition: all 0.2s;
   cursor: pointer;
 
@@ -1104,8 +1107,8 @@ const ResourceCard = styled("mdui-card")`
     background: transparent;
   }
   &:hover {
-    background: var(--mdui-color-surface-container-highest);
-    border-color: var(--mdui-color-primary);
+    background: rgb(var(--mdui-color-surface-container-highest));
+    border-color: rgb(var(--mdui-color-primary));
   }
 
   .rc-type {
@@ -1118,29 +1121,29 @@ const ResourceCard = styled("mdui-card")`
     gap: 4px;
     color: ${(p) =>
       p.$type === "video"
-        ? "var(--mdui-color-tertiary)"
+        ? "rgb(var(--mdui-color-tertiary))"
         : p.$type === "article"
-          ? "var(--mdui-color-secondary)"
-          : "var(--mdui-color-primary)"};
+          ? "rgb(var(--mdui-color-secondary))"
+          : "rgb(var(--mdui-color-primary))"};
   }
   .rc-title {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--mdui-color-on-surface);
+    color: rgb(var(--mdui-color-on-surface));
     margin-bottom: 6px;
   }
   .rc-guide {
     font-size: 0.85rem;
-    color: var(--mdui-color-on-surface-variant);
+    color: rgb(var(--mdui-color-on-surface-variant));
     line-height: 1.6;
   }
 `;
 
 const MisconceptionCard = styled("mdui-card")`
   padding: 20px;
-  background: var(--mdui-color-error-container);
-  color: var(--mdui-color-on-error-container);
-  border: 1px solid var(--mdui-color-error);
+  background: rgb(var(--mdui-color-error-container));
+  color: rgb(var(--mdui-color-on-error-container));
+  border: 1px solid rgb(var(--mdui-color-error));
   border-radius: 16px;
 
   &::part(container) {
@@ -1154,8 +1157,8 @@ const MisconceptionCard = styled("mdui-card")`
   .mc-fix {
     font-size: 0.95rem;
     line-height: 1.6;
-    color: var(--mdui-color-on-surface);
-    background: var(--mdui-color-surface-container-highest);
+    color: rgb(var(--mdui-color-on-surface));
+    background: rgb(var(--mdui-color-surface-container-highest));
     padding: 12px;
     border-radius: 8px;
     margin-top: 8px;
@@ -1175,14 +1178,14 @@ const ScoreCircle = styled.div`
   background: conic-gradient(
     ${(p) =>
         p.$score >= 80
-          ? "var(--mdui-color-primary)"
+          ? "rgb(var(--mdui-color-primary))"
           : p.$score >= 50
-            ? "var(--mdui-color-tertiary)"
-            : "var(--mdui-color-error)"}
+            ? "rgb(var(--mdui-color-tertiary))"
+            : "rgb(var(--mdui-color-error))"}
       ${(p) => p.$score * 3.6}deg,
-    var(--mdui-color-surface-container-highest) 0deg
+    rgb(var(--mdui-color-surface-container-highest)) 0deg
   );
-  color: var(--mdui-color-on-surface);
+  color: rgb(var(--mdui-color-on-surface));
   position: relative;
   box-shadow: var(--mdui-elevation-level2);
 
@@ -1191,7 +1194,7 @@ const ScoreCircle = styled.div`
     position: absolute;
     inset: 10px;
     border-radius: 50%;
-    background: var(--mdui-color-surface-container-low);
+    background: rgb(var(--mdui-color-surface-container-low));
   }
   span {
     position: relative;
@@ -1206,12 +1209,12 @@ const EmptyState = styled.div`
   justify-content: center;
   height: 100%;
   gap: 16px;
-  color: var(--mdui-color-on-surface-variant);
+  color: rgb(var(--mdui-color-on-surface-variant));
   text-align: center;
   padding: 48px;
 
   mdui-icon {
     opacity: 0.5;
-    color: var(--mdui-color-primary);
+    color: rgb(var(--mdui-color-primary));
   }
 `;
