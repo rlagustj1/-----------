@@ -1153,6 +1153,10 @@ const ChatBubble = styled.div`
   word-break: break-word;
   box-shadow: var(--mdui-elevation-level1);
 
+  ol {
+    padding-left: 24px;
+  }
+
   ${({ $role }) =>
     $role === "user"
       ? `
