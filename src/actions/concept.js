@@ -3,6 +3,7 @@
 import OpenAI from "@/lib/difyClient";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
+import { NEXUS_WIKI_PROMPT } from "@/lib/prompts/nexus";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -310,6 +311,31 @@ export async function linkConceptsAction(concept, pastConcepts) {
     return { data: parseJSON(content) };
   } catch (e) {
     console.error(e);
+    return { error: e.message };
+  }
+}
+
+export async function askNexusKernel(history, userMessage) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized: 로그인이 필요합니다.");
+
+    const messages = [
+      { role: "system", content: NEXUS_WIKI_PROMPT },
+      ...history,
+      { role: "user", content: userMessage },
+    ];
+
+    const content = await callOpenAI(
+      messages,
+      "gpt-4o", // gpt-4o is recommended for reasoning and JSON
+      0.7,
+      2000,
+    );
+
+    return { data: parseJSON(content) };
+  } catch (e) {
+    console.error("Nexus Kernel Error:", e);
     return { error: e.message };
   }
 }

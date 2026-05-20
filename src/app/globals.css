@@ -1,5 +1,10 @@
 @import "tailwindcss";
 @import "mdui/mdui.css";
+@import "katex/dist/katex.min.css";
+
+/* ── KaTeX dark-mode overrides (에디터 내부 수식 색상) ── */
+.katex { color: inherit; }
+.katex-display { overflow-x: auto; padding: 4px 0; }
 
 /* ── MDUI CSS 변수를 Tailwind 커스텀 컬러로 매핑 ── */
 @theme {

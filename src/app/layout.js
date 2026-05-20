@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
         />
       </head>
 
-      <body>
+      <body suppressHydrationWarning>
         <StyledComponentsRegistry>
           <AuthProvider>
             <AppWrapper>

@@ -12,11 +12,14 @@ import {
   FORMAT_ELEMENT_COMMAND,
   $getSelection,
   $isRangeSelection,
+  $createParagraphNode,
 } from "lexical";
 import { mergeRegister } from "@lexical/utils";
 import { $createHeadingNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { $patchStyleText, $getSelectionStyleValueForProperty } from "@lexical/selection";
+import { Sigma } from "lucide-react";
+import { INSERT_EQUATION_COMMAND } from "./EquationPlugin";
 import styled from "styled-components";
 
 const FONT_FAMILY_OPTIONS = [
@@ -253,6 +256,7 @@ export default function ToolbarPlugin() {
             } else {
               formatHeading(val);
             }
+<<<<<<< Updated upstream
           }}
           style={{ width: "120px" }}
         >
@@ -285,6 +289,17 @@ export default function ToolbarPlugin() {
           onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "justify")}
           icon="format_align_justify--outlined"
         ></mdui-button-icon>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      <div className="toolbar-group">
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(INSERT_EQUATION_COMMAND, undefined)}
+          title="수식 삽입 (LaTeX)"
+        >
+          <Sigma size={18} />
+        </mdui-button-icon>
       </div>
     </Toolbar>
   );

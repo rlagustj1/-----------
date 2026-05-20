@@ -41,7 +41,9 @@ import styled from "styled-components";
 import ToolbarPlugin from "./plugins/ToolbarPlugin";
 import PaginationPlugin from "./plugins/PaginationPlugin";
 import WordUpgradePlugin from "./plugins/WordUpgradePlugin";
+import EquationPlugin from "./plugins/EquationPlugin";
 import { PageBreakNode } from "./nodes/PageBreakNode";
+import { EquationNode } from "./nodes/EquationNode";
 
 const theme = {
   ltr: "ltr",
@@ -80,30 +82,40 @@ function InitialValuePlugin({ value }) {
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    if (!hasInitialized.current && value) {
-      editor.update(() => {
-        // 호환성 처리: HTML인지 마크다운인지 감지
-        const isHtml = /<[a-z][\s\S]*>/i.test(value);
+    if (hasInitialized.current || !value) return;
 
-        if (isHtml) {
-          // 기존 HTML 데이터 로딩
-          const parser = new DOMParser();
-          const dom = parser.parseFromString(value, "text/html");
-          const nodes = $generateNodesFromDOM(editor, dom);
-          $getRoot().clear();
-          $insertNodes(nodes);
-        } else {
-          // 마크다운 데이터 로딩
-          $getRoot().clear();
-          $convertFromMarkdownString(value, TRANSFORMERS);
-        }
-      });
-      hasInitialized.current = true;
+    // 1순위: Lexical JSON editorState (수식 노드 등 모든 커스텀 노드 포함)
+    if (value.startsWith('{"root"')) {
+      try {
+        const parsed = editor.parseEditorState(value);
+        editor.setEditorState(parsed); // update() 밖에서 호출해야 함
+        hasInitialized.current = true;
+        return;
+      } catch (e) {
+        console.warn("JSON editorState parse failed, falling back", e);
+      }
     }
+
+    // 2순위: 기존 HTML / 마크다운 데이터
+    editor.update(() => {
+      const isHtml = /<[a-z][\s\S]*>/i.test(value);
+      if (isHtml) {
+        const parser = new DOMParser();
+        const dom = parser.parseFromString(value, "text/html");
+        const nodes = $generateNodesFromDOM(editor, dom);
+        $getRoot().clear();
+        $insertNodes(nodes);
+      } else {
+        $getRoot().clear();
+        $convertFromMarkdownString(value, TRANSFORMERS);
+      }
+    });
+    hasInitialized.current = true;
   }, [editor, value]);
 
   return null;
 }
+
 
 // EditorCapturePlugin을 컴포넌트 외부에 정의하여 불필요한 리마운트 방지
 function EditorCapturePlugin({ onCapture }) {
@@ -140,6 +152,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       HeadingNode,
       QuoteNode,
       PageBreakNode,
+      EquationNode,
     ],
   };
 
@@ -277,17 +290,15 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <InitialValuePlugin value={value} />
         <PaginationPlugin />
         <WordUpgradePlugin />
+        <EquationPlugin />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
         <OnChangePlugin
-          onChange={(editorState, editor) => {
-            editorState.read(() => {
-              // HTML 대신 마크다운으로 추출하여 저장 형식 통일
-              const markdown = $convertToMarkdownString(TRANSFORMERS);
-
-              if (onChange && markdown !== value) {
-                onChange(markdown);
-              }
-            });
+          onChange={(editorState) => {
+            // JSON editorState로 저장 — EquationNode 등 커스텀 노드도 완벽 보존
+            const json = JSON.stringify(editorState.toJSON());
+            if (onChange && json !== value) {
+              onChange(json);
+            }
           }}
         />
       </EditorRoot>
