@@ -256,7 +256,6 @@ export default function ToolbarPlugin() {
             } else {
               formatHeading(val);
             }
-<<<<<<< Updated upstream
           }}
           style={{ width: "120px" }}
         >
