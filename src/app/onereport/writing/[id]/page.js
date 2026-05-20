@@ -14,6 +14,7 @@ import {
   Wand2,
   AlertCircle,
   Download,
+  BrainCircuit,
 } from "lucide-react";
 import { useRouter, usePathname, useParams } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
@@ -31,6 +32,7 @@ import { snackbar } from "mdui/functions/snackbar.js";
 import styled, { keyframes } from "styled-components";
 import { ColorTokens } from "@/components/styles/SharedStyles";
 import { PageLayout } from "@/components/common/PageLayout";
+import AgentSidebar from "@/components/agent/AgentSidebar";
 
 // Lexical Editor Dynamic Import
 const LexicalEditor = dynamic(
@@ -73,6 +75,7 @@ export default function WritingPage() {
   const saveTimer = useRef(null);
 
   const editorRef = useRef(null);
+  const [isAgentOpen, setIsAgentOpen] = useState(false);
   // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
   const hasLoaded = useRef(false);
 
@@ -206,6 +209,11 @@ export default function WritingPage() {
         e.preventDefault();
         handleSave();
       }
+      // Ctrl+I / Cmd+I — AI 에이전트 사이드바 토글
+      if ((e.ctrlKey || e.metaKey) && (e.key === "i" || e.key === "I")) {
+        e.preventDefault();
+        setIsAgentOpen((prev) => !prev);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -316,6 +324,14 @@ export default function WritingPage() {
                 <Save slot="icon" size={18} />
                 저장하기
               </mdui-button>
+              <AgentToggleBtn
+                onClick={() => setIsAgentOpen((v) => !v)}
+                $active={isAgentOpen}
+                title="AI 리서치 에이전트 (Ctrl+I)"
+              >
+                <BrainCircuit size={18} />
+                AI 리서치
+              </AgentToggleBtn>
             </div>
           </mdui-top-app-bar>
 
@@ -638,9 +654,46 @@ export default function WritingPage() {
           </mdui-layout-item>
         </mdui-layout>
       </Content>
+
+      {/* AI 리서치 에이전트 사이드바 */}
+      <AgentSidebar
+        isOpen={isAgentOpen}
+        onClose={() => setIsAgentOpen(false)}
+        editorRef={editorRef}
+        currentDocument={content}
+      />
     </PageLayout>
   );
 }
+
+// AI 에이전트 토글 버튼
+const AgentToggleBtn = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "rgb(var(--mdui-color-primary))" : "var(--mdui-color-outline-variant)"};
+  background: ${({ $active }) =>
+    $active ? "rgb(var(--mdui-color-primary-container))" : "transparent"};
+  color: ${({ $active }) =>
+    $active
+      ? "rgb(var(--mdui-color-on-primary-container))"
+      : "rgb(var(--mdui-color-on-surface-variant))"};
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgb(var(--mdui-color-primary-container));
+    border-color: rgb(var(--mdui-color-primary));
+    color: rgb(var(--mdui-color-on-primary-container));
+  }
+`;
 
 const Content = styled.div`
   width: 100%;
