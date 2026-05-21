@@ -56,5 +56,11 @@
     "prettier": "^3.8.3",
     "prisma": "^7.4.0",
     "tailwindcss": "^4.2.3"
-  }
+  },
+  "onlyBuiltDependencies": [
+    "@prisma/engines",
+    "prisma",
+    "sharp",
+    "unrs-resolver"
+  ]
 }
