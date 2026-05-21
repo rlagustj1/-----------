@@ -151,7 +151,7 @@ function MessageBubble({ msg, onInsert }) {
 // ─────────────────────────────────────────────
 // 메인 컴포넌트
 // ─────────────────────────────────────────────
-export default function AgentSidebar({ isOpen, onClose, editorRef, currentDocument }) {
+export default function AgentSidebar({ isOpen, onClose, onOpen, editorRef, currentDocument }) {
   const [messages, setMessages] = useState([
     {
       role: "agent",
@@ -317,7 +317,27 @@ export default function AgentSidebar({ isOpen, onClose, editorRef, currentDocume
     }
   };
 
-  if (!isOpen && !isVisible) return null;
+  if (!isOpen && !isVisible) {
+    if (isLoading) {
+      const lastStatusGroup = [...messages].reverse().find(m => m.type === "status_group");
+      const latestStep = lastStatusGroup?.steps?.slice(-1)[0];
+
+      return (
+        <ProgressWidget onClick={onOpen}>
+          <div style={{ color: "rgb(var(--mdui-color-primary))" }}>
+            <Loader2 size={20} style={{ animation: "spin 1s linear infinite" }} />
+          </div>
+          <ProgressText>
+            <span className="title">AI 리서치 진행 중</span>
+            <span className="desc">
+              {latestStep ? `${latestStep.emoji} ${latestStep.message}` : "정보를 수집하고 있습니다..."}
+            </span>
+          </ProgressText>
+        </ProgressWidget>
+      );
+    }
+    return null;
+  }
 
   return (
     <Overlay $isOpen={isOpen} onClick={onClose}>
@@ -767,4 +787,48 @@ const InputHint = styled.div`
   opacity: 0.6;
   text-align: right;
   padding-right: 2px;
+`;
+
+const ProgressWidget = styled.div`
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--mdui-color-surface-container-high);
+  border: 1px solid rgba(var(--mdui-color-primary), 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 150;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: ${fadeIn} 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    border-color: rgb(var(--mdui-color-primary));
+  }
+`;
+
+const ProgressText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  
+  .title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: rgb(var(--mdui-color-primary));
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .desc {
+    font-size: 0.85rem;
+    color: rgb(var(--mdui-color-on-surface));
+    font-weight: 500;
+  }
 `;

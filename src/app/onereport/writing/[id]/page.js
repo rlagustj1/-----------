@@ -659,6 +659,7 @@ export default function WritingPage() {
       <AgentSidebar
         isOpen={isAgentOpen}
         onClose={() => setIsAgentOpen(false)}
+        onOpen={() => setIsAgentOpen(true)}
         editorRef={editorRef}
         currentDocument={content}
       />
