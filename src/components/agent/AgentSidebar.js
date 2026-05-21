@@ -424,7 +424,7 @@ export default function AgentSidebar({ isOpen, onClose, onOpen, editorRef, curre
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 2000;
   background: transparent;
   pointer-events: ${({ $isOpen }) => ($isOpen ? "auto" : "none")};
 `;
@@ -436,8 +436,8 @@ const Sidebar = styled.aside`
   bottom: 0;
   width: 420px;
   max-width: 95vw;
-  background: var(--mdui-color-surface-container);
-  border-left: 1px solid var(--mdui-color-outline-variant);
+  background: rgb(var(--mdui-color-surface-container));
+  border-left: 1px solid rgb(var(--mdui-color-outline-variant));
   display: flex;
   flex-direction: column;
   animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} 0.28s
@@ -499,7 +499,7 @@ const CloseBtn = styled.button`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid var(--mdui-color-outline-variant);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   background: transparent;
   color: rgb(var(--mdui-color-on-surface-variant));
   cursor: pointer;
@@ -517,7 +517,7 @@ const CloseBtn = styled.button`
 
 const Divider = styled.div`
   height: 1px;
-  background: var(--mdui-color-outline-variant);
+  background: rgb(var(--mdui-color-outline-variant));
   flex-shrink: 0;
 `;
 
@@ -530,13 +530,13 @@ const MessagesArea = styled.div`
   gap: 12px;
 
   scrollbar-width: thin;
-  scrollbar-color: var(--mdui-color-outline-variant) transparent;
+  scrollbar-color: rgb(var(--mdui-color-outline-variant)) transparent;
 
   &::-webkit-scrollbar {
     width: 4px;
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--mdui-color-outline-variant);
+    background: rgb(var(--mdui-color-outline-variant));
     border-radius: 2px;
   }
 `;
@@ -574,7 +574,7 @@ const AgentStatusBlock = styled.div`
   ${baseBubble}
   align-self: flex-start;
   background: rgb(var(--mdui-color-surface-container-high));
-  border: 1px solid var(--mdui-color-outline-variant);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 12px;
   padding: 12px 16px;
   display: flex;
@@ -607,7 +607,7 @@ const ResultBubble = styled.div`
   ${baseBubble}
   align-self: flex-start;
   background: rgb(var(--mdui-color-surface-container-high));
-  border: 1px solid var(--mdui-color-outline-variant);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 12px;
   padding: 16px;
   max-width: 98%;
@@ -632,7 +632,7 @@ const MarkdownContent = styled.div`
   max-height: 420px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--mdui-color-outline-variant) transparent;
+  scrollbar-color: rgb(var(--mdui-color-outline-variant)) transparent;
 
   h1 { font-size: 1.1rem; font-weight: 700; margin: 12px 0 6px; }
   h2 { font-size: 1rem; font-weight: 600; margin: 10px 0 5px; color: rgb(var(--mdui-color-primary)); }
@@ -708,7 +708,7 @@ const LoadingDots = styled.span`
 const InputArea = styled.div`
   padding: 12px 16px 16px;
   flex-shrink: 0;
-  border-top: 1px solid var(--mdui-color-outline-variant);
+  border-top: 1px solid rgb(var(--mdui-color-outline-variant));
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -719,7 +719,7 @@ const InputWrapper = styled.div`
   align-items: flex-end;
   gap: 8px;
   background: rgb(var(--mdui-color-surface-container-high));
-  border: 1px solid var(--mdui-color-outline-variant);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 12px;
   padding: 8px 12px;
   transition: border-color 0.15s;
@@ -793,7 +793,7 @@ const ProgressWidget = styled.div`
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: var(--mdui-color-surface-container-high);
+  background: rgb(var(--mdui-color-surface-container-high));
   border: 1px solid rgba(var(--mdui-color-primary), 0.3);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   border-radius: 12px;
