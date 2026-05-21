@@ -37,7 +37,6 @@ const SYMBOL_PRESETS = [
 function EquationModal({ onClose, onInsert }) {
   const [latex, setLatex] = useState("");
   const [isBlock, setIsBlock] = useState(false);
-  const [previewError, setPreviewError] = useState(false);
   const textareaRef = useRef(null);
 
   // Focus textarea on mount
@@ -85,25 +84,19 @@ function EquationModal({ onClose, onInsert }) {
     });
   };
 
-  // Validate preview rendering
-  const renderPreview = () => {
-    if (!latex.trim()) return null;
+  let previewHtml = null;
+  let hasError = false;
+  if (latex.trim()) {
     try {
-      const html = katex.renderToString(latex, {
+      previewHtml = katex.renderToString(latex, {
         displayMode: isBlock,
         throwOnError: true,
         strict: false,
       });
-      return <span dangerouslySetInnerHTML={{ __html: html }} />;
     } catch {
-      setPreviewError(true);
-      return (
-        <span style={{ color: "rgb(var(--mdui-color-error))", fontFamily: "monospace" }}>
-          {latex}
-        </span>
-      );
+      hasError = true;
     }
-  };
+  }
 
   return (
     <Overlay onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -145,10 +138,7 @@ function EquationModal({ onClose, onInsert }) {
         <LatexTextarea
           ref={textareaRef}
           value={latex}
-          onChange={(e) => {
-            setLatex(e.target.value);
-            setPreviewError(false);
-          }}
+          onChange={(e) => setLatex(e.target.value)}
           placeholder={
             isBlock
               ? "예: \\int_{a}^{b} f(x)\\,dx"
@@ -161,16 +151,22 @@ function EquationModal({ onClose, onInsert }) {
         {/* ── Live Preview ── */}
         <SectionLabel>
           미리보기
-          {previewError && (
+          {hasError && (
             <span style={{ color: "rgb(var(--mdui-color-error))", marginLeft: 6, fontSize: "0.75rem" }}>
               <AlertCircle size={12} style={{ verticalAlign: "middle", marginRight: 2 }} />
               구문 오류
             </span>
           )}
         </SectionLabel>
-        <PreviewBox $hasError={previewError}>
+        <PreviewBox $hasError={hasError}>
           {latex.trim() ? (
-            renderPreview()
+            hasError ? (
+              <span style={{ color: "rgb(var(--mdui-color-error))", fontFamily: "monospace" }}>
+                {latex}
+              </span>
+            ) : (
+              <span dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            )
           ) : (
             <PreviewPlaceholder>수식을 입력하면 여기서 미리볼 수 있습니다</PreviewPlaceholder>
           )}
