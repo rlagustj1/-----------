@@ -98,11 +98,26 @@ export class EquationNode extends DecoratorNode {
     return this.__inline;
   }
 
-  decorate() {
+  getEquation() {
+    return this.__equation;
+  }
+
+  setEquation(equation) {
+    const writable = this.getWritable();
+    writable.__equation = equation;
+  }
+
+  setInline(inline) {
+    const writable = this.getWritable();
+    writable.__inline = inline;
+  }
+
+  decorate(editor, target) {
     return (
       <KatexRenderer
         equation={this.__equation}
         inline={this.__inline}
+        nodeKey={this.getKey()}
       />
     );
   }

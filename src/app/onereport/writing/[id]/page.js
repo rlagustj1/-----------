@@ -431,7 +431,7 @@ export default function WritingPage() {
                                       : "none",
                                   }}
                                 >
-                                  기존: "{item.text}"
+                                  기존: &quot;{item.text}&quot;
                                 </div>
                               )}
 
