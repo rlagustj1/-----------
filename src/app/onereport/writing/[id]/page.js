@@ -309,8 +309,8 @@ export default function WritingPage() {
                         width: "8px", 
                         height: "8px", 
                         borderRadius: "50%", 
-                        backgroundColor: "var(--mdui-color-primary)",
-                        boxShadow: "0 0 8px var(--mdui-color-primary)"
+                        backgroundColor: "rgb(var(--mdui-color-primary))",
+                        boxShadow: "0 0 8px rgb(var(--mdui-color-primary))"
                       }} 
                     />
                   )}
