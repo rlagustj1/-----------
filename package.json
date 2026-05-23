@@ -31,6 +31,7 @@
     "katex": "^0.16.28",
     "lexical": "^0.39.0",
     "lucide-react": "^0.563.0",
+    "mariadb": "^3.5.2",
     "material-symbols": "^0.40.2",
     "mdui": "^2.1.4",
     "next": "16.1.6",
