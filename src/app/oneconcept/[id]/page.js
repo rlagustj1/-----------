@@ -103,6 +103,8 @@ export default function ConceptSessionPage() {
   const [inputVal, setInputVal] = useState("");
   const [feynmanText, setFeynmanText] = useState("");
   const [leftTab, setLeftTab] = useState("source"); // "source" or "structure"
+  const [showGraphHint, setShowGraphHint] = useState(false);
+  const [graphHintDismissed, setGraphHintDismissed] = useState(false);
 
   // -- Logic Helpers --
   const getSessionData = useCallback(() => {
@@ -168,6 +170,21 @@ export default function ConceptSessionPage() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, chatLoading]);
+
+  // -- Graph hint notification --
+  useEffect(() => {
+    if (
+      messages.length >= 12 &&
+      !graphData &&
+      !graphHintDismissed &&
+      phase === "exploring"
+    ) {
+      const timer = setTimeout(() => setShowGraphHint(true), 600);
+      return () => clearTimeout(timer);
+    } else {
+      setShowGraphHint(false);
+    }
+  }, [messages.length, graphData, graphHintDismissed, phase]);
 
   // -- Handlers --
   const handleCurate = useCallback(
@@ -927,6 +944,49 @@ export default function ConceptSessionPage() {
                   <div ref={chatEndRef} />
                 </ChatArea>
 
+                {/* ── Graph Ready Notification ── */}
+                {showGraphHint && (
+                  <GraphHintBanner>
+                    <div className="hint-icon-wrap">
+                      <mdui-icon name="schema--outlined"></mdui-icon>
+                    </div>
+                    <div className="hint-body">
+                      <div className="hint-title">
+                        <mdui-icon
+                          name="auto_awesome--outlined"
+                          style={{ fontSize: "16px" }}
+                        ></mdui-icon>
+                        지식 그래프를 생성할 수 있습니다
+                      </div>
+                      <div className="hint-desc">
+                        충분한 대화가 쌓였습니다. 클릭하여 개념 간의 연결을
+                        시각화해보세요.
+                      </div>
+                    </div>
+                    <div className="hint-actions">
+                      <mdui-button
+                        variant="filled"
+                        icon="schema--outlined"
+                        onClick={() => {
+                          setGraphHintDismissed(true);
+                          setShowGraphHint(false);
+                          handleStructure();
+                        }}
+                        disabled={isLoading}
+                      >
+                        그래프 생성
+                      </mdui-button>
+                      <mdui-button-icon
+                        icon="close--outlined"
+                        onClick={() => {
+                          setGraphHintDismissed(true);
+                          setShowGraphHint(false);
+                        }}
+                      ></mdui-button-icon>
+                    </div>
+                  </GraphHintBanner>
+                )}
+
                 <div
                   style={{
                     padding: "16px 20px",
@@ -1018,6 +1078,100 @@ export default function ConceptSessionPage() {
 }
 
 /* ── Styled Components for Presentation ── */
+
+const hintSlideIn = keyframes`
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+`;
+
+const hintPulse = keyframes`
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(var(--mdui-color-primary), 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(var(--mdui-color-primary), 0);
+  }
+`;
+
+const GraphHintBanner = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px 14px 14px;
+  margin: 0 16px 8px;
+  background: rgb(var(--mdui-color-primary-container));
+  border: 1px solid rgb(var(--mdui-color-primary));
+  border-radius: 20px;
+  animation: ${hintSlideIn} 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(var(--mdui-color-primary), 0.06) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  .hint-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgb(var(--mdui-color-primary));
+    color: rgb(var(--mdui-color-on-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: ${hintPulse} 2.5s ease-in-out infinite;
+
+    mdui-icon {
+      font-size: 22px;
+    }
+  }
+
+  .hint-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hint-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: rgb(var(--mdui-color-on-primary-container));
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hint-desc {
+    font-size: 0.78rem;
+    color: rgb(var(--mdui-color-on-primary-container));
+    opacity: 0.8;
+    line-height: 1.4;
+  }
+
+  .hint-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+`;
+
 const ChatArea = styled.div`
   flex: 1;
   overflow-y: auto;
