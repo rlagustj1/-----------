@@ -292,9 +292,9 @@ export default function ToolbarPlugin() {
 
 const Toolbar = styled.div`
   display: flex;
-  background: var(--mdui-color-surface-container);
+  background: rgb(var(--mdui-color-surface-container));
   padding: 8px 16px;
-  border-bottom: 1px solid var(--mdui-color-outline-variant);
+  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
@@ -320,7 +320,7 @@ const ColorButton = styled.button`
   width: 24px;
   height: 24px;
   border-radius: 4px;
-  border: 1px solid var(--mdui-color-outline-variant);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   cursor: pointer;
   padding: 0;
   transition: transform 0.1s;
