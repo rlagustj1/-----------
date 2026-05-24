@@ -18,9 +18,10 @@ import { mergeRegister } from "@lexical/utils";
 import { $createHeadingNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { $patchStyleText, $getSelectionStyleValueForProperty } from "@lexical/selection";
-import { Sigma, Image as ImageIcon } from "lucide-react";
+import { Sigma, Image as ImageIcon, MessageSquarePlus } from "lucide-react";
 import { INSERT_EQUATION_COMMAND } from "./EquationPlugin";
 import { INSERT_IMAGE_COMMAND } from "./ImagePlugin";
+import { ADD_COMMENT_COMMAND } from "./CommentPlugin";
 import styled from "styled-components";
 
 const FONT_FAMILY_OPTIONS = [
@@ -51,6 +52,7 @@ export default function ToolbarPlugin() {
   const [fontFamily, setFontFamily] = useState("Pretendard, sans-serif");
   const [fontSize, setFontSize] = useState("11pt");
   const [blockType, setBlockType] = useState("paragraph");
+  const [hasSelection, setHasSelection] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleImageUpload = (event) => {
@@ -79,9 +81,12 @@ export default function ToolbarPlugin() {
       setIsItalic(selection.hasFormat("italic"));
       setIsUnderline(selection.hasFormat("underline"));
       setIsStrikethrough(selection.hasFormat("strikethrough"));
-      
+
       setFontFamily($getSelectionStyleValueForProperty(selection, "font-family", "Pretendard, sans-serif"));
       setFontSize($getSelectionStyleValueForProperty(selection, "font-size", "11pt"));
+
+      // 텍스트 선택 여부 감지
+      setHasSelection(!selection.isCollapsed());
       
       const anchorNode = selection.anchor.getNode();
       const element = anchorNode.getKey() === "root" ? anchorNode : anchorNode.getTopLevelElementOrThrow();
@@ -332,6 +337,25 @@ export default function ToolbarPlugin() {
           title="수식 삽입 (LaTeX)"
         >
           <Sigma size={18} />
+        </mdui-button-icon>
+      </div>
+
+      <mdui-divider vertical></mdui-divider>
+
+      {/* 주석 달기 버튼 — 텍스트를 선택했을 때만 활성화 */}
+      <div className="toolbar-group">
+        <mdui-button-icon
+          disabled={!hasSelection ? true : undefined}
+          onMouseDown={(e) => e.preventDefault()}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            const commentId = `comment-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+            editor.dispatchCommand(ADD_COMMENT_COMMAND, commentId);
+          }}
+          title="주석 달기 (텍스트 선택 후 클릭)"
+        >
+          <MessageSquarePlus size={18} />
         </mdui-button-icon>
       </div>
     </Toolbar>

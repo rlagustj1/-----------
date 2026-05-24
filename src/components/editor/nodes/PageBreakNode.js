@@ -55,7 +55,8 @@ export class PageBreakNode extends DecoratorNode {
       font-size: 10pt;
       font-weight: 500;
     `;
-    bottomMargin.textContent = `- ${this.__pageNumber} -`;
+    // 현재 페이지(이전 페이지)의 끝이므로 1을 빼야 올바른 페이지 번호가 됨
+    bottomMargin.textContent = `- ${this.__pageNumber - 1} -`;
     wrapper.appendChild(bottomMargin);
 
     // 어두운 갭 (페이지 간 구분)

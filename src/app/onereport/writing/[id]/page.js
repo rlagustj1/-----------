@@ -15,6 +15,8 @@ import {
   AlertCircle,
   Download,
   BrainCircuit,
+  MessageSquarePlus,
+  Printer,
 } from "lucide-react";
 import { useRouter, usePathname, useParams } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
@@ -33,6 +35,7 @@ import styled, { keyframes } from "styled-components";
 import { ColorTokens } from "@/components/styles/SharedStyles";
 import { PageLayout } from "@/components/common/PageLayout";
 import AgentSidebar from "@/components/agent/AgentSidebar";
+import CommentPanel from "@/components/editor/CommentPanel";
 
 // Lexical Editor Dynamic Import
 const LexicalEditor = dynamic(
@@ -76,6 +79,12 @@ export default function WritingPage() {
 
   const editorRef = useRef(null);
   const [isAgentOpen, setIsAgentOpen] = useState(false);
+  // 주석 시스템 state
+  const [comments, setComments] = useState([]);
+  const [activeCommentId, setActiveCommentId] = useState(null);
+  const [hasEditorSelection, setHasEditorSelection] = useState(false);
+  const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
   const hasLoaded = useRef(false);
 
@@ -110,6 +119,7 @@ export default function WritingPage() {
         setReport(data);
         setTitle(data.title || "");
         setContent(data.content || "");
+        setComments(data.comments || []); // DB에서 주석 데이터 로드
         // draft가 null인 경우(새 빈 문서)도 정상 처리
         setDraftState(data.draft || null);
       }
@@ -162,20 +172,25 @@ export default function WritingPage() {
   };
 
   const handleSave = React.useCallback(async () => {
+    setIsSaving(true);
     // draft는 updateReport 대신 upsertDraft로 별도 관리
     // (draft가 없는 새 문서는 draft 없이 저장)
     const { error } = await updateReport(id, {
       title: title || "제목 없는 문서",
       content: content,
+      comments: comments, // 주석 데이터 저장
       date: new Date().toLocaleDateString(),
     });
 
     if (error) {
       console.error("Save error:", error);
+      snackbar({ message: "저장에 실패했습니다." });
     } else {
       setIsDirty(false);
+      snackbar({ message: "성공적으로 저장되었습니다." });
     }
-  }, [id, title, content]);
+    setIsSaving(false);
+  }, [id, title, content, comments]);
 
   // Auto-save logic
   useEffect(() => {
@@ -192,12 +207,62 @@ export default function WritingPage() {
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
-      // 마크다운 형식으로 삽입
       const markdown = `## ${item.heading}\n\n${item.content}\n\n`;
-      // LexicalEditor의 insertText는 Selection이 있으면 그곳에, 없으면 끝에 삽입함
       editorRef.current.insertText(markdown);
     }
   };
+
+  // ── 주석 핸들러 ───────────────────────────────────
+  const handleAddComment = React.useCallback((commentId, selectedText) => {
+    setComments((prev) => [
+      ...prev,
+      {
+        id: commentId,
+        selectedText,
+        body: "",
+        authorName: user?.name || "나",
+        createdAt: new Date().toISOString(),
+        isResolved: false,
+      },
+    ]);
+    setIsCommentPanelOpen(true);
+    setIsDirty(true);
+  }, [user?.name]);
+
+  const handleRemoveComment = React.useCallback((commentId) => {
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    setIsDirty(true);
+  }, []);
+
+  const handleResolveComment = React.useCallback((commentId) => {
+    setComments((prev) =>
+      prev.map((c) => (c.id === commentId ? { ...c, isResolved: true } : c))
+    );
+    setIsDirty(true);
+  }, []);
+
+  const handleAddCommentBody = React.useCallback((commentId, body) => {
+    setComments((prev) =>
+      prev.map((c) => (c.id === commentId ? { ...c, body } : c))
+    );
+    setIsDirty(true);
+  }, []);
+
+  // 주석 카드 클릭 → 에디터 내 해당 MarkNode로 스크롤
+  const handleCommentCardClick = React.useCallback((commentId) => {
+    const el = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setActiveCommentId(commentId);
+  }, []);
+
+  const handleActiveCommentChange = React.useCallback((commentId) => {
+    setActiveCommentId(commentId);
+    if (commentId) {
+      setIsCommentPanelOpen(true);
+    }
+  }, []);
 
   const handlePrint = () => {
     window.print();
@@ -317,21 +382,40 @@ export default function WritingPage() {
                 </div>
               </mdui-top-app-bar-title>
 
-              <mdui-button variant="outlined" onClick={handlePrint}>
-                인쇄하기
-              </mdui-button>
-              <mdui-button variant="filled" onClick={handleSave}>
-                <Save slot="icon" size={18} />
-                저장하기
-              </mdui-button>
-              <AgentToggleBtn
-                onClick={() => setIsAgentOpen((v) => !v)}
-                $active={isAgentOpen}
-                title="AI 리서치 에이전트 (Ctrl+I)"
-              >
-                <BrainCircuit size={18} />
-                AI 리서치
-              </AgentToggleBtn>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <mdui-button variant="tonal" onClick={handlePrint}>
+                  <Printer slot="icon" size={18} />
+                  인쇄하기
+                </mdui-button>
+                <mdui-button
+                  variant="filled"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                >
+                  <Save slot="icon" size={18} />
+                  {isSaving ? "저장 중..." : "저장하기"}
+                </mdui-button>
+
+                {comments.length > 0 && (
+                  <AgentToggleBtn
+                    $active={isCommentPanelOpen}
+                    onClick={() => setIsCommentPanelOpen((prev) => !prev)}
+                    title="주석 목록 열기/닫기"
+                    style={{ padding: "8px" }}
+                  >
+                    <MessageSquarePlus size={16} />
+                  </AgentToggleBtn>
+                )}
+
+                <AgentToggleBtn
+                  $active={isAgentOpen}
+                  onClick={() => setIsAgentOpen((prev) => !prev)}
+                  title="AI 리서치 에이전트 (Ctrl+I)"
+                >
+                  <BrainCircuit size={18} />
+                  AI 리서치
+                </AgentToggleBtn>
+              </div>
             </div>
           </mdui-top-app-bar>
 
@@ -617,40 +701,68 @@ export default function WritingPage() {
             className="print-block"
             style={{ flex: "1", minWidth: "0", height: "calc(100vh - 64px)" }}
           >
-            <EditorArea className="print-block" style={{ height: "100%" }}>
-              <mdui-card
-                className="print-block"
-                variant="filled"
-                style={{
-                  flex: "1",
-                  padding: "0",
-                  overflow: "hidden",
-                  display: "flex",
-                  flexDirection: "column",
-                  background: "rgb(var(--mdui-color-surface-container-low))",
-                  height: "100%",
-                }}
-              >
-                <div
-                  className="editor-shell print-block"
+            <div style={{ display: "flex", width: "100%", height: "100%" }}>
+              <EditorArea className="print-block" style={{ height: "100%" }}>
+                <mdui-card
+                  className="print-block"
+                  variant="filled"
                   style={{
-                    flex: 1,
+                    flex: "1",
+                    padding: "0",
+                    overflow: "hidden",
                     display: "flex",
                     flexDirection: "column",
+                    background: "rgb(var(--mdui-color-surface-container-low))",
                     height: "100%",
                   }}
                 >
-                  <LexicalEditor
-                    ref={editorRef}
-                    value={content}
-                    onChange={(val) => {
-                      setContent(val);
-                      setIsDirty(true);
+                  <div
+                    className="editor-shell print-block"
+                    style={{
+                      flex: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "100%",
                     }}
-                  />
+                  >
+                    <LexicalEditor
+                      ref={editorRef}
+                      value={content}
+                      onChange={(val) => {
+                        setContent(val);
+                        setIsDirty(true);
+                      }}
+                      onAddComment={handleAddComment}
+                      onRemoveComment={handleRemoveComment}
+                      onSelectionChange={setHasEditorSelection}
+                      onActiveCommentChange={handleActiveCommentChange}
+                    />
+                  </div>
+                </mdui-card>
+              </EditorArea>
+
+              {/* 주석 패널 — 에디터 우측 사이드바 (표준 Flexbox 사용) */}
+              {comments.length > 0 && isCommentPanelOpen && (
+                <div style={{ width: 280, flexShrink: 0, height: "100%" }}>
+                  <CommentPanelWrapper>
+                    <CommentPanel
+                      comments={comments}
+                      activeCommentId={activeCommentId}
+                      onResolve={handleResolveComment}
+                      onDelete={(id) => {
+                        if (editorRef.current?.removeComment) {
+                          editorRef.current.removeComment(id);
+                        }
+                        handleRemoveComment(id);
+                      }}
+                      onCommentClick={handleCommentCardClick}
+                      onAddCommentBody={handleAddCommentBody}
+                      onClose={() => setIsCommentPanelOpen(false)}
+                    />
+                  </CommentPanelWrapper>
                 </div>
-              </mdui-card>
-            </EditorArea>
+              )}
+            </div>
           </mdui-layout-item>
         </mdui-layout>
       </Content>
@@ -699,16 +811,15 @@ const AgentToggleBtn = styled.button`
 const Content = styled.div`
   width: 100%;
   flex: 1;
-  padding: 0 24px;
-  padding-top: 16px;
   display: flex;
+  height: calc(100vh - 64px);
 `;
 
 const EditorArea = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 16px 0;
+  padding: 16px 24px;
   gap: 24px;
   overflow-y: auto;
   background: transparent;
@@ -720,8 +831,8 @@ const SidebarContent = styled.div`
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
-  padding-right: 32px;
-  width: 380px;
+  padding: 16px 24px;
+  border-right: 1px solid rgb(var(--mdui-color-outline-variant));
 `;
 
 const SuggestionCard = styled.div`
@@ -729,4 +840,13 @@ const SuggestionCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
+`;
+
+const CommentPanelWrapper = styled.div`
+  width: 100%;
+  height: 100%;
+  background: rgb(var(--mdui-color-surface));
+  border-left: 1px solid rgb(var(--mdui-color-outline-variant));
+  display: flex;
+  flex-direction: column;
 `;

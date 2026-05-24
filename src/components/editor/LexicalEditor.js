@@ -45,7 +45,9 @@ import EquationPlugin from "./plugins/EquationPlugin";
 import { PageBreakNode } from "./nodes/PageBreakNode";
 import { EquationNode } from "./nodes/EquationNode";
 import { ImageNode } from "./nodes/ImageNode";
+import { MarkNode } from "./nodes/MarkNode";
 import ImagePlugin from "./plugins/ImagePlugin";
+import CommentPlugin, { REMOVE_COMMENT_COMMAND } from "./plugins/CommentPlugin";
 
 const theme = {
   ltr: "ltr",
@@ -130,7 +132,16 @@ function EditorCapturePlugin({ onCapture }) {
 
 // Plugin to expose editor to parent via ref
 const LexicalEditor = forwardRef(function LexicalEditor(
-  { value, onChange, placeholder },
+  {
+    value,
+    onChange,
+    placeholder,
+    // 주석 시스템 props
+    onAddComment,
+    onRemoveComment,
+    onSelectionChange,
+    onActiveCommentChange,
+  },
   ref,
 ) {
   const [editorInstance, setEditorInstance] = useState(null);
@@ -156,6 +167,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       PageBreakNode,
       EquationNode,
       ImageNode,
+      MarkNode,
     ],
   };
 
@@ -239,13 +251,9 @@ const LexicalEditor = forwardRef(function LexicalEditor(
               selectLength = textContent.length - foundIndex;
             }
 
-            // 1. Lexical의 해당 텍스트 노드를 블록(Selection) 상태로 만듭니다.
             foundNode.select(foundIndex, foundIndex + selectLength);
-
-            // 2. 에디터에 강제로 포커스를 주어, 블록 지정된 텍스트가 브라우저 선택 영역 하이라이트(보라색 기본 배경)로 화면에 활성화되도록 합니다.
             editorInstance.focus();
 
-            // 3. 렌더링 후 해당 텍스트 엘리먼트를 화면 중앙으로 스크롤 합니다.
             setTimeout(() => {
               const domElement = editorInstance.getElementByKey(
                 foundNode.getKey(),
@@ -273,6 +281,12 @@ const LexicalEditor = forwardRef(function LexicalEditor(
           }
         });
       },
+      // 주석 제거 — REMOVE_COMMENT_COMMAND 발동
+      removeComment: (commentId) => {
+        if (editorInstance) {
+          editorInstance.dispatchCommand(REMOVE_COMMENT_COMMAND, commentId);
+        }
+      },
     }),
     [editorInstance],
   );
@@ -295,6 +309,12 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <WordUpgradePlugin />
         <EquationPlugin />
         <ImagePlugin />
+        <CommentPlugin
+          onAddComment={onAddComment}
+          onRemoveComment={onRemoveComment}
+          onSelectionChange={onSelectionChange}
+          onActiveCommentChange={onActiveCommentChange}
+        />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
         <OnChangePlugin
           onChange={(editorState) => {
