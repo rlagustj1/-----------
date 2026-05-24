@@ -44,6 +44,8 @@ import WordUpgradePlugin from "./plugins/WordUpgradePlugin";
 import EquationPlugin from "./plugins/EquationPlugin";
 import { PageBreakNode } from "./nodes/PageBreakNode";
 import { EquationNode } from "./nodes/EquationNode";
+import { ImageNode } from "./nodes/ImageNode";
+import ImagePlugin from "./plugins/ImagePlugin";
 
 const theme = {
   ltr: "ltr",
@@ -153,6 +155,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       QuoteNode,
       PageBreakNode,
       EquationNode,
+      ImageNode,
     ],
   };
 
@@ -291,6 +294,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <PaginationPlugin />
         <WordUpgradePlugin />
         <EquationPlugin />
+        <ImagePlugin />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
         <OnChangePlugin
           onChange={(editorState) => {

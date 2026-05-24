@@ -1,7 +1,7 @@
 "use client";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import {
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
@@ -18,8 +18,9 @@ import { mergeRegister } from "@lexical/utils";
 import { $createHeadingNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { $patchStyleText, $getSelectionStyleValueForProperty } from "@lexical/selection";
-import { Sigma } from "lucide-react";
+import { Sigma, Image as ImageIcon } from "lucide-react";
 import { INSERT_EQUATION_COMMAND } from "./EquationPlugin";
+import { INSERT_IMAGE_COMMAND } from "./ImagePlugin";
 import styled from "styled-components";
 
 const FONT_FAMILY_OPTIONS = [
@@ -50,6 +51,26 @@ export default function ToolbarPlugin() {
   const [fontFamily, setFontFamily] = useState("Pretendard, sans-serif");
   const [fontSize, setFontSize] = useState("11pt");
   const [blockType, setBlockType] = useState("paragraph");
+  const fileInputRef = useRef(null);
+
+  const handleImageUpload = (event) => {
+    const files = event.target.files;
+    if (files !== null && files.length > 0) {
+      const file = files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
+          src: e.target.result,
+          altText: file.name,
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+    // reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const updateToolbar = useCallback(() => {
     const selection = $getSelection();
@@ -293,6 +314,19 @@ export default function ToolbarPlugin() {
       <mdui-divider vertical></mdui-divider>
 
       <div className="toolbar-group">
+        <input
+          type="file"
+          accept="image/*"
+          ref={fileInputRef}
+          onChange={handleImageUpload}
+          style={{ display: "none" }}
+        />
+        <mdui-button-icon
+          onClick={() => fileInputRef.current?.click()}
+          title="사진 삽입"
+        >
+          <ImageIcon size={18} />
+        </mdui-button-icon>
         <mdui-button-icon
           onClick={() => editor.dispatchCommand(INSERT_EQUATION_COMMAND, undefined)}
           title="수식 삽입 (LaTeX)"
