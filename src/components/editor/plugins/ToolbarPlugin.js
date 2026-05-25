@@ -10,6 +10,8 @@ import {
   SELECTION_CHANGE_COMMAND,
   FORMAT_TEXT_COMMAND,
   FORMAT_ELEMENT_COMMAND,
+  KEY_DOWN_COMMAND,
+  COMMAND_PRIORITY_NORMAL,
   $getSelection,
   $isRangeSelection,
   $createParagraphNode,
@@ -18,10 +20,11 @@ import { mergeRegister } from "@lexical/utils";
 import { $createHeadingNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { $patchStyleText, $getSelectionStyleValueForProperty } from "@lexical/selection";
-import { Sigma, Image as ImageIcon, MessageSquarePlus } from "lucide-react";
+import { Sigma, Image as ImageIcon, MessageSquarePlus, List } from "lucide-react";
 import { INSERT_EQUATION_COMMAND } from "./EquationPlugin";
 import { INSERT_IMAGE_COMMAND } from "./ImagePlugin";
 import { ADD_COMMENT_COMMAND } from "./CommentPlugin";
+import { INSERT_TOC_BLOCK_COMMAND } from "./TOCBlockPlugin";
 import styled from "styled-components";
 
 const FONT_FAMILY_OPTIONS = [
@@ -134,6 +137,35 @@ export default function ToolbarPlugin() {
         },
         1,
       ),
+      editor.registerCommand(
+        KEY_DOWN_COMMAND,
+        (event) => {
+          if (event.ctrlKey && event.altKey) {
+            const key = event.key;
+            if (key >= '1' && key <= '6') {
+              event.preventDefault();
+              editor.update(() => {
+                const selection = $getSelection();
+                if ($isRangeSelection(selection)) {
+                  $setBlocksType(selection, () => $createHeadingNode(`h${key}`));
+                }
+              });
+              return true;
+            } else if (key === '0') {
+              event.preventDefault();
+              editor.update(() => {
+                const selection = $getSelection();
+                if ($isRangeSelection(selection)) {
+                  $setBlocksType(selection, () => $createParagraphNode());
+                }
+              });
+              return true;
+            }
+          }
+          return false;
+        },
+        COMMAND_PRIORITY_NORMAL,
+      ),
     );
   }, [editor, updateToolbar]);
 
@@ -177,7 +209,7 @@ export default function ToolbarPlugin() {
       <div className="toolbar-group">
         <mdui-select
           value={fontFamily}
-          onInput={(e) => applyStyle({ "font-family": e.target.value })}
+          onChange={(e) => applyStyle({ "font-family": e.target.value })}
           style={{ width: "130px" }}
         >
           {FONT_FAMILY_OPTIONS.map((opt) => (
@@ -189,7 +221,7 @@ export default function ToolbarPlugin() {
 
         <mdui-select
           value={fontSize}
-          onInput={(e) => applyStyle({ "font-size": e.target.value })}
+          onChange={(e) => applyStyle({ "font-size": e.target.value })}
           style={{ width: "80px" }}
         >
           {FONT_SIZE_OPTIONS.map((size) => (
@@ -270,7 +302,7 @@ export default function ToolbarPlugin() {
       <div className="toolbar-group">
         <mdui-select
           value={blockType.startsWith("h") ? blockType : "paragraph"}
-          onInput={(e) => {
+          onChange={(e) => {
             const val = e.target.value;
             if (val === "paragraph") {
                editor.update(() => {
@@ -337,6 +369,12 @@ export default function ToolbarPlugin() {
           title="수식 삽입 (LaTeX)"
         >
           <Sigma size={18} />
+        </mdui-button-icon>
+        <mdui-button-icon
+          onClick={() => editor.dispatchCommand(INSERT_TOC_BLOCK_COMMAND, undefined)}
+          title="문서 내 목차 블록 삽입"
+        >
+          <List size={18} />
         </mdui-button-icon>
       </div>
 

@@ -51,6 +51,9 @@ import { ImageNode } from "./nodes/ImageNode";
 import { MarkNode } from "./nodes/MarkNode";
 import ImagePlugin from "./plugins/ImagePlugin";
 import CommentPlugin, { REMOVE_COMMENT_COMMAND } from "./plugins/CommentPlugin";
+import TableOfContentsPlugin from "./plugins/TableOfContentsPlugin";
+import { TOCNode } from "./nodes/TOCNode";
+import TOCBlockPlugin from "./plugins/TOCBlockPlugin";
 
 const WS_URL =
   typeof window !== "undefined"
@@ -264,6 +267,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       EquationNode,
       ImageNode,
       MarkNode,
+      TOCNode,
     ],
   };
 
@@ -465,6 +469,8 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <WordUpgradePlugin />
         <EquationPlugin />
         <ImagePlugin />
+        <TOCBlockPlugin />
+        <TableOfContentsPlugin />
         <CommentPlugin
           onAddComment={onAddComment}
           onRemoveComment={onRemoveComment}
