@@ -51,7 +51,7 @@ export class PageBreakNode extends DecoratorNode {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.2);
+      color: rgb(var(--mdui-color-on-surface-variant));
       font-size: 10pt;
       font-weight: 500;
     `;
@@ -63,8 +63,8 @@ export class PageBreakNode extends DecoratorNode {
     const gap = document.createElement("div");
     gap.style.cssText = `
       height: 14px;
-      background-color: #0c0c14;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.3), inset 0 -2px 6px rgba(0,0,0,0.3);
+      background-color: rgb(var(--mdui-color-surface-container));
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.1), inset 0 -2px 6px rgba(0,0,0,0.1);
     `;
     wrapper.appendChild(gap);
 

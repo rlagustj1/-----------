@@ -118,7 +118,7 @@ const Container = styled.div`
 
   &:hover {
     border-color: ${({ $isSelected }) => 
-      $isSelected ? "rgb(var(--mdui-color-primary))" : "rgba(255, 255, 255, 0.2)"};
+      $isSelected ? "rgb(var(--mdui-color-primary))" : "rgb(var(--mdui-color-outline))"};
   }
 `;
 
@@ -159,7 +159,7 @@ const IconButton = styled.button`
 
 const EmptyState = styled.div`
   font-size: 11pt;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--mdui-color-on-surface-variant));
   padding: 4px 0;
   font-style: italic;
 `;
@@ -174,7 +174,7 @@ const TOCItem = styled.div`
   display: flex;
   align-items: center;
   font-size: 11pt;
-  color: #c0c0c0;
+  color: rgb(var(--mdui-color-on-surface-variant));
   cursor: pointer;
   line-height: 1.5;
   transition: color 0.15s;
@@ -186,7 +186,7 @@ const TOCItem = styled.div`
   }
 
   &:hover {
-    color: #ffffff;
+    color: rgb(var(--mdui-color-on-surface));
     text-decoration: underline;
   }
 `;

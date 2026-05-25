@@ -563,7 +563,7 @@ const EditorRoot = styled.div`
   overflow-x: hidden;
   display: block;
   padding-bottom: 60px;
-  background-color: #0c0c14;
+  background-color: rgb(var(--mdui-color-surface-container));
 `;
 
 const LoadingOverlay = styled.div`
@@ -573,17 +573,17 @@ const LoadingOverlay = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: rgba(12, 12, 20, 0.7);
+  background: rgba(var(--mdui-color-surface), 0.7);
   backdrop-filter: blur(2px);
   z-index: 50;
-  color: var(--text-secondary);
+  color: rgb(var(--mdui-color-on-surface-variant));
   font-size: 0.9rem;
 
   .spinner {
     width: 30px;
     height: 30px;
-    border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top-color: #00d2ff;
+    border: 3px solid rgb(var(--mdui-color-outline-variant));
+    border-top-color: rgb(var(--mdui-color-primary));
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 10px;
@@ -601,9 +601,9 @@ const RemoteCursorBadges = styled.div`
   display: flex;
   gap: 6px;
   padding: 6px 12px;
-  background: rgba(12, 12, 20, 0.85);
+  background: rgba(var(--mdui-color-surface-container), 0.85);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
   flex-wrap: wrap;
 `;
 
@@ -614,7 +614,7 @@ const UserBadge = styled.span`
   padding: 2px 8px;
   border-radius: 99px;
   border: 1.5px solid;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--mdui-color-surface-container-high));
   font-weight: 500;
 `;
 
@@ -625,22 +625,22 @@ const StyledContentEditable = styled(ContentEditable)`
   height: fit-content;
   margin: 30px auto;
 
-  background-color: rgba(255, 255, 255, 0.03);
-  color: #f0f0f0;
+  background-color: rgb(var(--mdui-color-surface));
+  color: rgb(var(--mdui-color-on-surface));
   padding: 15mm 25mm 25mm 25mm;
   outline: none;
   font-size: 11pt;
   line-height: 1.6;
   border-radius: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
 
   .editor-placeholder {
     position: absolute;
     top: 15mm;
     left: 25mm;
-    color: rgba(255, 255, 255, 0.3);
+    color: rgb(var(--mdui-color-on-surface-variant));
     pointer-events: none;
     font-size: 11pt;
   }
@@ -652,19 +652,19 @@ const StyledContentEditable = styled(ContentEditable)`
   .editor-heading-h1 {
     font-size: 24pt;
     margin: 20px 0 10px;
-    color: #ffffff;
+    color: rgb(var(--mdui-color-on-surface));
     font-weight: 700;
   }
   .editor-heading-h2 {
     font-size: 18pt;
     margin: 15px 0 8px;
-    color: #f0f0f0;
+    color: rgb(var(--mdui-color-on-surface));
     font-weight: 600;
   }
   .editor-heading-h3 {
     font-size: 14pt;
     margin: 12px 0 6px;
-    color: #e0e0e0;
+    color: rgb(var(--mdui-color-on-surface));
     font-weight: 600;
   }
 
@@ -694,10 +694,10 @@ const StyledContentEditable = styled(ContentEditable)`
   }
 
   .editor-quote {
-    border-left: 4px solid var(--primary-color);
-    color: var(--text-secondary);
+    border-left: 4px solid rgb(var(--mdui-color-primary));
+    color: rgb(var(--mdui-color-on-surface-variant));
     font-style: italic;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgb(var(--mdui-color-surface-container-high));
     padding: 8px 16px;
     border-radius: 4px;
     margin: 10px 0;
