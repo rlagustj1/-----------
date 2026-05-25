@@ -70,6 +70,7 @@ export default function WritingPage() {
   // Yjs 마이그레이션: content state 제거 → initialContent만 보관 (Yjs가 단일 소스)
   const [initialContent, setInitialContent] = useState("");
   const [draft, setDraftState] = useState(null); // Local draft state for report
+  const [guideTopic, setGuideTopic] = useState("");
 
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [realtimeSuggestions, setRealtimeSuggestions] = useState([]);
@@ -167,6 +168,28 @@ export default function WritingPage() {
       }
     } catch (e) {
       console.error("Draft 재생성 오류:", e);
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const handleGenerateDraftFromTopic = async () => {
+    if (!guideTopic.trim() || !id) return;
+    setIsRegenerating(true);
+    try {
+      const newDraft = await generateDraft(guideTopic);
+      const { error, data } = await upsertDraft(id, newDraft);
+      if (data) {
+        setDraftState(data);
+      } else {
+        console.error("Draft 저장 실패:", error);
+        setDraftState(newDraft);
+      }
+      if (!title || title === "제목 없는 문서" || title === "제목 없는 리포트") {
+        setTitle(guideTopic);
+      }
+    } catch (e) {
+      console.error("Draft 생성 오류:", e);
     } finally {
       setIsRegenerating(false);
     }
@@ -400,7 +423,7 @@ export default function WritingPage() {
             </div>
           </mdui-top-app-bar>
 
-          <mdui-layout-item placement="left" width="380" order="-1">
+          <mdui-layout-item placement="left" style={{ width: "380px", minWidth: "380px", maxWidth: "380px" }} order="-1">
             <SidebarContent>
               {/* 실시간 첨삭 섹션 */}
               <mdui-card
@@ -626,14 +649,14 @@ export default function WritingPage() {
                   </mdui-card>
 
                   {/* 목차 리스트 */}
-                  <mdui-list>
+                  <mdui-list style={{ width: "100%", overflow: "hidden" }}>
                     {draft.outline.map((item, idx) => (
                       <mdui-list-item
                         key={idx}
                         headline={item.heading}
                         description={item.content}
                         onClick={() => handleApplyGuide(item)}
-                        style={{ marginBottom: 8, borderRadius: 12 }}
+                        style={{ marginBottom: 8, borderRadius: 12, whiteSpace: "normal" }}
                       >
                         <Check slot="end-icon" size={16} />
                       </mdui-list-item>
@@ -671,8 +694,36 @@ export default function WritingPage() {
                     justifyContent: "center",
                   }}
                 >
-                  <Info size={48} style={{ opacity: 0.3 }} />
-                  <p>가이드가 아직 준비되지 않았습니다.</p>
+                  <Wand2 size={48} style={{ opacity: 0.3 }} />
+                  <p style={{ margin: 0, lineHeight: 1.5, wordBreak: "keep-all" }}>
+                    작성할 보고서의 주제를 입력하면<br/>AI가 개요와 목차를 추천해 드립니다.
+                  </p>
+                  
+                  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
+                    <mdui-text-field
+                      value={guideTopic}
+                      onInput={(e) => setGuideTopic(e.target.value)}
+                      placeholder="예: 인공지능이 교육에 미치는 영향"
+                      variant="outlined"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleGenerateDraftFromTopic();
+                      }}
+                    ></mdui-text-field>
+                    
+                    <mdui-button 
+                      variant="filled" 
+                      onClick={handleGenerateDraftFromTopic}
+                      disabled={isRegenerating || !guideTopic.trim()}
+                      style={{ marginTop: 8 }}
+                    >
+                      {isRegenerating ? (
+                        <mdui-circular-progress size={18} slot="icon"></mdui-circular-progress>
+                      ) : (
+                        <Sparkles slot="icon" size={18} />
+                      )}
+                      {isRegenerating ? "가이드 생성 중..." : "AI 가이드 생성"}
+                    </mdui-button>
+                  </div>
                 </div>
               )}
             </SidebarContent>
@@ -807,12 +858,15 @@ const EditorArea = styled.div`
 
 const SidebarContent = styled.div`
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px 24px;
   border-right: 1px solid rgb(var(--mdui-color-outline-variant));
+  box-sizing: border-box;
 `;
 
 const SuggestionCard = styled.div`
