@@ -1,0 +1,15 @@
+{
+  "name": "onereport-ws-server",
+  "version": "1.0.0",
+  "description": "One Report Yjs WebSocket collaboration server",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "ws": "^8.0.0",
+    "y-websocket": "^2.0.4",
+    "yjs": "^13.6.0"
+  }
+}

@@ -67,15 +67,15 @@ export default function WritingPage() {
   const [isLoadingReport, setIsLoadingReport] = useState(true);
 
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  // Yjs 마이그레이션: content state 제거 → initialContent만 보관 (Yjs가 단일 소스)
+  const [initialContent, setInitialContent] = useState("");
   const [draft, setDraftState] = useState(null); // Local draft state for report
 
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [realtimeSuggestions, setRealtimeSuggestions] = useState([]);
   const [isRealtimeLoading, setIsRealtimeLoading] = useState(false);
 
-  const [isDirty, setIsDirty] = useState(false);
-  const saveTimer = useRef(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const editorRef = useRef(null);
   const [isAgentOpen, setIsAgentOpen] = useState(false);
@@ -84,7 +84,6 @@ export default function WritingPage() {
   const [activeCommentId, setActiveCommentId] = useState(null);
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
   const hasLoaded = useRef(false);
 
@@ -118,7 +117,8 @@ export default function WritingPage() {
       } else {
         setReport(data);
         setTitle(data.title || "");
-        setContent(data.content || "");
+        // Yjs 부트스트랩용 초기 콘텐츠 (Yjs Doc에 데이터가 없을 때만 사용됨)
+        setInitialContent(data.content || "");
         setComments(data.comments || []); // DB에서 주석 데이터 로드
         // draft가 null인 경우(새 빈 문서)도 정상 처리
         setDraftState(data.draft || null);
@@ -131,16 +131,17 @@ export default function WritingPage() {
     }
   }, [id, status, user?.id, router]);
 
-  // 수동 첨삭 요청 핸들러
+  // 수동 첨삭 요청 핸들러 — Yjs: editorRef.getSnapshot()으로 현재 JSON 읽기
   const handleAnalyzeText = React.useCallback(async () => {
-    if (!content || !content.trim()) {
+    const snapshot = editorRef.current?.getSnapshot?.() || "";
+    if (!snapshot.trim()) {
       snackbar({ message: "내용을 입력해주세요." });
       return;
     }
 
     try {
       setIsRealtimeLoading(true);
-      const result = await getFeedback(content);
+      const result = await getFeedback(snapshot);
       const list = Array.isArray(result) ? result : [];
       setRealtimeSuggestions(list);
     } catch (e) {
@@ -148,7 +149,7 @@ export default function WritingPage() {
     } finally {
       setIsRealtimeLoading(false);
     }
-  }, [content]);
+  }, []);
 
   const handleRegenerateDraft = async () => {
     if (!title || !id) return;
@@ -171,14 +172,14 @@ export default function WritingPage() {
     }
   };
 
+  // handleSave — Yjs: editorRef.getSnapshot()으로 현재 에디터 JSON을 직접 읽음
   const handleSave = React.useCallback(async () => {
     setIsSaving(true);
-    // draft는 updateReport 대신 upsertDraft로 별도 관리
-    // (draft가 없는 새 문서는 draft 없이 저장)
+    const snapshot = editorRef.current?.getSnapshot?.() || "";
     const { error } = await updateReport(id, {
       title: title || "제목 없는 문서",
-      content: content,
-      comments: comments, // 주석 데이터 저장
+      content: snapshot,
+      comments: comments,
       date: new Date().toLocaleDateString(),
     });
 
@@ -186,24 +187,24 @@ export default function WritingPage() {
       console.error("Save error:", error);
       snackbar({ message: "저장에 실패했습니다." });
     } else {
-      setIsDirty(false);
       snackbar({ message: "성공적으로 저장되었습니다." });
     }
     setIsSaving(false);
-  }, [id, title, content, comments]);
+  }, [id, title, comments]);
 
-  // Auto-save logic
-  useEffect(() => {
-    if (isDirty) {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        handleSave();
-      }, 2000);
-    }
-    return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    };
-  }, [isDirty, handleSave]);
+  /**
+   * onSnapshot — OnChangeSnapshotPlugin에서 2초 디바운스 후 호출됨
+   * Yjs 변경(로컬 + 원격 모두 포함)을 DB에 자동 저장
+   */
+  const handleSnapshot = React.useCallback(async (contentJson) => {
+    if (!id) return;
+    await updateReport(id, {
+      title: title || "제목 없는 문서",
+      content: contentJson,
+      comments: comments,
+      date: new Date().toLocaleDateString(),
+    });
+  }, [id, title, comments]);
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {
@@ -226,26 +227,22 @@ export default function WritingPage() {
       },
     ]);
     setIsCommentPanelOpen(true);
-    setIsDirty(true);
   }, [user?.name]);
 
   const handleRemoveComment = React.useCallback((commentId) => {
     setComments((prev) => prev.filter((c) => c.id !== commentId));
-    setIsDirty(true);
   }, []);
 
   const handleResolveComment = React.useCallback((commentId) => {
     setComments((prev) =>
       prev.map((c) => (c.id === commentId ? { ...c, isResolved: true } : c))
     );
-    setIsDirty(true);
   }, []);
 
   const handleAddCommentBody = React.useCallback((commentId, body) => {
     setComments((prev) =>
       prev.map((c) => (c.id === commentId ? { ...c, body } : c))
     );
-    setIsDirty(true);
   }, []);
 
   // 주석 카드 클릭 → 에디터 내 해당 MarkNode로 스크롤
@@ -356,7 +353,6 @@ export default function WritingPage() {
                     value={title}
                     onInput={(e) => {
                       setTitle(e.target.value);
-                      setIsDirty(true);
                     }}
                     placeholder="제목 없는 리포트"
                     variant="outlined"
@@ -364,21 +360,6 @@ export default function WritingPage() {
                       width: "100%",
                     }}
                   ></mdui-text-field>
-                  {isDirty && (
-                    <div 
-                      style={{ 
-                        position: "absolute", 
-                        right: "-12px", 
-                        top: "50%", 
-                        transform: "translateY(-50%)",
-                        width: "8px", 
-                        height: "8px", 
-                        borderRadius: "50%", 
-                        backgroundColor: "rgb(var(--mdui-color-primary))",
-                        boxShadow: "0 0 8px rgb(var(--mdui-color-primary))"
-                      }} 
-                    />
-                  )}
                 </div>
               </mdui-top-app-bar-title>
 
@@ -727,11 +708,11 @@ export default function WritingPage() {
                   >
                     <LexicalEditor
                       ref={editorRef}
-                      value={content}
-                      onChange={(val) => {
-                        setContent(val);
-                        setIsDirty(true);
-                      }}
+                      documentId={id}
+                      username={user?.name || "익명"}
+                      userId={user?.id}
+                      initialContent={initialContent}
+                      onSnapshot={handleSnapshot}
                       onAddComment={handleAddComment}
                       onRemoveComment={handleRemoveComment}
                       onSelectionChange={setHasEditorSelection}
@@ -773,7 +754,6 @@ export default function WritingPage() {
         onClose={() => setIsAgentOpen(false)}
         onOpen={() => setIsAgentOpen(true)}
         editorRef={editorRef}
-        currentDocument={content}
       />
     </PageLayout>
   );

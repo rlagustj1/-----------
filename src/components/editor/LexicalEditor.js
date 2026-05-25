@@ -6,6 +6,7 @@ import React, {
   useRef,
   useImperativeHandle,
   forwardRef,
+  useMemo,
 } from "react";
 import {
   $getSelection,
@@ -13,27 +14,29 @@ import {
   $createTextNode,
   $createParagraphNode,
 } from "lexical";
+import * as Y from "yjs";
+import { WebsocketProvider } from "y-websocket";
 
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
-import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
+import { CollaborationPlugin } from "@lexical/react/LexicalCollaborationPlugin";
+import { LexicalCollaboration } from "@lexical/react/LexicalCollaborationContext";
 import { TRANSFORMERS } from "@lexical/markdown";
 import { ListNode, ListItemNode } from "@lexical/list";
 import { LinkNode, AutoLinkNode } from "@lexical/link";
 import { CodeNode, CodeHighlightNode } from "@lexical/code";
 import { TableNode, TableCellNode, TableRowNode } from "@lexical/table";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
-import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+import { $generateNodesFromDOM } from "@lexical/html";
 import {
   $convertFromMarkdownString,
-  $convertToMarkdownString,
 } from "@lexical/markdown";
 import { $getRoot, $insertNodes } from "lexical";
 
@@ -48,6 +51,21 @@ import { ImageNode } from "./nodes/ImageNode";
 import { MarkNode } from "./nodes/MarkNode";
 import ImagePlugin from "./plugins/ImagePlugin";
 import CommentPlugin, { REMOVE_COMMENT_COMMAND } from "./plugins/CommentPlugin";
+
+const WS_URL =
+  typeof window !== "undefined"
+    ? process.env.NEXT_PUBLIC_YJS_WS_URL || `ws://${window.location.hostname}:1234`
+    : "ws://localhost:1234";
+
+// 사용자별 고유 색상 생성 (HSL 기반)
+function getUserColor(userId) {
+  if (!userId) return "#6750A4";
+  let hash = 0;
+  for (let i = 0; i < userId.length; i++) {
+    hash = userId.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
+}
 
 const theme = {
   ltr: "ltr",
@@ -80,48 +98,7 @@ const theme = {
   },
 };
 
-// Helper component to handle initial value
-function InitialValuePlugin({ value }) {
-  const [editor] = useLexicalComposerContext();
-  const hasInitialized = useRef(false);
-
-  useEffect(() => {
-    if (hasInitialized.current || !value) return;
-
-    // 1순위: Lexical JSON editorState (수식 노드 등 모든 커스텀 노드 포함)
-    if (value.startsWith('{"root"')) {
-      try {
-        const parsed = editor.parseEditorState(value);
-        editor.setEditorState(parsed); // update() 밖에서 호출해야 함
-        hasInitialized.current = true;
-        return;
-      } catch (e) {
-        console.warn("JSON editorState parse failed, falling back", e);
-      }
-    }
-
-    // 2순위: 기존 HTML / 마크다운 데이터
-    editor.update(() => {
-      const isHtml = /<[a-z][\s\S]*>/i.test(value);
-      if (isHtml) {
-        const parser = new DOMParser();
-        const dom = parser.parseFromString(value, "text/html");
-        const nodes = $generateNodesFromDOM(editor, dom);
-        $getRoot().clear();
-        $insertNodes(nodes);
-      } else {
-        $getRoot().clear();
-        $convertFromMarkdownString(value, TRANSFORMERS);
-      }
-    });
-    hasInitialized.current = true;
-  }, [editor, value]);
-
-  return null;
-}
-
-
-// EditorCapturePlugin을 컴포넌트 외부에 정의하여 불필요한 리마운트 방지
+// EditorCapturePlugin — editor 인스턴스를 부모로 노출
 function EditorCapturePlugin({ onCapture }) {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
@@ -130,27 +107,146 @@ function EditorCapturePlugin({ onCapture }) {
   return null;
 }
 
+/**
+ * OnChangeSnapshotPlugin — Yjs가 동기화하는 에디터 상태 변경을 감지하여
+ * 주기적으로 JSON 스냅샷을 부모에게 전달 (자동저장용)
+ */
+function OnChangeSnapshotPlugin({ onChange, debounceMs = 2000 }) {
+  const [editor] = useLexicalComposerContext();
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    const unregister = editor.registerUpdateListener(({ editorState, tags }) => {
+      // Yjs 내부 업데이트 태그는 스킵하지 않음 — 원격 변경도 저장돼야 함
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        editorState.read(() => {
+          const json = JSON.stringify(editorState.toJSON());
+          onChange?.(json);
+        });
+      }, debounceMs);
+    });
+
+    return () => {
+      unregister();
+      clearTimeout(timerRef.current);
+    };
+  }, [editor, onChange, debounceMs]);
+
+  return null;
+}
+
+/**
+ * RemoteCursorsPlugin — Awareness에서 원격 사용자 커서 정보를 읽어
+ * 화면 상단에 작은 "접속 중" 배지를 렌더링
+ */
+function RemoteCursorsPlugin({ provider }) {
+  const [remoteUsers, setRemoteUsers] = useState([]);
+
+  useEffect(() => {
+    if (!provider) return;
+
+    const onChange = () => {
+      const states = [...provider.awareness.getStates().values()];
+      const users = states
+        .filter((s) => s.user && s.user.name)
+        .map((s) => ({ name: s.user.name, color: s.user.color }));
+      setRemoteUsers(users);
+    };
+
+    provider.awareness.on("change", onChange);
+    return () => provider.awareness.off("change", onChange);
+  }, [provider]);
+
+  if (remoteUsers.length === 0) return null;
+
+  return (
+    <RemoteCursorBadges>
+      {remoteUsers.map((u, i) => (
+        <UserBadge key={i} style={{ borderColor: u.color, color: u.color }}>
+          <span
+            style={{
+              display: "inline-block",
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: u.color,
+              marginRight: 4,
+            }}
+          />
+          {u.name}
+        </UserBadge>
+      ))}
+    </RemoteCursorBadges>
+  );
+}
+
 // Plugin to expose editor to parent via ref
 const LexicalEditor = forwardRef(function LexicalEditor(
   {
-    value,
-    onChange,
-    placeholder,
+    // 협업 관련 props
+    documentId,
+    username = "익명",
+    userId,
+    // 초기 데이터 (Yjs 부트스트랩용 — 문서가 처음 생성될 때만 사용)
+    initialContent,
+    // 자동저장 콜백 (Yjs change → JSON snapshot)
+    onSnapshot,
     // 주석 시스템 props
     onAddComment,
     onRemoveComment,
     onSelectionChange,
     onActiveCommentChange,
+    placeholder,
   },
   ref,
 ) {
   const [editorInstance, setEditorInstance] = useState(null);
+  const userColor = useMemo(() => getUserColor(userId || username), [userId, username]);
+
+  // Y.Doc — documentId가 바뀔 때만 새로 생성
+  const ydoc = useMemo(() => new Y.Doc(), [documentId]);
+  const [provider, setProvider] = useState(null);
+
+  // WebsocketProvider 초기화 (클라이언트 전용)
+  useEffect(() => {
+    if (!documentId || typeof window === "undefined") return;
+
+    const wsProvider = new WebsocketProvider(WS_URL, documentId, ydoc, {
+      connect: true,
+      maxBackoffTime: 30000,
+    });
+
+    // Awareness — 현재 사용자 정보 브로드캐스트
+    wsProvider.awareness.setLocalStateField("user", {
+      name: username,
+      color: userColor,
+      clientId: ydoc.clientID,
+    });
+
+    wsProvider.on("status", ({ status }) => {
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[Yjs] ${status} — doc: ${documentId}`);
+      }
+    });
+
+    setProvider(wsProvider);
+
+    return () => {
+      wsProvider.awareness.setLocalState(null);
+      wsProvider.disconnect();
+      wsProvider.destroy();
+      setProvider(null);
+    };
+  }, [documentId, ydoc, username, userColor]);
 
   const initialConfig = {
-    namespace: "MyEditor",
+    // CollaborationPlugin 사용 시 editorState는 null로 설정
+    editorState: null,
+    namespace: `onereport-${documentId || "default"}`,
     theme,
     onError: (error) => {
-      console.error(error);
+      console.error("[LexicalEditor]", error);
     },
     nodes: [
       ListNode,
@@ -174,6 +270,60 @@ const LexicalEditor = forwardRef(function LexicalEditor(
   const handleEditorCapture = React.useCallback((editor) => {
     setEditorInstance(editor);
   }, []);
+
+  /**
+   * CollaborationPlugin providerFactory — 이 콜백은 LexicalComposer 마운트 시 한 번 호출되고,
+   * 반환된 provider가 에디터와 Yjs를 연결합니다.
+   */
+  const providerFactory = React.useCallback(
+    (id, yjsDocMap) => {
+      // ydoc을 맵에 등록 (CollaborationPlugin 내부에서 필요)
+      yjsDocMap.set(id, ydoc);
+      return provider;
+    },
+    [ydoc, provider],
+  );
+
+  /**
+   * initialEditorState — 서버에서 불러온 기존 JSON을 Yjs에 부트스트랩
+   * Yjs Doc에 이미 데이터가 있으면(다른 클라이언트가 먼저 연결된 경우) 무시됨
+   */
+  const bootstrapEditorState = React.useCallback(
+    (editor) => {
+      if (!initialContent) return;
+
+      // Yjs에 이미 콘텐츠가 있으면 덮어쓰지 않음
+      const yText = ydoc.getText("lexical");
+      if (yText.length > 0) return;
+
+      // 기존 Lexical JSON 파싱
+      if (initialContent.startsWith('{"root"')) {
+        try {
+          const parsed = editor.parseEditorState(initialContent);
+          editor.setEditorState(parsed);
+          return;
+        } catch (e) {
+          console.warn("[Yjs Bootstrap] JSON parse failed, falling back", e);
+        }
+      }
+
+      // HTML / 마크다운 폴백
+      editor.update(() => {
+        const isHtml = /<[a-z][\s\S]*>/i.test(initialContent);
+        if (isHtml) {
+          const parser = new DOMParser();
+          const dom = parser.parseFromString(initialContent, "text/html");
+          const nodes = $generateNodesFromDOM(editor, dom);
+          $getRoot().clear();
+          $insertNodes(nodes);
+        } else {
+          $getRoot().clear();
+          $convertFromMarkdownString(initialContent, TRANSFORMERS);
+        }
+      });
+    },
+    [initialContent, ydoc],
+  );
 
   useImperativeHandle(
     ref,
@@ -213,7 +363,6 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         if (!editorInstance || !targetText) return;
 
         const cleanTarget = targetText.trim();
-        // 분절된 마크다운을 대비하기 위해 검색 단어를 8글자로 짧게 잡아 선두 부분을 찾습니다.
         const searchStr =
           cleanTarget.length > 8 ? cleanTarget.substring(0, 8) : cleanTarget;
         if (!searchStr) return;
@@ -235,7 +384,6 @@ const LexicalEditor = forwardRef(function LexicalEditor(
               break;
             }
 
-            // 전체 일치 실패 시 선두 부분(8자) 검색
             index = textContent.indexOf(searchStr);
             if (index !== -1) {
               foundNode = node;
@@ -287,13 +435,22 @@ const LexicalEditor = forwardRef(function LexicalEditor(
           editorInstance.dispatchCommand(REMOVE_COMMENT_COMMAND, commentId);
         }
       },
+      // 현재 에디터 상태를 JSON 스냅샷으로 반환 (수동 저장용)
+      getSnapshot: () => {
+        if (!editorInstance) return null;
+        return JSON.stringify(editorInstance.getEditorState().toJSON());
+      },
     }),
     [editorInstance],
   );
 
+  // Provider가 아직 초기화되지 않았으면 CollaborationPlugin을 붙이지 않음
+  const isProviderReady = !!provider;
+
   return (
     <LexicalComposer initialConfig={initialConfig}>
-      <EditorRoot>
+      <LexicalCollaboration>
+        <EditorRoot>
         <ToolbarPlugin />
         <RichTextPlugin
           contentEditable={<StyledContentEditable />}
@@ -304,7 +461,6 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         <ListPlugin />
         <LinkPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-        <InitialValuePlugin value={value} />
         <PaginationPlugin />
         <WordUpgradePlugin />
         <EquationPlugin />
@@ -316,21 +472,36 @@ const LexicalEditor = forwardRef(function LexicalEditor(
           onActiveCommentChange={onActiveCommentChange}
         />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
-        <OnChangePlugin
-          onChange={(editorState) => {
-            // JSON editorState로 저장 — EquationNode 등 커스텀 노드도 완벽 보존
-            const json = JSON.stringify(editorState.toJSON());
-            if (onChange && json !== value) {
-              onChange(json);
-            }
-          }}
-        />
-      </EditorRoot>
+
+        {/* Yjs 실시간 협업 — provider가 준비된 후에만 마운트 */}
+        {isProviderReady && (
+          <CollaborationPlugin
+            id={documentId}
+            providerFactory={providerFactory}
+            shouldBootstrap={!!initialContent}
+            initialEditorState={bootstrapEditorState}
+            username={username}
+            cursorColor={userColor}
+            cursorsContainerRef={null}
+          />
+        )}
+
+        {/* 원격 커서/접속자 배지 */}
+        <RemoteCursorsPlugin provider={provider} />
+
+        {/* 자동저장 — Yjs 포함 모든 변경사항 → JSON 스냅샷 → DB */}
+        {onSnapshot && (
+          <OnChangeSnapshotPlugin onChange={onSnapshot} debounceMs={2000} />
+        )}
+        </EditorRoot>
+      </LexicalCollaboration>
     </LexicalComposer>
   );
 });
 
 export default LexicalEditor;
+
+// ── Styled Components ──────────────────────────────────────────────
 
 const EditorRoot = styled.div`
   position: relative;
@@ -340,6 +511,30 @@ const EditorRoot = styled.div`
   display: block;
   padding-bottom: 60px;
   background-color: #0c0c14;
+`;
+
+const RemoteCursorBadges = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(12, 12, 20, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+`;
+
+const UserBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1.5px solid;
+  background: rgba(255, 255, 255, 0.04);
+  font-weight: 500;
 `;
 
 const StyledContentEditable = styled(ContentEditable)`
@@ -425,5 +620,31 @@ const StyledContentEditable = styled(ContentEditable)`
     padding: 8px 16px;
     border-radius: 4px;
     margin: 10px 0;
+  }
+
+  /* Yjs 원격 커서 스타일 */
+  .yjs-cursor {
+    position: relative;
+    border-left: 2px solid var(--yjs-cursor-color, #6750a4);
+    border-right: none;
+    border-top: none;
+    border-bottom: none;
+    word-break: normal;
+    pointer-events: none;
+  }
+
+  .yjs-cursor > div {
+    position: absolute;
+    top: -18px;
+    left: -1px;
+    background: var(--yjs-cursor-color, #6750a4);
+    color: white;
+    font-size: 10px;
+    line-height: 1.4;
+    padding: 1px 6px;
+    border-radius: 4px 4px 4px 0;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
   }
 `;

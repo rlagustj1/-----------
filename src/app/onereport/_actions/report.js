@@ -19,7 +19,7 @@ export async function getReportById(id) {
     }
 
     const report = await prisma.report.findFirst({
-      where: { id, userId },
+      where: { id },
       include: {
         draft: {
           include: {
@@ -54,12 +54,30 @@ export async function createEmptyReport(initialData = {}) {
 
     const { title, subject, draft } = initialData;
 
-    // Report 생성 (draft 컬럼 없음 — 별도 Draft 모델 사용)
+    const emptyContent = JSON.stringify({
+      root: {
+        children: [
+          {
+            children: [],
+            direction: null,
+            format: "",
+            indent: 0,
+            type: "paragraph",
+            version: 1,
+          },
+        ],
+        direction: null,
+        format: "",
+        indent: 0,
+        type: "root",
+        version: 1,
+      },
+    });
     const newReport = await prisma.report.create({
       data: {
         userId,
         title: title || "제목 없는 문서",
-        content: "",
+        content: emptyContent,
         subject: subject || "기타",
         date: new Date().toLocaleDateString(),
         // draft가 있으면 중첩 생성
@@ -119,7 +137,7 @@ export async function updateReport(id, updates) {
     const userId = session.user.id;
 
     const updatedReport = await prisma.report.update({
-      where: { id, userId },
+      where: { id },
       data: safeUpdates,
     });
 
@@ -153,21 +171,21 @@ export async function upsertDraft(reportId, draftData) {
     if (!session?.user?.id) return { error: "Unauthorized" };
     const userId = session.user.id;
 
-    // 기존 draft 정보 확인 (해당 리포트가 내 것인지 확인)
+    // 기존 draft 정보 확인 (해당 리포트에 draft가 있는지 확인)
     const existing = await prisma.draft.findFirst({
-      where: { reportId, userId },
+      where: { reportId },
       include: { report: true },
     });
 
     if (existing) {
       await prisma.draft.delete({ where: { id: existing.id } });
     } else {
-      // 신규 생성이면 리포트가 내 것인지 확인
+      // 신규 생성이면 리포트가 존재하는지 확인
       const report = await prisma.report.findFirst({
-        where: { id: reportId, userId },
+        where: { id: reportId },
         select: { id: true },
       });
-      if (!report) throw new Error("리포트를 찾을 수 없거나 권한이 없습니다.");
+      if (!report) throw new Error("리포트를 찾을 수 없습니다.");
     }
 
     const draft = await prisma.draft.create({

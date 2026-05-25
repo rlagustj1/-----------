@@ -151,7 +151,7 @@ function MessageBubble({ msg, onInsert }) {
 // ─────────────────────────────────────────────
 // 메인 컴포넌트
 // ─────────────────────────────────────────────
-export default function AgentSidebar({ isOpen, onClose, onOpen, editorRef, currentDocument }) {
+export default function AgentSidebar({ isOpen, onClose, onOpen, editorRef }) {
   const [messages, setMessages] = useState([
     {
       role: "agent",
@@ -211,10 +211,12 @@ export default function AgentSidebar({ isOpen, onClose, onOpen, editorRef, curre
       const controller = new AbortController();
       abortRef.current = controller;
 
+      const contextDocument = editorRef?.current?.getSnapshot?.() || "";
+
       const response = await fetch("/api/research", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, context: currentDocument }),
+        body: JSON.stringify({ query, context: contextDocument }),
         signal: controller.signal,
       });
 

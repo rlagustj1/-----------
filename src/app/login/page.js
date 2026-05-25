@@ -46,6 +46,16 @@ export default function LoginPage() {
           </svg>
           <span>Google로 계속하기</span>
         </GoogleButton>
+
+        {process.env.NODE_ENV === "development" && (
+          <TestButton
+            variant="outlined"
+            onClick={() => signIn("credentials", { email: "test2@example.com", name: "Test User 2", callbackUrl: "/" })}
+            style={{ marginTop: "16px" }}
+          >
+            <span>[테스트 전용] 구글 에러 우회 로그인</span>
+          </TestButton>
+        )}
       </Content>
     </PageLayout>
   );
@@ -108,4 +118,13 @@ const GoogleButton = styled.button`
     z-index: 1;
   }
 }
+`;
+
+const TestButton = styled(GoogleButton)`
+  background: rgb(var(--mdui-color-primary-container));
+  color: rgb(var(--mdui-color-on-primary-container));
+
+  &::before {
+    background-color: rgb(var(--mdui-color-on-primary-container));
+  }
 `;

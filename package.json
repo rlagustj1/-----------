@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_OPTIONS='--dns-result-order=ipv4first' next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -23,6 +23,7 @@
     "@lexical/selection": "^0.39.0",
     "@lexical/table": "^0.39.0",
     "@lexical/utils": "^0.39.0",
+    "@lexical/yjs": "^0.44.0",
     "@prisma/adapter-mariadb": "^7.4.0",
     "@prisma/client": "^7.4.0",
     "@tanstack/react-query": "^5.90.21",
@@ -31,6 +32,7 @@
     "dotenv": "^17.3.1",
     "katex": "^0.16.28",
     "lexical": "^0.39.0",
+    "lib0": "^0.2.117",
     "lucide-react": "^0.563.0",
     "mariadb": "^3.5.2",
     "material-symbols": "^0.40.2",
@@ -48,6 +50,9 @@
     "remark-math": "^6.0.0",
     "styled-components": "^6.3.8",
     "turndown": "^7.2.2",
+    "y-protocols": "^1.0.7",
+    "y-websocket": "^3.0.0",
+    "yjs": "^13.6.30",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
