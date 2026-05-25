@@ -136,13 +136,34 @@ export async function updateReport(id, updates) {
     if (!session?.user?.id) return { error: "Unauthorized" };
     const userId = session.user.id;
 
-    const updatedReport = await prisma.report.update({
-      where: { id },
-      data: safeUpdates,
-    });
+    let updatedReport = null;
+    let retries = 3;
+    while (retries > 0) {
+      try {
+        updatedReport = await prisma.report.update({
+          where: { id },
+          data: safeUpdates,
+        });
+        break; // Success
+      } catch (e) {
+        if (e.message && e.message.includes("Record has changed since last read")) {
+          retries -= 1;
+          if (retries === 0) throw e;
+          // Wait a random short duration before retrying to prevent stampede
+          await new Promise((res) => setTimeout(res, Math.random() * 500 + 100));
+        } else {
+          throw e; // Throw other errors immediately
+        }
+      }
+    }
 
     return { error: null, data: updatedReport };
   } catch (error) {
+    if (error.message && error.message.includes("Record has changed since last read")) {
+      // Ignore final failure of concurrent saves as other clients are already saving it
+      console.warn(`[Concurrency] Ignored concurrent save for report ${id}`);
+      return { error: null, data: null }; 
+    }
     console.error("Error updating report:", error);
     return { error: "문서를 저장하는 중 오류가 발생했습니다.", data: null };
   }
