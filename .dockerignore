@@ -21,3 +21,4 @@ certbot
 docker-compose.yml
 init-letsencrypt.sh
 nginx-setup
+ws-server

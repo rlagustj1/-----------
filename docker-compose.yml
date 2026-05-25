@@ -41,6 +41,20 @@ services:
     networks:
       - originex-net
 
+  # ================================================================
+  #  WebSocket Server (Yjs Collaboration)
+  # ================================================================
+  ws-server:
+    build: ./ws-server
+    container_name: originex-ws-server
+    restart: unless-stopped
+    ports:
+      - "1234:1234"
+    environment:
+      - PORT=1234
+    networks:
+      - originex-net
+
 networks:
   originex-net:
     driver: bridge
