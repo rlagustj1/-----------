@@ -1,19 +1,14 @@
 import { DecoratorNode } from "lexical";
-import React from "react";
-import styled from "styled-components";
+import React, { Suspense } from "react";
 
-const StyledImage = styled.img`
-  max-width: 100%;
-  border-radius: 4px;
-  margin: 10px 0;
-  display: block;
-`;
+const ImageComponent = React.lazy(() => import("./ImageComponent"));
 
 export class ImageNode extends DecoratorNode {
   __src;
   __altText;
   __width;
   __height;
+  __alignment;
 
   static getType() {
     return "image";
@@ -25,17 +20,19 @@ export class ImageNode extends DecoratorNode {
       node.__altText,
       node.__width,
       node.__height,
+      node.__alignment,
       node.__key
     );
   }
 
   static importJSON(serializedNode) {
-    const { src, altText, width, height } = serializedNode;
+    const { src, altText, width, height, alignment } = serializedNode;
     const node = $createImageNode({
       src,
       altText,
       width,
       height,
+      alignment,
     });
     return node;
   }
@@ -46,17 +43,19 @@ export class ImageNode extends DecoratorNode {
       altText: this.getAltText(),
       width: this.__width,
       height: this.__height,
+      alignment: this.__alignment,
       type: "image",
       version: 1,
     };
   }
 
-  constructor(src, altText, width, height, key) {
+  constructor(src, altText, width, height, alignment, key) {
     super(key);
     this.__src = src;
     this.__altText = altText || "Image";
     this.__width = width || "inherit";
     this.__height = height || "inherit";
+    this.__alignment = alignment || "center";
   }
 
   exportDOM() {
@@ -65,6 +64,14 @@ export class ImageNode extends DecoratorNode {
     element.setAttribute("alt", this.__altText);
     if (this.__width !== "inherit") element.setAttribute("width", this.__width);
     if (this.__height !== "inherit") element.setAttribute("height", this.__height);
+    element.style.display = "block";
+    if (this.__alignment === "left") {
+      element.style.margin = "10px auto 10px 0";
+    } else if (this.__alignment === "right") {
+      element.style.margin = "10px 0 10px auto";
+    } else {
+      element.style.margin = "10px auto";
+    }
     return { element };
   }
 
@@ -99,19 +106,34 @@ export class ImageNode extends DecoratorNode {
     return this.__altText;
   }
 
+  setWidth(width) {
+    const writable = this.getWritable();
+    writable.__width = width;
+  }
+  
+  setAlignment(alignment) {
+    const writable = this.getWritable();
+    writable.__alignment = alignment;
+  }
+
   decorate() {
     return (
-      <StyledImage
-        src={this.__src}
-        alt={this.__altText}
-        style={{ width: this.__width, height: this.__height }}
-      />
+      <Suspense fallback={null}>
+        <ImageComponent
+          src={this.__src}
+          altText={this.__altText}
+          width={this.__width}
+          height={this.__height}
+          alignment={this.__alignment}
+          nodeKey={this.getKey()}
+        />
+      </Suspense>
     );
   }
 }
 
-export function $createImageNode({ src, altText, width, height, key }) {
-  return new ImageNode(src, altText, width, height, key);
+export function $createImageNode({ src, altText, width, height, alignment, key }) {
+  return new ImageNode(src, altText, width, height, alignment, key);
 }
 
 export function $isImageNode(node) {
@@ -121,7 +143,7 @@ export function $isImageNode(node) {
 function convertImageElement(domNode) {
   if (domNode instanceof HTMLImageElement) {
     const { src, alt, width, height } = domNode;
-    const node = $createImageNode({ src, altText: alt, width, height });
+    const node = $createImageNode({ src, altText: alt, width, height, alignment: "center" });
     return { node };
   }
   return null;
