@@ -118,6 +118,12 @@ function OnChangeSnapshotPlugin({ onChange, debounceMs = 2000 }) {
   const [editor] = useLexicalComposerContext();
   const timerRef = useRef(null);
 
+  const onChangeRef = useRef(onChange);
+  
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
   useEffect(() => {
     const unregister = editor.registerUpdateListener(({ editorState, tags }) => {
       // Yjs 내부 업데이트 태그는 스킵하지 않음 — 원격 변경도 저장돼야 함
@@ -125,7 +131,7 @@ function OnChangeSnapshotPlugin({ onChange, debounceMs = 2000 }) {
       timerRef.current = setTimeout(() => {
         editorState.read(() => {
           const json = JSON.stringify(editorState.toJSON());
-          onChange?.(json);
+          onChangeRef.current?.(json);
         });
       }, debounceMs);
     });
@@ -134,7 +140,7 @@ function OnChangeSnapshotPlugin({ onChange, debounceMs = 2000 }) {
       unregister();
       clearTimeout(timerRef.current);
     };
-  }, [editor, onChange, debounceMs]);
+  }, [editor, debounceMs]);
 
   useEffect(() => {
     return () => clearTimeout(timerRef.current);
@@ -204,8 +210,7 @@ function RemoteCursorsPlugin({ provider }) {
 }
 
 // Plugin to expose editor to parent via ref
-const LexicalEditor = forwardRef(function LexicalEditor(
-  {
+export default function LexicalEditor({
     // 협업 관련 props
     documentId,
     username = "익명",
@@ -221,9 +226,8 @@ const LexicalEditor = forwardRef(function LexicalEditor(
     onActiveCommentChange,
     onCommentsSync,
     placeholder,
-  },
-  ref,
-) {
+    editorRef,
+}) {
   const [editorInstance, setEditorInstance] = useState(null);
   const userColor = useMemo(() => getUserColor(userId || username), [userId, username]);
 
@@ -320,8 +324,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       if (initialContent.startsWith('{"root"')) {
         try {
           const parsed = editor.parseEditorState(initialContent);
-          // tag: history-merge 를 추가하여 Yjs 트리가 깨지지 않도록 함
-          editor.setEditorState(parsed, { tag: "history-merge" });
+          editor.setEditorState(parsed);
         } catch (e) {
           console.warn("[Yjs Bootstrap] JSON parse failed", e);
         }
@@ -338,14 +341,14 @@ const LexicalEditor = forwardRef(function LexicalEditor(
             $getRoot().clear();
             $convertFromMarkdownString(initialContent, TRANSFORMERS);
           }
-        }, { tag: "history-merge" });
+        });
       }
     },
     [initialContent],
   );
 
   useImperativeHandle(
-    ref,
+    editorRef,
     () => ({
       insertText: (text) => {
         if (editorInstance) {
@@ -550,9 +553,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
       </LexicalCollaboration>
     </LexicalComposer>
   );
-});
-
-export default LexicalEditor;
+}
 
 // ── Styled Components ──────────────────────────────────────────────
 

@@ -91,7 +91,7 @@ const EquationContainer = styled.span`
   }
 
   .katex {
-    color: #f0f0f0;
+    color: rgb(var(--mdui-color-on-surface));
     font-size: 1.05em;
   }
 `;

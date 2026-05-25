@@ -797,7 +797,7 @@ export default function WritingPage() {
                     }}
                   >
                     <LexicalEditor
-                      ref={editorRef}
+                      editorRef={editorRef}
                       documentId={id}
                       username={user?.name || "익명"}
                       userId={user?.id}

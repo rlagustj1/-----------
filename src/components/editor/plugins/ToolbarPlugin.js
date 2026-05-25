@@ -140,6 +140,11 @@ export default function ToolbarPlugin() {
       editor.registerCommand(
         KEY_DOWN_COMMAND,
         (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o') {
+            event.preventDefault();
+            editor.dispatchCommand(INSERT_EQUATION_COMMAND, undefined);
+            return true;
+          }
           if (event.ctrlKey && event.altKey) {
             const key = event.key;
             if (key >= '1' && key <= '6') {
@@ -366,7 +371,7 @@ export default function ToolbarPlugin() {
         </mdui-button-icon>
         <mdui-button-icon
           onClick={() => editor.dispatchCommand(INSERT_EQUATION_COMMAND, undefined)}
-          title="수식 삽입 (LaTeX)"
+          title="수식 삽입 (Ctrl+O)"
         >
           <Sigma size={18} />
         </mdui-button-icon>
