@@ -21,10 +21,12 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server });
 
 wss.on("connection", (conn, req) => {
+  const docName = req.url?.slice(1).split("?")[0] || "default";
+  console.log(`[ws-server] Client connected to room: ${docName}`);
   // y-websocket 내부에서 room 이름(= document ID)별로 Y.Doc을 자동 관리
   setupWSConnection(conn, req, {
     // 문서 이름: URL path에서 추출 (/doc/{documentId})
-    docName: req.url?.slice(1).split("?")[0] || "default",
+    docName,
     // gc: true → 삭제된 내용 정리 (권장)
     gc: true,
   });
@@ -33,3 +35,4 @@ wss.on("connection", (conn, req) => {
 server.listen(PORT, HOST, () => {
   console.log(`✅ One Report Yjs WS Server running on ws://${HOST}:${PORT}`);
 });
+

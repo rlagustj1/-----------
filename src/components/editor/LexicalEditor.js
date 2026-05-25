@@ -136,8 +136,27 @@ function OnChangeSnapshotPlugin({ onChange, debounceMs = 2000 }) {
     };
   }, [editor, onChange, debounceMs]);
 
+  useEffect(() => {
+    return () => clearTimeout(timerRef.current);
+  }, []);
+
   return null;
 }
+
+/**
+ * EditorReadonlyPlugin — 웹소켓 동기화가 끝나기 전 사용자가 로컬에서 텍스트를 수정하면
+ * 이후 Yjs가 원격 상태를 덮어쓸 때 노드 ID 충돌(could not find element node)이 발생하므로
+ * 동기화가 완료될 때까지 에디터를 읽기 전용으로 만듭니다.
+ */
+function EditorReadonlyPlugin({ isReadonly }) {
+  const [editor] = useLexicalComposerContext();
+  useEffect(() => {
+    editor.setEditable(!isReadonly);
+  }, [editor, isReadonly]);
+  return null;
+}
+
+
 
 /**
  * RemoteCursorsPlugin — Awareness에서 원격 사용자 커서 정보를 읽어
@@ -200,6 +219,7 @@ const LexicalEditor = forwardRef(function LexicalEditor(
     onRemoveComment,
     onSelectionChange,
     onActiveCommentChange,
+    onCommentsSync,
     placeholder,
   },
   ref,
@@ -207,126 +227,121 @@ const LexicalEditor = forwardRef(function LexicalEditor(
   const [editorInstance, setEditorInstance] = useState(null);
   const userColor = useMemo(() => getUserColor(userId || username), [userId, username]);
 
-  // Y.Doc — documentId가 바뀔 때만 새로 생성
-  const ydoc = useMemo(() => new Y.Doc(), [documentId]);
   const [provider, setProvider] = useState(null);
+  const [isSynced, setIsSynced] = useState(false);
+  const yCommentsRef = useRef(null);
 
-  // WebsocketProvider 초기화 (클라이언트 전용)
-  useEffect(() => {
-    if (!documentId || typeof window === "undefined") return;
 
-    const wsProvider = new WebsocketProvider(WS_URL, documentId, ydoc, {
-      connect: true,
-      maxBackoffTime: 30000,
-    });
 
-    // Awareness — 현재 사용자 정보 브로드캐스트
-    wsProvider.awareness.setLocalStateField("user", {
-      name: username,
-      color: userColor,
-      clientId: ydoc.clientID,
-    });
-
-    wsProvider.on("status", ({ status }) => {
-      if (process.env.NODE_ENV === "development") {
-        console.log(`[Yjs] ${status} — doc: ${documentId}`);
-      }
-    });
-
-    setProvider(wsProvider);
-
-    return () => {
-      wsProvider.awareness.setLocalState(null);
-      wsProvider.disconnect();
-      wsProvider.destroy();
-      setProvider(null);
-    };
-  }, [documentId, ydoc, username, userColor]);
-
-  const initialConfig = {
-    // CollaborationPlugin 사용 시 editorState는 null로 설정
-    editorState: null,
-    namespace: `onereport-${documentId || "default"}`,
-    theme,
-    onError: (error) => {
-      console.error("[LexicalEditor]", error);
-    },
-    nodes: [
-      ListNode,
-      ListItemNode,
-      LinkNode,
-      AutoLinkNode,
-      CodeNode,
-      CodeHighlightNode,
-      TableNode,
-      TableCellNode,
-      TableRowNode,
-      HeadingNode,
-      QuoteNode,
-      PageBreakNode,
-      EquationNode,
-      ImageNode,
-      MarkNode,
-      TOCNode,
-    ],
-  };
-
-  const handleEditorCapture = React.useCallback((editor) => {
-    setEditorInstance(editor);
-  }, []);
-
-  /**
-   * CollaborationPlugin providerFactory — 이 콜백은 LexicalComposer 마운트 시 한 번 호출되고,
-   * 반환된 provider가 에디터와 Yjs를 연결합니다.
-   */
-  const providerFactory = React.useCallback(
-    (id, yjsDocMap) => {
-      // ydoc을 맵에 등록 (CollaborationPlugin 내부에서 필요)
-      yjsDocMap.set(id, ydoc);
-      return provider;
-    },
-    [ydoc, provider],
+  const initialConfig = useMemo(
+    () => ({
+      namespace: "OneReportEditor",
+      theme,
+      onError: (error) => console.error(error),
+      // Yjs 협업 에디터는 초기 상태를 비워두고 플러그인에서 동기화/부트스트랩 해야 함
+      editorState: null,
+      nodes: [
+        ListNode,
+        ListItemNode,
+        LinkNode,
+        AutoLinkNode,
+        CodeNode,
+        CodeHighlightNode,
+        TableNode,
+        TableCellNode,
+        TableRowNode,
+        HeadingNode,
+        QuoteNode,
+        PageBreakNode,
+        EquationNode,
+        ImageNode,
+        MarkNode,
+        TOCNode,
+      ],
+    }),
+    [],
   );
 
-  /**
-   * initialEditorState — 서버에서 불러온 기존 JSON을 Yjs에 부트스트랩
-   * Yjs Doc에 이미 데이터가 있으면(다른 클라이언트가 먼저 연결된 경우) 무시됨
-   */
+  const providerFactory = React.useCallback(
+    (id, yjsDocMap) => {
+      const doc = new Y.Doc();
+      yjsDocMap.set(id, doc);
+
+      const wsProvider = new WebsocketProvider(WS_URL, id, doc, {
+        connect: true,
+        maxBackoffTime: 30000,
+      });
+
+      wsProvider.awareness.setLocalStateField("user", {
+        name: username,
+        color: userColor,
+        clientId: doc.clientID,
+      });
+
+      wsProvider.on("status", ({ status }) => {
+        if (process.env.NODE_ENV === "development") {
+          console.log(`[Yjs] ${status} — doc: ${id}`);
+        }
+      });
+
+      wsProvider.on("sync", (synced) => {
+        setIsSynced(synced);
+      });
+
+      // 주석 공유 맵 설정 및 관찰
+      const yComments = doc.getMap("comments");
+      yCommentsRef.current = yComments;
+      yComments.observe(() => {
+        if (onCommentsSync) {
+          const allComments = Array.from(yComments.values());
+          onCommentsSync(allComments);
+        }
+      });
+
+      // Avoid React cascading render error while storing provider ref
+      setTimeout(() => {
+        setProvider(wsProvider);
+        // 초기 로드 시 한 번 푸시
+        if (onCommentsSync) {
+          const allComments = Array.from(yComments.values());
+          onCommentsSync(allComments);
+        }
+      }, 0);
+
+      return wsProvider;
+    },
+    [username, userColor, onCommentsSync],
+  );
+
   const bootstrapEditorState = React.useCallback(
     (editor) => {
       if (!initialContent) return;
 
-      // Yjs에 이미 콘텐츠가 있으면 덮어쓰지 않음
-      const yText = ydoc.getText("lexical");
-      if (yText.length > 0) return;
-
-      // 기존 Lexical JSON 파싱
       if (initialContent.startsWith('{"root"')) {
         try {
           const parsed = editor.parseEditorState(initialContent);
-          editor.setEditorState(parsed);
-          return;
+          // tag: history-merge 를 추가하여 Yjs 트리가 깨지지 않도록 함
+          editor.setEditorState(parsed, { tag: "history-merge" });
         } catch (e) {
-          console.warn("[Yjs Bootstrap] JSON parse failed, falling back", e);
+          console.warn("[Yjs Bootstrap] JSON parse failed", e);
         }
+      } else {
+        editor.update(() => {
+          const isHtml = /<[a-z][\s\S]*>/i.test(initialContent);
+          if (isHtml) {
+            const parser = new DOMParser();
+            const dom = parser.parseFromString(initialContent, "text/html");
+            const nodes = $generateNodesFromDOM(editor, dom);
+            $getRoot().clear();
+            $insertNodes(nodes);
+          } else {
+            $getRoot().clear();
+            $convertFromMarkdownString(initialContent, TRANSFORMERS);
+          }
+        }, { tag: "history-merge" });
       }
-
-      // HTML / 마크다운 폴백
-      editor.update(() => {
-        const isHtml = /<[a-z][\s\S]*>/i.test(initialContent);
-        if (isHtml) {
-          const parser = new DOMParser();
-          const dom = parser.parseFromString(initialContent, "text/html");
-          const nodes = $generateNodesFromDOM(editor, dom);
-          $getRoot().clear();
-          $insertNodes(nodes);
-        } else {
-          $getRoot().clear();
-          $convertFromMarkdownString(initialContent, TRANSFORMERS);
-        }
-      });
     },
-    [initialContent, ydoc],
+    [initialContent],
   );
 
   useImperativeHandle(
@@ -444,12 +459,36 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         if (!editorInstance) return null;
         return JSON.stringify(editorInstance.getEditorState().toJSON());
       },
+      // Yjs 기반 주석 공유 메서드
+      syncComment: (comment) => {
+        if (!yCommentsRef.current) return;
+        yCommentsRef.current.set(comment.id, comment);
+      },
+      deleteSharedComment: (commentId) => {
+        if (!yCommentsRef.current) return;
+        yCommentsRef.current.delete(commentId);
+      },
     }),
     [editorInstance],
   );
 
-  // Provider가 아직 초기화되지 않았으면 CollaborationPlugin을 붙이지 않음
-  const isProviderReady = !!provider;
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
+
+  // 웹소켓 연결이 3초 이상 지연되면 오프라인 모드(로컬 폴백)로 강제 전환
+  useEffect(() => {
+    if (isSynced) return;
+    const timer = setTimeout(() => {
+      setIsOfflineMode(true);
+      console.warn("[Yjs] Websocket connection timeout. Falling back to offline mode.");
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [isSynced]);
+
+  const isProviderReady = (!!provider && isSynced) || isOfflineMode;
+
+  const handleEditorCapture = React.useCallback((editor) => {
+    setEditorInstance(editor);
+  }, []);
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
@@ -461,6 +500,16 @@ const LexicalEditor = forwardRef(function LexicalEditor(
           placeholder={<div className="editor-placeholder">{placeholder}</div>}
           ErrorBoundary={LexicalErrorBoundary}
         />
+        
+        {/* 오프라인 대기 중이거나 웹소켓이 아직 연결되지 않은 경우 에디터를 읽기 전용으로 만들어 사용자 입력을 차단 */}
+        <EditorReadonlyPlugin isReadonly={!isProviderReady} />
+        {!isProviderReady && (
+          <LoadingOverlay>
+            <div className="spinner" />
+            <p>실시간 동기화 연결 중...</p>
+          </LoadingOverlay>
+        )}
+        
         <HistoryPlugin />
         <ListPlugin />
         <LinkPlugin />
@@ -479,18 +528,16 @@ const LexicalEditor = forwardRef(function LexicalEditor(
         />
         <EditorCapturePlugin onCapture={handleEditorCapture} />
 
-        {/* Yjs 실시간 협업 — provider가 준비된 후에만 마운트 */}
-        {isProviderReady && (
-          <CollaborationPlugin
-            id={documentId}
-            providerFactory={providerFactory}
-            shouldBootstrap={!!initialContent}
-            initialEditorState={bootstrapEditorState}
-            username={username}
-            cursorColor={userColor}
-            cursorsContainerRef={null}
-          />
-        )}
+        {/* Yjs 실시간 협업 — 컴포넌트 마운트 시 즉시 연결 */}
+        <CollaborationPlugin
+          id={documentId}
+          providerFactory={providerFactory}
+          shouldBootstrap={true}
+          initialEditorState={bootstrapEditorState}
+          username={username}
+          cursorColor={userColor}
+          cursorsContainerRef={null}
+        />
 
         {/* 원격 커서/접속자 배지 */}
         <RemoteCursorsPlugin provider={provider} />
@@ -517,6 +564,34 @@ const EditorRoot = styled.div`
   display: block;
   padding-bottom: 60px;
   background-color: #0c0c14;
+`;
+
+const LoadingOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(12, 12, 20, 0.7);
+  backdrop-filter: blur(2px);
+  z-index: 50;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #00d2ff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
 `;
 
 const RemoteCursorBadges = styled.div`

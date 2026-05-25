@@ -59,8 +59,21 @@ export default function HistoryPage() {
 
       setIsLoading(true);
       const { data } = await getUserReports();
+      
+      let sharedDocs = [];
+      try {
+        sharedDocs = JSON.parse(localStorage.getItem("sharedReports") || "[]");
+      } catch (e) {
+        console.error("Failed to parse sharedReports", e);
+      }
+
       if (data) {
-        setHistory(data);
+        // 중복 방지 (자신의 문서이면서 sharedDocs에 있는 경우 제거)
+        const ownedIds = new Set(data.map(d => d.id));
+        const validShared = sharedDocs.filter(d => !ownedIds.has(d.id));
+        setHistory([...data, ...validShared]);
+      } else {
+        setHistory(sharedDocs);
       }
       setIsLoading(false);
     }
@@ -201,22 +214,26 @@ export default function HistoryPage() {
                       gap: "5px",
                     }}
                   >
-                    <button
-                      className="delete-btn"
-                      style={{ position: "static" }}
-                      onClick={(e) => handleEditClick(e, idx)}
-                      title="과목 변경"
-                    >
-                      <FolderPen size={16} />
-                    </button>
-                    <button
-                      className="delete-btn"
-                      style={{ position: "static" }}
-                      onClick={(e) => handleDelete(e, doc.id)}
-                      title="삭제"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {!doc.isShared && (
+                      <>
+                        <button
+                          className="delete-btn"
+                          style={{ position: "static" }}
+                          onClick={(e) => handleEditClick(e, idx)}
+                          title="과목 변경"
+                        >
+                          <FolderPen size={16} />
+                        </button>
+                        <button
+                          className="delete-btn"
+                          style={{ position: "static" }}
+                          onClick={(e) => handleDelete(e, doc.id)}
+                          title="삭제"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="content">
@@ -224,14 +241,15 @@ export default function HistoryPage() {
                     {doc.title}{" "}
                     <span
                       style={{
-                        background: "rgba(0,0,0,0.3)",
+                        background: doc.isShared ? "rgba(255, 165, 0, 0.3)" : "rgba(0,0,0,0.3)",
                         padding: "4px 8px",
                         borderRadius: "4px",
                         fontSize: "0.75rem",
-                        color: "white",
+                        color: doc.isShared ? "#ffa500" : "white",
+                        marginLeft: "6px",
                       }}
                     >
-                      {doc.subject || "기타"}
+                      {doc.isShared ? "공유됨" : (doc.subject || "기타")}
                     </span>
                   </h3>
                   <div className="meta">

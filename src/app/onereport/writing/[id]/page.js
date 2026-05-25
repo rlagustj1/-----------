@@ -123,6 +123,26 @@ export default function WritingPage() {
         setComments(data.comments || []); // DB에서 주석 데이터 로드
         // draft가 null인 경우(새 빈 문서)도 정상 처리
         setDraftState(data.draft || null);
+
+        // Guest일 경우 로컬스토리지에 공유 문서 방문 기록 저장 (문서 편집 목록 연동용)
+        if (user?.id && data.userId && user.id !== data.userId) {
+          try {
+            const sharedDocs = JSON.parse(localStorage.getItem("sharedReports") || "[]");
+            const newDoc = {
+              id: id,
+              title: data.title || "제목 없는 문서",
+              subject: data.subject || "기타",
+              date: new Date().toLocaleDateString(),
+              isShared: true,
+              userId: data.userId
+            };
+            const filtered = sharedDocs.filter(d => d.id !== id);
+            filtered.unshift(newDoc);
+            localStorage.setItem("sharedReports", JSON.stringify(filtered.slice(0, 20)));
+          } catch (e) {
+            console.error("Failed to save shared document to localStorage", e);
+          }
+        }
       }
       setIsLoadingReport(false);
     }
@@ -238,34 +258,53 @@ export default function WritingPage() {
 
   // ── 주석 핸들러 ───────────────────────────────────
   const handleAddComment = React.useCallback((commentId, selectedText) => {
-    setComments((prev) => [
-      ...prev,
-      {
-        id: commentId,
-        selectedText,
-        body: "",
-        authorName: user?.name || "나",
-        createdAt: new Date().toISOString(),
-        isResolved: false,
-      },
-    ]);
+    const newComment = {
+      id: commentId,
+      selectedText,
+      body: "",
+      authorName: user?.name || "나",
+      createdAt: new Date().toISOString(),
+      isResolved: false,
+    };
+    if (editorRef.current?.syncComment) {
+      editorRef.current.syncComment(newComment);
+    } else {
+      // Fallback for offline mode or before provider init
+      setComments((prev) => [...prev, newComment]);
+    }
     setIsCommentPanelOpen(true);
   }, [user?.name]);
 
   const handleRemoveComment = React.useCallback((commentId) => {
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    if (editorRef.current?.deleteSharedComment) {
+      editorRef.current.deleteSharedComment(commentId);
+    } else {
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+    }
   }, []);
 
   const handleResolveComment = React.useCallback((commentId) => {
-    setComments((prev) =>
-      prev.map((c) => (c.id === commentId ? { ...c, isResolved: true } : c))
-    );
-  }, []);
+    const c = comments.find(c => c.id === commentId);
+    if (c && editorRef.current?.syncComment) {
+      editorRef.current.syncComment({ ...c, isResolved: true });
+    } else {
+      setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, isResolved: true } : c)));
+    }
+  }, [comments]);
 
   const handleAddCommentBody = React.useCallback((commentId, body) => {
-    setComments((prev) =>
-      prev.map((c) => (c.id === commentId ? { ...c, body } : c))
-    );
+    const c = comments.find(c => c.id === commentId);
+    if (c && editorRef.current?.syncComment) {
+      editorRef.current.syncComment({ ...c, body });
+    } else {
+      setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, body } : c)));
+    }
+  }, [comments]);
+
+  const handleCommentsSync = React.useCallback((syncedComments) => {
+    // Yjs 맵은 순서가 보장되지 않을 수 있으므로 생성 시간 기준으로 정렬
+    const sortedComments = [...syncedComments].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    setComments(sortedComments);
   }, []);
 
   // 주석 카드 클릭 → 에디터 내 해당 MarkNode로 스크롤
@@ -768,6 +807,7 @@ export default function WritingPage() {
                       onRemoveComment={handleRemoveComment}
                       onSelectionChange={setHasEditorSelection}
                       onActiveCommentChange={handleActiveCommentChange}
+                      onCommentsSync={handleCommentsSync}
                     />
                   </div>
                 </mdui-card>
@@ -857,7 +897,7 @@ const EditorArea = styled.div`
 `;
 
 const SidebarContent = styled.div`
-  height: 100%;
+  max-height: calc(100vh - 64px);
   width: 100%;
   display: flex;
   flex-direction: column;
