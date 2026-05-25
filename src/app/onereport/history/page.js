@@ -25,17 +25,7 @@ import { Card } from "@/components/common/Card";
 import { alert } from "mdui/functions/alert.js";
 import { confirm } from "mdui/functions/confirm.js";
 
-// 임의의 커버 색상 생성기
-const getCoverColor = (index) => {
-  const gradients = [
-    "linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%)",
-    "linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)",
-    "linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)",
-    "linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%)",
-    "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-  ];
-  return gradients[index % gradients.length];
-};
+
 
 export default function HistoryPage() {
   const router = useRouter();
@@ -174,7 +164,7 @@ export default function HistoryPage() {
       <Header>
         <h1>내 문서함</h1>
         <SearchBarContainer>
-          <Search size={20} color="var(--text-secondary)" />
+          <Search size={20} style={{ color: "rgb(var(--mdui-color-on-surface-variant))" }} />
           <input
             placeholder="문서 제목 검색..."
             value={searchTerm}
@@ -202,7 +192,6 @@ export default function HistoryPage() {
               <NotebookCard
                 key={doc.id}
                 onClick={() => handleOpen(doc)}
-                color={getCoverColor(idx)}
               >
                 <div className="cover">
                   <div
@@ -241,12 +230,13 @@ export default function HistoryPage() {
                     {doc.title}{" "}
                     <span
                       style={{
-                        background: doc.isShared ? "rgba(255, 165, 0, 0.3)" : "rgba(0,0,0,0.3)",
+                        background: doc.isShared ? "rgb(var(--mdui-color-tertiary-container))" : "rgb(var(--mdui-color-secondary-container))",
                         padding: "4px 8px",
                         borderRadius: "4px",
                         fontSize: "0.75rem",
-                        color: doc.isShared ? "#ffa500" : "white",
+                        color: doc.isShared ? "rgb(var(--mdui-color-on-tertiary-container))" : "rgb(var(--mdui-color-on-secondary-container))",
                         marginLeft: "6px",
+                        verticalAlign: "middle",
                       }}
                     >
                       {doc.isShared ? "공유됨" : (doc.subject || "기타")}
@@ -340,7 +330,7 @@ const Header = styled.div`
 `;
 
 const SearchBarContainer = styled.div`
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--mdui-color-surface-container));
   border-radius: 24px;
   padding: 10px 20px;
   display: flex;
@@ -351,20 +341,20 @@ const SearchBarContainer = styled.div`
   transition: all 0.2s;
 
   &:focus-within {
-    border-color: var(--primary-color);
-    background: rgba(255, 255, 255, 0.08);
+    border-color: rgb(var(--mdui-color-primary));
+    background: rgb(var(--mdui-color-surface-container-high));
   }
 
   input {
     background: transparent;
     border: none;
-    color: white;
+    color: rgb(var(--mdui-color-on-surface));
     font-size: 1rem;
     flex: 1;
     outline: none;
 
     &::placeholder {
-      color: var(--text-secondary);
+      color: rgb(var(--mdui-color-on-surface-variant));
     }
   }
 `;
@@ -378,9 +368,9 @@ const FilterSection = styled.div`
 
 const FilterChip = styled.button`
   background: ${(props) =>
-    props.$active ? "rgba(0, 210, 255, 0.2)" : "rgba(255, 255, 255, 0.05)"};
-  color: ${(props) => (props.$active ? "#00d2ff" : "var(--text-secondary)")};
-  border: 1px solid ${(props) => (props.$active ? "#00d2ff" : "transparent")};
+    props.$active ? "rgb(var(--mdui-color-primary-container))" : "rgb(var(--mdui-color-surface-container))"};
+  color: ${(props) => (props.$active ? "rgb(var(--mdui-color-on-primary-container))" : "rgb(var(--mdui-color-on-surface-variant))")};
+  border: 1px solid ${(props) => (props.$active ? "rgb(var(--mdui-color-primary))" : "transparent")};
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 0.9rem;
@@ -391,8 +381,9 @@ const FilterChip = styled.button`
   gap: 6px;
 
   &:hover {
-    background: rgba(0, 210, 255, 0.1);
-    color: white;
+    background: ${(props) =>
+      props.$active ? "rgb(var(--mdui-color-primary-container))" : "rgb(var(--mdui-color-surface-container-high))"};
+    color: ${(props) => (props.$active ? "rgb(var(--mdui-color-on-primary-container))" : "rgb(var(--mdui-color-on-surface))")};
   }
 `;
 
@@ -405,7 +396,7 @@ const Grid = styled.div`
 const EmptyState = styled.div`
   text-align: center;
   padding: 80px 0;
-  color: var(--text-secondary);
+  color: rgb(var(--mdui-color-on-surface-variant));
   grid-column: 1 / -1;
 
   p {
@@ -415,10 +406,10 @@ const EmptyState = styled.div`
 `;
 
 const NotebookCard = styled.div`
-  background: #1e1e1e;
+  background: rgb(var(--mdui-color-surface-container-low));
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   transition: all 0.2s;
   cursor: pointer;
   display: flex;
@@ -427,8 +418,8 @@ const NotebookCard = styled.div`
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    border-color: var(--surface-border);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    border-color: rgb(var(--mdui-color-outline));
   }
 
   .content {
@@ -442,6 +433,7 @@ const NotebookCard = styled.div`
     font-size: 1.1rem;
     margin-bottom: 8px;
     line-height: 1.4;
+    color: rgb(var(--mdui-color-on-surface));
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -451,7 +443,7 @@ const NotebookCard = styled.div`
 
   .meta {
     font-size: 0.8rem;
-    color: var(--text-secondary);
+    color: rgb(var(--mdui-color-on-surface-variant));
     margin-top: auto;
     display: flex;
     align-items: center;
@@ -462,9 +454,9 @@ const NotebookCard = styled.div`
     position: absolute;
     top: 10px;
     right: 10px;
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
-    color: white;
+    background: rgb(var(--mdui-color-surface-container-high));
+    border: 1px solid rgb(var(--mdui-color-outline-variant));
+    color: rgb(var(--mdui-color-on-surface-variant));
     padding: 6px;
     border-radius: 50%;
     cursor: pointer;
@@ -472,7 +464,8 @@ const NotebookCard = styled.div`
     transition: 0.2s;
 
     &:hover {
-      background: #ff4d4d;
+      background: rgb(var(--mdui-color-error-container));
+      color: rgb(var(--mdui-color-on-error-container));
     }
   }
 
