@@ -628,16 +628,15 @@ const LoadingOverlay = styled.div`
 `;
 
 const RemoteCursorBadges = styled.div`
-  position: sticky;
-  top: 0;
+  position: absolute;
+  top: 12px;
+  right: 16px;
   z-index: 100;
   display: flex;
   gap: 6px;
-  padding: 6px 12px;
-  background: rgba(var(--mdui-color-surface-container), 0.85);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
   flex-wrap: wrap;
+  justify-content: flex-end;
+  pointer-events: none;
 `;
 
 const UserBadge = styled.span`

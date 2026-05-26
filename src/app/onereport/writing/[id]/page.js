@@ -885,7 +885,7 @@ const EditorArea = styled.div`
   flex-direction: column;
   padding: 16px 24px;
   gap: 24px;
-  overflow-y: auto;
+  overflow: hidden;
   background: transparent;
 `;
 
