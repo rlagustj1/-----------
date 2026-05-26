@@ -146,21 +146,22 @@ export default function WritingPage() {
     }
   }, [id, status, user?.id, router]);
 
-  // 수동 첨삭 요청 핸들러 — Yjs: editorRef.getSnapshot()으로 현재 JSON 읽기
+  // 수동 첨삭 요청 핸들러 — AI에게 에디터의 순수 텍스트를 전달합니다.
   const handleAnalyzeText = React.useCallback(async () => {
-    const snapshot = editorRef.current?.getSnapshot?.() || "";
-    if (!snapshot.trim()) {
+    const textContent = editorRef.current?.getTextContent?.() || "";
+    if (!textContent.trim()) {
       snackbar({ message: "내용을 입력해주세요." });
       return;
     }
 
     try {
       setIsRealtimeLoading(true);
-      const result = await getFeedback(snapshot);
+      const result = await getFeedback(textContent);
       const list = Array.isArray(result) ? result : [];
       setRealtimeSuggestions(list);
     } catch (e) {
       console.error("Realtime suggestions error:", e);
+      snackbar({ message: "AI 첨삭 중 오류가 발생했습니다." });
     } finally {
       setIsRealtimeLoading(false);
     }

@@ -485,6 +485,15 @@ export default function LexicalEditor({
         if (!editorInstance) return null;
         return JSON.stringify(editorInstance.getEditorState().toJSON());
       },
+      // 현재 에디터 텍스트 추출 (AI 분석용)
+      getTextContent: () => {
+        if (!editorInstance) return "";
+        let text = "";
+        editorInstance.getEditorState().read(() => {
+          text = $getRoot().getTextContent();
+        });
+        return text;
+      },
       // Yjs 기반 주석 공유 메서드
       syncComment: (comment) => {
         if (!yCommentsRef.current) return;

@@ -139,10 +139,9 @@ export async function updateReport(id, updates) {
     let retries = 3;
     while (retries > 0) {
       try {
-        // userId를 where 조건에 포함하여 문서 소유자만 업데이트 가능
-        // 주의: 협업 사용자(비소유자)의 변경사항은 Yjs 실시간 동기화로만 반영됨
+        // 문서 ID를 기준으로 업데이트를 수행하여 협업 중인 비소유자의 자동/수동 저장도 허용합니다.
         updatedReport = await prisma.report.update({
-          where: { id, userId },
+          where: { id },
           data: safeUpdates,
         });
         break; // Success
