@@ -21,6 +21,8 @@ services:
     networks:
       - originex-net
       - maria-bridge
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   # ================================================================
   #  Nginx Reverse Proxy + Security Headers + Cloudflare
