@@ -48,8 +48,8 @@ importers:
         specifier: ^0.39.0
         version: 0.39.0
       '@lexical/yjs':
-        specifier: ^0.44.0
-        version: 0.44.0(yjs@13.6.30)
+        specifier: ^0.39.0
+        version: 0.39.0(yjs@13.6.30)
       '@prisma/adapter-mariadb':
         specifier: ^7.4.0
         version: 7.4.0
@@ -615,9 +615,6 @@ packages:
   '@lexical/selection@0.39.0':
     resolution: {integrity: sha512-j0cgNuTKDCdf/4MzRnAUwEqG6C/WQp18k2WKmX5KIVZJlhnGIJmlgSBrxjo8AuZ16DIHxTm2XNB4cUDCgZNuPA==}
 
-  '@lexical/selection@0.44.0':
-    resolution: {integrity: sha512-AEyeZJFFr5YRLeqVR+X0QAW19c4Fk4MFAQu52z2gxAyDGTj9xwVJxjfepVpfUp4P9K+sPtJ/yaqfMXH506ksSQ==}
-
   '@lexical/table@0.39.0':
     resolution: {integrity: sha512-1eH11kV4bJ0fufCYl8DpE19kHwqUI8Ev5CZwivfAtC3ntwyNkeEpjCc0pqeYYIWN/4rTZ5jgB3IJV4FntyfCzw==}
 
@@ -629,11 +626,6 @@ packages:
 
   '@lexical/yjs@0.39.0':
     resolution: {integrity: sha512-peBrzIDoRWeyX9XTilKVdeJua6A+RZ24CG7lgGLEhmNSGCqpj9FqlC1Wtrul4wTSh85KlDeI1Nq30gnyeNKWYA==}
-    peerDependencies:
-      yjs: '>=13.5.22'
-
-  '@lexical/yjs@0.44.0':
-    resolution: {integrity: sha512-b3QTub9J/3LuwSSdooynb6GbMHBRyBT4xUbXzXqNPbDHgYe6CDrqf/uJIHRihIjAhOnPaHYqo9XUzitl++N1DQ==}
     peerDependencies:
       yjs: '>=13.5.22'
 
@@ -2184,9 +2176,6 @@ packages:
   lexical@0.39.0:
     resolution: {integrity: sha512-lpLv7MEJH5QDujEDlYqettL3ATVtNYjqyimzqgrm0RvCm3AO9WXSdsgTxuN7IAZRu88xkxCDeYubeUf4mNZVdg==}
 
-  lexical@0.44.0:
-    resolution: {integrity: sha512-ReDUjRlFgkGoPWzvdjr7s16PUVpHATN+2NH2NiZs+PLlISTaIFFgKil2P467oP3Vg+XgmpDsUgmWZsFJTztYjg==}
-
   lib0@0.2.117:
     resolution: {integrity: sha512-DeXj9X5xDCjgKLU/7RR+/HQEVzuuEUiwldwOGsHK/sfAfELGWEyTcf0x+uOvCvK3O2zPmZePXWL85vtia6GyZw==}
     engines: {node: '>=16'}
@@ -3689,10 +3678,6 @@ snapshots:
     dependencies:
       lexical: 0.39.0
 
-  '@lexical/selection@0.44.0':
-    dependencies:
-      lexical: 0.44.0
-
   '@lexical/table@0.39.0':
     dependencies:
       '@lexical/clipboard': 0.39.0
@@ -3716,12 +3701,6 @@ snapshots:
       '@lexical/offset': 0.39.0
       '@lexical/selection': 0.39.0
       lexical: 0.39.0
-      yjs: 13.6.30
-
-  '@lexical/yjs@0.44.0(yjs@13.6.30)':
-    dependencies:
-      '@lexical/selection': 0.44.0
-      lexical: 0.44.0
       yjs: 13.6.30
 
   '@lit-labs/ssr-dom-shim@1.5.1': {}
@@ -5545,8 +5524,6 @@ snapshots:
       type-check: 0.4.0
 
   lexical@0.39.0: {}
-
-  lexical@0.44.0: {}
 
   lib0@0.2.117:
     dependencies:
