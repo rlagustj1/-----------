@@ -1,9 +1,9 @@
 export default class DifyClient {
   constructor(options = {}) {
-    this.apiKey = options.apiKey || process.env.OPENAI_API_KEY;
+    this.apiKey = options.apiKey || process.env.DIFY_API_KEY || process.env.OPENAI_API_KEY;
     this.baseURL = (
       options.baseURL ||
-      process.env.OPENAI_BASE_URL ||
+      process.env.DIFY_BASE_URL ||
       "http://dify.phyedu.net/v1"
     ).replace(/\/$/, "");
     this.chat = {

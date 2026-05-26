@@ -5,7 +5,7 @@ import OpenAI from "@/lib/difyClient";
 
 const openai = new OpenAI({
   apiKey: process.env.DIFY_API_KEY || process.env.OPENAI_API_KEY,
-  baseURL: process.env.DIFY_BASE_URL || "",
+  baseURL: process.env.DIFY_BASE_URL || process.env.OPENAI_BASE_URL || "http://dify.phyedu.net/v1",
 });
 
 // --- OPENAI CALLER (Unified & Refactored for System/User separation) ---
