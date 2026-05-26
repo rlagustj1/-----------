@@ -55,10 +55,33 @@ import TableOfContentsPlugin from "./plugins/TableOfContentsPlugin";
 import { TOCNode } from "./nodes/TOCNode";
 import TOCBlockPlugin from "./plugins/TOCBlockPlugin";
 
-const WS_URL =
-  typeof window !== "undefined"
-    ? process.env.NEXT_PUBLIC_YJS_WS_URL || `ws://${window.location.hostname}:1234`
-    : "ws://localhost:1234";
+/**
+ * WebSocket 서버 URL 결정 함수
+ * - 환경 변수 NEXT_PUBLIC_YJS_WS_URL이 있으면 우선 사용
+ * - 로컬 개발 환경(localhost/127.0.0.1/사설 IP): ws://hostname:1234 로 직접 연결
+ * - 프로덕션 환경(Cloudflare/Nginx 프록시): /ws 경로를 통해 프록시 연결
+ */
+function getWsUrl() {
+  if (typeof window === "undefined") return "ws://localhost:1234";
+
+  if (process.env.NEXT_PUBLIC_YJS_WS_URL) {
+    return process.env.NEXT_PUBLIC_YJS_WS_URL;
+  }
+
+  const hostname = window.location.hostname;
+  if (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname.startsWith("192.168.")
+  ) {
+    return `ws://${hostname}:1234`;
+  }
+
+  // 프로덕션(Nginx /ws 경로로 프록시)
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${protocol}//${window.location.host}/ws`;
+}
+
 
 // 사용자별 고유 색상 생성 (HSL 기반)
 function getUserColor(userId) {
@@ -271,7 +294,7 @@ export default function LexicalEditor({
       const doc = new Y.Doc();
       yjsDocMap.set(id, doc);
 
-      const wsProvider = new WebsocketProvider(WS_URL, id, doc, {
+      const wsProvider = new WebsocketProvider(getWsUrl(), id, doc, {
         connect: true,
         maxBackoffTime: 30000,
       });

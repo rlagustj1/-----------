@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Originex",
-  // description: "",
+  description: "고등학생을 위한 AI 기반 탐구보고서 작성 플랫폼. 실시간 협업, AI 첨삭, 개요 추천 기능을 제공합니다.",
 };
 
 export default function RootLayout({ children }) {

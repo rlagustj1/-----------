@@ -15,8 +15,26 @@ import { WebsocketProvider } from "y-websocket";
  * @param {boolean} options.enabled     - false이면 연결하지 않음 (SSR 등 환경 대응)
  * @returns {{ ydoc: Y.Doc, provider: WebsocketProvider|null }}
  */
+const getWsUrl = () => {
+  if (typeof window === "undefined") return "ws://localhost:1234";
+  
+  if (process.env.NEXT_PUBLIC_YJS_WS_URL) {
+    return process.env.NEXT_PUBLIC_YJS_WS_URL;
+  }
+  
+  const hostname = window.location.hostname;
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.startsWith("192.168.")) {
+    return `ws://${hostname}:1234`;
+  }
+  
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${protocol}//${window.location.host}/ws`;
+};
+
+const DEFAULT_WS_URL = getWsUrl();
+
 export function useYjsProvider(documentId, {
-  wsUrl = process.env.NEXT_PUBLIC_YJS_WS_URL || "ws://localhost:1234",
+  wsUrl = DEFAULT_WS_URL,
   username = "익명",
   userColor = "#6750A4",
   enabled = true,

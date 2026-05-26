@@ -42,11 +42,11 @@ function EquationModal({ onClose, onInsert, initialLatex = "", initialInline = t
   const textareaRef = useRef(null);
   const dialogRef = useRef(null);
 
-  const handleInsert = () => {
+  const handleInsert = useCallback(() => {
     if (!latex.trim()) return;
     onInsert(latex.trim(), !isBlock);
     onClose();
-  };
+  }, [latex, isBlock, onInsert, onClose]);
 
   // Bind mdui-dialog close event to React onClose state
   useEffect(() => {
@@ -81,7 +81,7 @@ function EquationModal({ onClose, onInsert, initialLatex = "", initialInline = t
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [latex, isBlock]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [handleInsert]);
 
   const applyPreset = (preset) => {
     setLatex((prev) => {

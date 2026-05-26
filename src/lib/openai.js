@@ -32,8 +32,8 @@ const callAI = async (
       content = content.trim();
       if (content.startsWith("```")) {
         content = content
-          .replace(/^```(?:json)?s*n?/, "")
-          .replace(/n?```s*$/, "");
+          .replace(/^```(?:json)?\s*\n?/, "")
+          .replace(/\n?```\s*$/, "");
       }
       return JSON.parse(content);
     }

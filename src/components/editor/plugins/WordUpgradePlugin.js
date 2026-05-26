@@ -189,7 +189,7 @@ export default function WordUpgradePlugin() {
               style={{
                 padding: "16px",
                 textAlign: "center",
-                color: "var(--text-secondary)",
+                color: "rgb(var(--mdui-color-on-surface-variant))",
                 fontSize: "0.82rem",
               }}
             >
@@ -209,24 +209,12 @@ const FloatingToolbar = styled.div`
   z-index: 200;
   display: flex;
   align-items: center;
-  background: rgba(12, 12, 22, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(var(--mdui-color-surface-container-highest));
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 10px;
   padding: 4px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(16px);
-  /* animation: wuFadeIn 0.18s ease; */
-
-  @keyframes wuFadeIn {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  }
 `;
 
 const UpgradeButton = styled.button`
@@ -236,8 +224,8 @@ const UpgradeButton = styled.button`
   padding: 7px 14px;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, #00d2ff, #7b2ff7);
-  color: white;
+  background: rgb(var(--mdui-color-primary));
+  color: rgb(var(--mdui-color-on-primary));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -245,7 +233,7 @@ const UpgradeButton = styled.button`
   white-space: nowrap;
 
   &:hover {
-    filter: brightness(1.15);
+    filter: brightness(1.12);
     transform: scale(1.03);
   }
 
@@ -259,15 +247,14 @@ const UpgradeButton = styled.button`
 const SuggestionsPanel = styled.div`
   position: fixed;
   z-index: 200;
-  background: rgba(12, 12, 22, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(var(--mdui-color-surface-container-highest));
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 14px;
   padding: 14px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(20px);
   min-width: 260px;
   max-width: 340px;
-  /* animation: wuFadeIn 0.2s ease; */
 `;
 
 const PanelHeader = styled.div`
@@ -276,25 +263,25 @@ const PanelHeader = styled.div`
   align-items: center;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
 
   .title {
     font-size: 0.78rem;
-    color: var(--text-secondary);
+    color: rgb(var(--mdui-color-on-surface-variant));
     display: flex;
     align-items: center;
     gap: 5px;
   }
 
   .selected-text {
-    color: var(--primary-color);
+    color: rgb(var(--mdui-color-primary));
     font-weight: 600;
   }
 
   .close-btn {
     background: transparent;
     border: none;
-    color: var(--text-secondary);
+    color: rgb(var(--mdui-color-on-surface-variant));
     cursor: pointer;
     padding: 2px;
     border-radius: 4px;
@@ -303,7 +290,7 @@ const PanelHeader = styled.div`
     transition: color 0.15s;
 
     &:hover {
-      color: white;
+      color: rgb(var(--mdui-color-on-surface));
     }
   }
 `;
@@ -313,10 +300,10 @@ const SuggestionItem = styled.button`
   width: 100%;
   text-align: left;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  color: white;
+  background: rgb(var(--mdui-color-surface-container));
+  color: rgb(var(--mdui-color-on-surface));
   cursor: pointer;
   transition: all 0.15s;
   margin-bottom: 6px;
@@ -327,8 +314,8 @@ const SuggestionItem = styled.button`
   }
 
   &:hover {
-    background: rgba(0, 210, 255, 0.08);
-    border-color: rgba(0, 210, 255, 0.25);
+    background: rgb(var(--mdui-color-surface-container-high));
+    border-color: rgb(var(--mdui-color-primary));
     transform: translateX(2px);
   }
 
@@ -342,21 +329,21 @@ const SuggestionItem = styled.button`
   .word {
     font-weight: 600;
     font-size: 0.92rem;
-    color: var(--primary-color);
+    color: rgb(var(--mdui-color-primary));
   }
 
   .arrow {
-    color: rgba(255, 255, 255, 0.2);
+    color: rgb(var(--mdui-color-outline));
     transition: color 0.15s;
   }
 
   &:hover .arrow {
-    color: var(--primary-color);
+    color: rgb(var(--mdui-color-primary));
   }
 
   .reason {
     font-size: 0.72rem;
-    color: var(--text-secondary);
+    color: rgb(var(--mdui-color-on-surface-variant));
     line-height: 1.45;
   }
 `;
@@ -364,21 +351,19 @@ const SuggestionItem = styled.button`
 const LoadingBox = styled.div`
   padding: 24px;
   text-align: center;
-  color: var(--text-secondary);
+  color: rgb(var(--mdui-color-on-surface-variant));
 
   p {
     font-size: 0.8rem;
     margin-top: 10px;
   }
 
-  /* @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  } */
-
   .spinner {
-    /* animation: spin 1s linear infinite; */
     display: inline-block;
+    animation: wuSpin 1s linear infinite;
+  }
+
+  @keyframes wuSpin {
+    to { transform: rotate(360deg); }
   }
 `;

@@ -12,7 +12,6 @@ export async function getReportById(id) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return { error: "Unauthorized" };
-    const userId = session.user.id;
 
     if (!id) {
       throw new Error("리포트 ID가 필요합니다.");
@@ -42,7 +41,6 @@ export async function getReportById(id) {
 
 /**
  * 새 리포트를 생성하는 서버 액션
- * @param {string} userId - 사용자 ID
  * @param {object} initialData - 초기 데이터 (title, subject, draft 등, 선택 사항)
  *   draft 구조: { title, difficulty, estimatedLength, evaluationPoints, tips, outline: [{h, p}] }
  */
@@ -84,7 +82,7 @@ export async function createEmptyReport(initialData = {}) {
         ...(draft && {
           draft: {
             create: {
-              userId, // 👈 추가됨
+              userId,
               title: draft.title || title || "제목 없는 문서",
               difficulty: draft.difficulty || "중",
               estimatedLength: draft.estimatedLength || null,
@@ -129,8 +127,9 @@ export async function updateReport(id, updates) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
-    // draft 실수로 포함됐을 경우 제거 (별도 액션으로 처리)
-    const { draft: _draft, ...safeUpdates } = updates;
+    // draft, comments는 별도 액션으로 처리 — 실수로 포함됐을 경우 제거
+    // comments는 Yjs 실시간 맵에서만 관리되며 DB에 저장되지 않음
+    const { draft: _draft, comments: _comments, ...safeUpdates } = updates;
 
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return { error: "Unauthorized" };
@@ -140,8 +139,10 @@ export async function updateReport(id, updates) {
     let retries = 3;
     while (retries > 0) {
       try {
+        // userId를 where 조건에 포함하여 문서 소유자만 업데이트 가능
+        // 주의: 협업 사용자(비소유자)의 변경사항은 Yjs 실시간 동기화로만 반영됨
         updatedReport = await prisma.report.update({
-          where: { id },
+          where: { id, userId },
           data: safeUpdates,
         });
         break; // Success
@@ -162,7 +163,7 @@ export async function updateReport(id, updates) {
     if (error.message && error.message.includes("Record has changed since last read")) {
       // Ignore final failure of concurrent saves as other clients are already saving it
       console.warn(`[Concurrency] Ignored concurrent save for report ${id}`);
-      return { error: null, data: null }; 
+      return { error: null, data: null };
     }
     console.error("Error updating report:", error);
     return { error: "문서를 저장하는 중 오류가 발생했습니다.", data: null };
@@ -170,7 +171,8 @@ export async function updateReport(id, updates) {
 }
 
 /**
- * Draft를 생성하거나 업데이트하는 서버 액션 (upsert)
+ * Draft를 생성하거나 교체하는 서버 액션
+ * 기존 draft를 삭제하고 새로 생성합니다 (atomic upsert를 Prisma가 지원하지 않으므로).
  * @param {string} reportId - 연결할 Report ID
  * @param {object} draftData - generateDraft() 반환 구조
  */
@@ -192,9 +194,9 @@ export async function upsertDraft(reportId, draftData) {
     if (!session?.user?.id) return { error: "Unauthorized" };
     const userId = session.user.id;
 
-    // 기존 draft 정보 확인 (해당 리포트에 draft가 있는지 확인)
+    // 기존 draft 확인 — userId 포함하여 소유권 검증
     const existing = await prisma.draft.findFirst({
-      where: { reportId },
+      where: { reportId, userId },
       include: { report: true },
     });
 
@@ -202,7 +204,7 @@ export async function upsertDraft(reportId, draftData) {
       await prisma.draft.delete({ where: { id: existing.id } });
     } else {
       // 신규 생성이면 리포트가 존재하는지 확인
-      const report = await prisma.report.findFirst({
+      const report = await prisma.report.findUnique({
         where: { id: reportId },
         select: { id: true },
       });
@@ -240,7 +242,6 @@ export async function upsertDraft(reportId, draftData) {
 
 /**
  * 특정 사용자의 모든 리포트 목록을 가져오는 서버 액션
- * @param {string} userId - 사용자 ID
  */
 export async function getUserReports() {
   try {

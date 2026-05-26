@@ -114,7 +114,7 @@ export default function WritingPage() {
         setTitle(data.title || "");
         // Yjs 부트스트랩용 초기 콘텐츠 (Yjs Doc에 데이터가 없을 때만 사용됨)
         setInitialContent(data.content || "");
-        setComments(data.comments || []); // DB에서 주석 데이터 로드
+        setComments([]); // Yjs yComments 맵을 통해 실시간 동기화됨 (handleCommentsSync 참고)
         // draft가 null인 경우(새 빈 문서)도 정상 처리
         setDraftState(data.draft || null);
 
@@ -216,7 +216,6 @@ export default function WritingPage() {
     const { error } = await updateReport(id, {
       title: title || "제목 없는 문서",
       content: snapshot,
-      comments: comments,
       date: new Date().toLocaleDateString(),
     });
 
@@ -238,10 +237,9 @@ export default function WritingPage() {
     await updateReport(id, {
       title: title || "제목 없는 문서",
       content: contentJson,
-      comments: comments,
       date: new Date().toLocaleDateString(),
     });
-  }, [id, title, comments]);
+  }, [id, title]);
 
   const handleApplyGuide = (item) => {
     if (editorRef.current && editorRef.current.insertText) {

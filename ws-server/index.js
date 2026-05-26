@@ -4,6 +4,9 @@
  *
  * 실행: node ws-server/index.js
  * 기본 포트: 1234 (WS_PORT 환경변수로 변경 가능)
+ *
+ * Nginx를 통해 /ws 경로로 프록시될 때 URL이 /ws/{docId} 형태로 전달됨.
+ * req.url에서 /ws prefix를 제거하여 올바른 docName을 추출합니다.
  */
 
 const http = require("http");
@@ -21,18 +24,24 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server });
 
 wss.on("connection", (conn, req) => {
-  const docName = req.url?.slice(1).split("?")[0] || "default";
+  // URL에서 path만 추출 (쿼리스트링 제거)
+  const rawPath = req.url?.split("?")[0] || "/";
+  // Nginx /ws prefix 제거 후 앞뒤 슬래시 제거
+  const docName =
+    rawPath
+      .replace(/^\/+/, "")   // 앞 슬래시 제거
+      .replace(/^ws\//, "")  // Nginx /ws prefix 제거
+      || "default";
+
   console.log(`[ws-server] Client connected to room: ${docName}`);
+
   // y-websocket 내부에서 room 이름(= document ID)별로 Y.Doc을 자동 관리
   setupWSConnection(conn, req, {
-    // 문서 이름: URL path에서 추출 (/doc/{documentId})
     docName,
-    // gc: true → 삭제된 내용 정리 (권장)
-    gc: true,
+    gc: true, // 삭제된 내용 정리 (권장)
   });
 });
 
 server.listen(PORT, HOST, () => {
   console.log(`✅ One Report Yjs WS Server running on ws://${HOST}:${PORT}`);
 });
-
