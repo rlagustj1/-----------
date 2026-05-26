@@ -17,6 +17,7 @@ import {
   BrainCircuit,
   MessageSquarePlus,
   Printer,
+  History,
 } from "lucide-react";
 import { useRouter, usePathname, useParams } from "next/navigation";
 import { useAppContent } from "@/components/provider/AppContext";
@@ -25,6 +26,8 @@ import {
   createEmptyReport,
   updateReport,
   upsertDraft,
+  saveReportRevision,
+  getReportRevisions,
 } from "@/app/onereport/_actions/report";
 import { generateDraft, getFeedback } from "@/lib/openai";
 
@@ -85,6 +88,12 @@ export default function WritingPage() {
   const [activeCommentId, setActiveCommentId] = useState(null);
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
+  
+  // 리비전(수정 로그) 시스템 state
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [revisions, setRevisions] = useState([]);
+  const [isFetchingRevisions, setIsFetchingRevisions] = useState(false);
+
   // 리포트를 이미 한 번 로드했는지 추적 (로드된 ID를 저장하여 중복 로드 방지)
   const hasLoaded = useRef(null);
 
@@ -224,10 +233,50 @@ export default function WritingPage() {
       console.error("Save error:", error);
       snackbar({ message: "저장에 실패했습니다." });
     } else {
-      snackbar({ message: "성공적으로 저장되었습니다." });
+      // 수동 저장 성공 시 리비전 스냅샷도 생성
+      if (snapshot) {
+        await saveReportRevision(id, snapshot);
+      }
+      snackbar({ message: "성공적으로 저장 및 수정 로그가 생성되었습니다." });
     }
     setIsSaving(false);
   }, [id, title, comments]);
+
+  const handleHistoryOpen = async () => {
+    setIsHistoryOpen(true);
+    setIsFetchingRevisions(true);
+    const { error, data } = await getReportRevisions(id);
+    if (error) {
+      snackbar({ message: "수정 로그를 불러오는데 실패했습니다." });
+    } else {
+      setRevisions(data || []);
+    }
+    setIsFetchingRevisions(false);
+  };
+  
+  const handleRestoreRevision = async (content) => {
+    if (confirm("현재 편집 중인 내용이 이 버전으로 덮어씌워집니다. 계속하시겠습니까?")) {
+      // LexicalEditor의 Yjs 플러그인에 이벤트를 전달하여 문서를 리셋할 방법이 필요합니다.
+      // 가장 간단한 방법은 initialContent를 갱신하고 Editor를 리마운트(key 변경)하거나,
+      // LexicalEditor 내부적으로 restore를 지원해야 합니다.
+      // 여기서는 페이지 리로딩 또는 새로운 상태 부여 방식을 쓸 수 있습니다.
+      // 서버 액션으로 저장 후 페이지 리로드를 하는 편이 확실합니다.
+      setIsSaving(true);
+      const { error } = await updateReport(id, {
+        title: title || "제목 없는 문서",
+        content: content,
+        date: new Date().toLocaleDateString(),
+      });
+      setIsSaving(false);
+      if (error) {
+        snackbar({ message: "복구 중 오류가 발생했습니다." });
+      } else {
+        alert({ headline: "복구 완료", description: "페이지를 새로고침하여 복구된 버전을 불러옵니다." }).then(() => {
+          window.location.reload();
+        });
+      }
+    }
+  };
 
   /**
    * onSnapshot — OnChangeSnapshotPlugin에서 2초 디바운스 후 호출됨
@@ -431,6 +480,15 @@ export default function WritingPage() {
                   <Save slot="icon" size={18} />
                   {isSaving ? "저장 중..." : "저장하기"}
                 </mdui-button>
+
+                <AgentToggleBtn
+                  $active={isHistoryOpen}
+                  onClick={handleHistoryOpen}
+                  title="문서 수정 기록 보기"
+                  style={{ padding: "8px" }}
+                >
+                  <History size={16} />
+                </AgentToggleBtn>
 
                 {comments.length > 0 && (
                   <AgentToggleBtn
@@ -839,6 +897,53 @@ export default function WritingPage() {
         onOpen={() => setIsAgentOpen(true)}
         editorRef={editorRef}
       />
+
+      {/* 수정 기록(리비전) 다이얼로그 */}
+      <mdui-dialog
+        open={isHistoryOpen ? true : undefined}
+        onClosed={() => setIsHistoryOpen(false)}
+        close-on-overlay-click
+        headline="문서 수정 기록"
+        style={{ width: "90%", maxWidth: "600px" }}
+      >
+        <div style={{ maxHeight: "60vh", overflowY: "auto", padding: "8px 0" }}>
+          {isFetchingRevisions ? (
+            <div style={{ display: "flex", justifyContent: "center", padding: "20px" }}>
+              <mdui-circular-progress></mdui-circular-progress>
+            </div>
+          ) : revisions.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "40px 20px", color: "rgb(var(--mdui-color-on-surface-variant))" }}>
+              <History size={48} style={{ opacity: 0.5, marginBottom: "16px" }} />
+              <p>저장된 수정 기록이 없습니다.</p>
+              <p style={{ fontSize: "0.85rem", opacity: 0.7 }}>'저장하기' 버튼을 누르면 수정 기록이 생성됩니다.</p>
+            </div>
+          ) : (
+            <mdui-list>
+              {revisions.map((rev) => (
+                <mdui-list-item key={rev.id} style={{ borderBottom: "1px solid rgb(var(--mdui-color-outline-variant))", padding: "12px 0" }}>
+                  <div slot="headline">
+                    {new Date(rev.createdAt).toLocaleString()}
+                  </div>
+                  <div slot="description" style={{ fontSize: "0.85rem", opacity: 0.8, marginTop: "4px" }}>
+                    수동 저장됨 (ID: {rev.id.slice(-6)})
+                  </div>
+                  <mdui-button
+                    slot="end"
+                    variant="tonal"
+                    icon="restore"
+                    onClick={() => handleRestoreRevision(rev.content)}
+                  >
+                    이 버전으로 복구
+                  </mdui-button>
+                </mdui-list-item>
+              ))}
+            </mdui-list>
+          )}
+        </div>
+        <div slot="action">
+          <mdui-button variant="text" onClick={() => setIsHistoryOpen(false)}>닫기</mdui-button>
+        </div>
+      </mdui-dialog>
     </PageLayout>
   );
 }

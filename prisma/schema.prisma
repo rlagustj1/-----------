@@ -62,8 +62,21 @@ model Report {
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   draft Draft?
+  revisions ReportRevision[]
 
   @@index([userId])
+}
+
+// 문서 복구용 수정 로그 (리비전 스냅샷)
+model ReportRevision {
+  id        String   @id @default(cuid())
+  reportId  String
+  content   String   @db.LongText
+  createdAt DateTime @default(now())
+
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
 }
 
 // ConceptSession: oneConcept 서비스의 학습 세션을 저장

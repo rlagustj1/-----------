@@ -288,3 +288,47 @@ export async function deleteReport(id) {
     return { error: "문서를 삭제하는 중 오류가 발생했습니다.", success: false };
   }
 }
+
+/**
+ * 수동 저장 시 과거 상태를 스냅샷으로 남기는 리비전 생성 액션
+ */
+export async function saveReportRevision(reportId, content) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+
+    if (!reportId || !content) return { error: "필수 데이터 누락" };
+
+    const revision = await prisma.reportRevision.create({
+      data: {
+        reportId,
+        content,
+      },
+    });
+    return { error: null, data: revision };
+  } catch (error) {
+    console.error("Error saving revision:", error);
+    return { error: "수정 로그 저장 실패", data: null };
+  }
+}
+
+/**
+ * 리포트의 전체 수정 로그 목록을 최신순으로 가져오는 액션
+ */
+export async function getReportRevisions(reportId) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return { error: "Unauthorized" };
+
+    if (!reportId) return { error: "리포트 ID 필요" };
+
+    const revisions = await prisma.reportRevision.findMany({
+      where: { reportId },
+      orderBy: { createdAt: "desc" },
+    });
+    return { error: null, data: revisions };
+  } catch (error) {
+    console.error("Error fetching revisions:", error);
+    return { error: "수정 로그 불러오기 실패", data: null };
+  }
+}
