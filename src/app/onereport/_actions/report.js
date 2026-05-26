@@ -18,7 +18,7 @@ export async function getReportById(id) {
       throw new Error("리포트 ID가 필요합니다.");
     }
 
-    const report = await prisma.report.findFirst({
+    const report = await prisma.report.findUnique({
       where: { id },
       include: {
         draft: {

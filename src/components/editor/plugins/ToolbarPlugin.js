@@ -28,9 +28,27 @@ import { INSERT_TOC_BLOCK_COMMAND } from "./TOCBlockPlugin";
 import styled from "styled-components";
 
 const FONT_FAMILY_OPTIONS = [
-  { label: "Sans Serif", value: "Pretendard, sans-serif" },
-  { label: "Serif", value: "Georgia, serif" },
+  // ── 한글 고딕/산세리프 ──
+  { label: "Pretendard", value: "Pretendard, sans-serif" },
+  { label: "Noto Sans KR", value: "'Noto Sans KR', sans-serif" },
+  { label: "나눔고딕", value: "'Nanum Gothic', sans-serif" },
+  { label: "주아체", value: "'Jua', sans-serif" },
+  { label: "둥글레", value: "'Dongle', sans-serif" },
+  { label: "고운돋움", value: "'Gowun Dodum', sans-serif" },
+  // ── 한글 명조/세리프 ──
+  { label: "Noto Serif KR", value: "'Noto Serif KR', serif" },
+  { label: "나눔명조", value: "'Nanum Myeongjo', serif" },
+  { label: "고운바탕", value: "'Gowun Batang', serif" },
+  // ── 한글 손글씨 ──
+  { label: "나눔손글씨 붓", value: "'Nanum Brush Script', cursive" },
+  { label: "나눔손글씨 펜", value: "'Nanum Pen Script', cursive" },
+  { label: "Single Day", value: "'Single Day', cursive" },
+  // ── 코드/고정폭 ──
+  { label: "나눔고딕코딩", value: "'Nanum Gothic Coding', monospace" },
   { label: "Monospace", value: "monospace" },
+  // ── 영문 ──
+  { label: "Georgia (Serif)", value: "Georgia, serif" },
+  { label: "Times New Roman", value: "'Times New Roman', Times, serif" },
 ];
 
 const FONT_SIZE_OPTIONS = [

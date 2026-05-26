@@ -85,8 +85,8 @@ export default function WritingPage() {
   const [activeCommentId, setActiveCommentId] = useState(null);
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
-  // 리포트를 이미 한 번 로드했는지 추적 → 탭 포커스 등으로 재실행 방지
-  const hasLoaded = useRef(false);
+  // 리포트를 이미 한 번 로드했는지 추적 (로드된 ID를 저장하여 중복 로드 방지)
+  const hasLoaded = useRef(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -97,24 +97,18 @@ export default function WritingPage() {
   useEffect(() => {
     async function initReport() {
       if (status !== "authenticated" || !user?.id || !id) return;
-      // 이미 로드한 경우 재실행 방지 (탭 전환 등 대응)
-      if (hasLoaded.current) return;
+      // 이미 이 ID의 리포트를 로드한 경우 재실행 방지
+      if (hasLoaded.current === id) return;
 
       setIsLoadingReport(true);
-      hasLoaded.current = true;
+      hasLoaded.current = id;
 
       const { error, data } = await getReportById(id);
 
       if (error || !data) {
-        // ID가 없거나 잘못된 경우 새로운 리포트 생성
-        const { error: createError, data: newReport } = await createEmptyReport(
-          user.id,
-        );
-        if (newReport) {
-          router.replace(`/onereport/writing/${newReport.id}`);
-        } else {
-          hasLoaded.current = false; // 생성 실패 시 재시도 허용
-        }
+        snackbar({ message: error || "존재하지 않는 리포트입니다." });
+        hasLoaded.current = null; // 실패 시 다시 시도할 수 있도록 초기화
+        router.replace("/onereport");
       } else {
         setReport(data);
         setTitle(data.title || "");
