@@ -256,24 +256,31 @@ export default function WritingPage() {
   
   const handleRestoreRevision = async (content) => {
     if (confirm("현재 편집 중인 내용이 이 버전으로 덮어씌워집니다. 계속하시겠습니까?")) {
-      // LexicalEditor의 Yjs 플러그인에 이벤트를 전달하여 문서를 리셋할 방법이 필요합니다.
-      // 가장 간단한 방법은 initialContent를 갱신하고 Editor를 리마운트(key 변경)하거나,
-      // LexicalEditor 내부적으로 restore를 지원해야 합니다.
-      // 여기서는 페이지 리로딩 또는 새로운 상태 부여 방식을 쓸 수 있습니다.
-      // 서버 액션으로 저장 후 페이지 리로드를 하는 편이 확실합니다.
-      setIsSaving(true);
-      const { error } = await updateReport(id, {
-        title: title || "제목 없는 문서",
-        content: content,
-        date: new Date().toLocaleDateString(),
-      });
-      setIsSaving(false);
-      if (error) {
-        snackbar({ message: "복구 중 오류가 발생했습니다." });
-      } else {
-        alert({ headline: "복구 완료", description: "페이지를 새로고침하여 복구된 버전을 불러옵니다." }).then(() => {
-          window.location.reload();
+      try {
+        if (editorRef.current) {
+          const editor = editorRef.current;
+          const parsedState = editor.parseEditorState(content);
+          editor.setEditorState(parsedState);
+        }
+
+        setIsSaving(true);
+        const { error } = await updateReport(id, {
+          title: title || "제목 없는 문서",
+          content: content,
+          date: new Date().toLocaleDateString(),
         });
+        setIsSaving(false);
+
+        if (error) {
+          snackbar({ message: "복구 중 오류가 발생했습니다." });
+        } else {
+          snackbar({ message: "성공적으로 복구되었습니다." });
+          setIsHistoryOpen(false);
+        }
+      } catch (e) {
+        console.error("Restore error:", e);
+        snackbar({ message: "버전 복구 적용에 실패했습니다." });
+        setIsSaving(false);
       }
     }
   };
