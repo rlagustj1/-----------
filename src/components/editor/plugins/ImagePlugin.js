@@ -11,15 +11,33 @@ import { mergeRegister } from "@lexical/utils";
 
 export const INSERT_IMAGE_COMMAND = createCommand("INSERT_IMAGE_COMMAND");
 
-function insertImageFromFile(editor, file) {
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
-      src: e.target.result,
-      altText: file.name || "Pasted Image",
+async function insertImageFromFile(editor, file) {
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
     });
-  };
-  reader.readAsDataURL(file);
+
+    if (!response.ok) {
+      console.error("Failed to upload image");
+      alert("이미지 업로드에 실패했습니다.");
+      return;
+    }
+
+    const data = await response.json();
+    if (data.url) {
+      editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
+        src: data.url,
+        altText: file.name || "Pasted Image",
+      });
+    }
+  } catch (error) {
+    console.error("Error uploading image:", error);
+    alert("이미지 업로드 중 오류가 발생했습니다.");
+  }
 }
 
 export default function ImagePlugin() {
